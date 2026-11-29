@@ -1,4 +1,5 @@
 import '../services/entitlement.dart';
+import '../services/usage.dart';
 import '../core/level_label.dart';
 import 'package:flutter/material.dart';
 
@@ -220,6 +221,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
   void initState() {
     super.initState();
     DialogueService.instance.setLastOpened(d.id);
+    Usage.dialogue(d);
   }
 
   @override

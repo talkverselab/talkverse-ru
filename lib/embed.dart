@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'services/usage.dart';
 import 'core/embed_env.dart';
 import 'core/l10n.dart';
 import 'core/theme.dart';
@@ -45,6 +46,7 @@ Future<void> embedInit({bool standalone = false}) async {
   // Talkverse ID 로그인(선택) + 스토어 결제 — 통합 앱이면 결제 스트림은 공용 결제가 넘겨준다(Purchase.ownStream)
   Account.load();
   await Entitlement.load();
+  await Usage.init(); // 화면 열람 기록(VI_STANDARD §4)
   Purchase.ownStream = standalone;
   // 가격·상품 ID = Talkverse 공통(사용자 최종 확정 2026-11-09, ~/talkverse/PRICING.md 「앱 정가/앱 할인가」). 스토어 판매가 = 할인가.
   Purchase.configure('ru', const [

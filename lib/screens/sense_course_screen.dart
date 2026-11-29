@@ -1,4 +1,5 @@
 import '../services/entitlement.dart';
+import '../services/usage.dart';
 import '../core/level_label.dart';
 import 'dart:convert';
 
@@ -193,7 +194,9 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
   void initState() {
     super.initState();
     SenseCourse.load().then((d) {
-      if (mounted) setState(() => _all = SenseCourse.flat(d));
+      if (!mounted) return;
+      setState(() => _all = SenseCourse.flat(d));
+      if (widget.index < _all!.length) Usage.sense('${_all![widget.index].$2['id']}');
     });
   }
 

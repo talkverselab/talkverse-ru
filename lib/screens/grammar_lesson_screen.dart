@@ -1,4 +1,5 @@
 import '../services/entitlement.dart';
+import '../services/usage.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -145,6 +146,7 @@ class GrammarLessonScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Usage.grammar(lesson.number); // 같은 화면은 한 번만 센다(UsageLog 가 겹침을 거른다)
     final stages = lesson.stages.isEmpty
         ? [<String, dynamic>{'stage': null, 'title': ''}]
         : lesson.stages;

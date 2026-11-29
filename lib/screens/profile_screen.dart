@@ -1,4 +1,5 @@
 import '../embed.dart' show switchLanguage;
+import '../widgets/usage_rate_tile.dart';
 import '../services/account.dart';
 import '../services/purchase.dart';
 import '../widgets/legal_links.dart';
@@ -116,6 +117,7 @@ class ProfileScreen extends StatelessWidget {
           _SectionTitle(tr('계정')),
           const SizedBox(height: 8),
           _AccountSection(),
+          const UsageRateTile(),
           const SizedBox(height: 16),
           _SectionTitle(tr('설정')),
           const SizedBox(height: 8),
