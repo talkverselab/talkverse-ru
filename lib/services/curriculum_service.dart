@@ -482,11 +482,11 @@ class CurriculumPlan {
   final int rev;
   final List<CurriculumStage> stages;
   final int freeSteps, freeSenseLevels; // 이용권 없이 여는 문법 스텝 수·언어감각 급 수(PAYWALL_SPEC §2)
-  const CurriculumPlan(this.rev, this.stages, {this.freeSteps = 2, this.freeSenseLevels = 1});
+  const CurriculumPlan(this.rev, this.stages, {this.freeSteps = 2, this.freeSenseLevels = 5});
   factory CurriculumPlan.fromJson(Map j) => CurriculumPlan(
         (j['rev'] as num?)?.toInt() ?? 0,
         [for (final s in (j['stages'] as List? ?? const [])) if (s is Map) CurriculumStage.fromJson(s)]..sort((a, b) => a.n.compareTo(b.n)),
         freeSteps: (j['freeSteps'] as num?)?.toInt() ?? 2,
-        freeSenseLevels: (j['freeSenseLevels'] as num?)?.toInt() ?? 1,
+        freeSenseLevels: (j['freeSenseLevels'] as num?)?.toInt() ?? 5,
       );
 }

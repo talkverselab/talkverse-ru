@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../core/level_label.dart';
 import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -34,11 +35,11 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
 
   static Map<String, _Region> get _regions => {
         'ALL': _Region(tr('전체'), AppColors.sumi),
-        'R1': const _Region('R1 · 1-156', AppColors.beni),
-        'R2': const _Region('R2 · 157-251', AppColors.beniLight),
-        'R3': const _Region('R3 · 252-685', AppColors.kinDeep),
-        'R4': const _Region('R4 · 686-1985', AppColors.matcha),
-        'R5': const _Region('R5 · 1986-3000', AppColors.muted),
+        'R1': const _Region('L0 · 1-156', AppColors.beni),
+        'R2': const _Region('L1 · 157-251', AppColors.beniLight),
+        'R3': const _Region('L2 · 252-685', AppColors.kinDeep),
+        'R4': const _Region('L3 · 686-1985', AppColors.matcha),
+        'R5': const _Region('L4 · 1986-3000', AppColors.muted),
         'C': _Region(tr('회화'), AppColors.ai),
       };
 
@@ -254,7 +255,7 @@ class _UnitBlock extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(color: region.color, borderRadius: BorderRadius.circular(2)),
-                    child: Text(first.region == 'C' ? tr('회화') : first.region,
+                    child: Text(first.region == 'C' ? tr('회화') : cliffLabel(first.region),
                         style: const TextStyle(color: AppColors.washi, fontSize: 10, fontWeight: FontWeight.w800)),
                   ),
               ],

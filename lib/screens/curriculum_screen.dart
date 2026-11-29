@@ -1,4 +1,5 @@
 import '../services/entitlement.dart';
+import '../core/level_label.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -138,7 +139,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
           if (!_loading && _st.level != null && !_levelPick)
             TextButton(
               onPressed: () => setState(() => _levelPick = true),
-              child: Text(_svc.plan != null ? tr(_svc.levelLabel(_st.level!)) : '${_st.level} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
+              child: Text(_svc.plan != null ? tr(_svc.levelLabel(_st.level!)) : '${dialogueLabel(_st.level!)} ${tr(DialogueService.levelKo[_st.level] ?? '')}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.beni)),
             ),
         ],
       ),

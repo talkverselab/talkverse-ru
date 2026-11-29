@@ -48,7 +48,7 @@ class Entitlement {
 
   /// 문법 스텝(1부터)·언어감각 급(1부터)이 무료인가.
   static bool grammarStepFree(int step) => step <= (_plan?.freeSteps ?? 2);
-  static bool senseLevelFree(int level) => level <= (_plan?.freeSenseLevels ?? 1);
+  static bool senseLevelFree(int level) => level <= (_plan?.freeSenseLevels ?? 5);
 
   /// 잠긴 것을 열 때: 무료거나 이용권이 있으면 true, 아니면 결제 화면을 띄우고 산 뒤의 상태를 돌려준다.
   static Future<bool> unlock(BuildContext context, bool free) async {

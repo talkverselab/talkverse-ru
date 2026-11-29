@@ -1,4 +1,5 @@
 import '../services/entitlement.dart';
+import '../core/level_label.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -109,7 +110,7 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
       if ((lv['lessons'] as List? ?? const []).isEmpty) continue; // 내용 없는 급은 숨김(서버에 오르면 나타남)
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${lv['id']}  ${lv['title']}',
+        child: Text('${senseLabel(lv['id'] as String)}  ${lv['title']}',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       ));
       var n = 1;
@@ -238,7 +239,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${lv['id']} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('${senseLabel(lv['id'] as String)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),

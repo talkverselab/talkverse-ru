@@ -16,7 +16,7 @@ void main() {
   });
   tearDown(() => Purchase.owned.value = const {});
 
-  test('이용권 없음: 1단계·R1 편·문법 1~2·언어감각 1급만 열림', () {
+  test('이용권 없음: 1단계·R1 편·문법 1~2·언어감각 S1~S5 만 열림(11-29 전 언어 S5 통일)', () {
     Purchase.owned.value = const {};
     expect(Entitlement.premium, isFalse);
     expect(Entitlement.levelFree('1'), isTrue);
@@ -26,8 +26,8 @@ void main() {
     expect(Entitlement.dialogueFree(DialogueService.instance.list(region: 'R2').first), isFalse);
     expect(Entitlement.grammarStepFree(2), isTrue);
     expect(Entitlement.grammarStepFree(3), isFalse);
-    expect(Entitlement.senseLevelFree(1), isTrue);
-    expect(Entitlement.senseLevelFree(2), isFalse);
+    expect(Entitlement.senseLevelFree(5), isTrue);
+    expect(Entitlement.senseLevelFree(6), isFalse);
   });
 
   test('러시아어 이용권 또는 종합 이용권이 있으면 열림, 다른 언어 이용권·만료는 아님', () {
