@@ -53,7 +53,7 @@ Future<void> embedInit({bool standalone = false}) async {
     Plan('lang_ru_1m', 1, 3900, listKrw: 5500),
     Plan('lang_ru_3m', 3, 9000, listKrw: 12900),
     Plan('lang_ru_1y', 12, 19900, listKrw: 28500),
-    Plan('lang_ru_life', 0, 49000, listKrw: 69900),
+    Plan('lang_ru_life', 0, 65000, listKrw: 92900), // 2026-11-28 인상(전 49,000 · 69,900), PRICING.md 앱 할인가·정가
     Plan('all_1y', 12, 79000, listKrw: 112900, bundle: true),
     Plan('all_life', 0, 329000, listKrw: 469000, bundle: true),
   ]);
