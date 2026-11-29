@@ -1,0 +1,35 @@
+{
+ "ep": "r2_culture_c3",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "excited"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "cheerful"
+  ],
+  "4": [
+   "flustered"
+  ],
+  "5": [
+   "excited"
+  ],
+  "6": [
+   "surprised"
+  ],
+  "7": [
+   "flustered"
+  ],
+  "8": [
+   "annoyed"
+  ],
+  "9": [
+   "shy"
+  ]
+ }
+}

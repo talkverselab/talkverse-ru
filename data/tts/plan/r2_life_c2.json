@@ -1,0 +1,35 @@
+{
+ "ep": "r2_life_c2",
+ "cast": {
+  "B": "anya"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "sad"
+  ],
+  "3": [
+   "worried"
+  ],
+  "4": [
+   "sad"
+  ],
+  "5": [
+   "worried"
+  ],
+  "6": [
+   "shy"
+  ],
+  "7": [
+   "gentle"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "shy"
+  ]
+ }
+}

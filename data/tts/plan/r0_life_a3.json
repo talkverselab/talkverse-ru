@@ -1,0 +1,32 @@
+{
+ "ep": "r0_life_a3",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "polite"
+  ],
+  "2": [
+   "cheerful"
+  ],
+  "3": [
+   "polite"
+  ],
+  "4": [
+   "excited"
+  ],
+  "5": [
+   "cheerful"
+  ],
+  "6": [
+   "surprised"
+  ],
+  "7": [
+   "worried"
+  ],
+  "8": [
+   "teasing"
+  ]
+ }
+}

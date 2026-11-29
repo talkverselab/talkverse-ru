@@ -5,13 +5,13 @@
  },
  "turns": {
   "1": [
-   "neutral"
+   "cheerful"
   ],
   "2": [
    "polite"
   ],
   "3": [
-   "cheerful"
+   "excited"
   ],
   "4": [
    "worried"

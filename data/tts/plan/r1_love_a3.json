@@ -1,0 +1,32 @@
+{
+ "ep": "r1_love_a3",
+ "cast": {
+  "B": "anya"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "cheerful"
+  ],
+  "3": [
+   "shy"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "cheerful"
+  ],
+  "6": [
+   "surprised"
+  ],
+  "7": [
+   "flustered"
+  ],
+  "8": [
+   "gentle"
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "ep": "r0_friends_a4",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "polite"
+  ],
+  "3": [
+   "teasing"
+  ],
+  "4": [
+   "neutral"
+  ],
+  "5": [
+   "cheerful"
+  ],
+  "6": [
+   "surprised"
+  ],
+  "7": [
+   "shy"
+  ],
+  "8": [
+   "amused"
+  ]
+ }
+}

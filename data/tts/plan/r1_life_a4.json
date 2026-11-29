@@ -1,0 +1,32 @@
+{
+ "ep": "r1_life_a4",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "cheerful"
+  ],
+  "3": [
+   "surprised"
+  ],
+  "4": [
+   "cheerful"
+  ],
+  "5": [
+   "surprised"
+  ],
+  "6": [
+   "amused"
+  ],
+  "7": [
+   "amused"
+  ],
+  "8": [
+   "excited"
+  ]
+ }
+}

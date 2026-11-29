@@ -1,0 +1,35 @@
+{
+ "ep": "r2_life_c1",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "cheerful"
+  ],
+  "3": [
+   "amused"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "surprised"
+  ],
+  "6": [
+   "flustered"
+  ],
+  "7": [
+   "worried"
+  ],
+  "8": [
+   "shy"
+  ],
+  "9": [
+   "amused"
+  ]
+ }
+}

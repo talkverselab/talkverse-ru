@@ -1,0 +1,32 @@
+{
+ "ep": "r0_culture_a2",
+ "cast": {
+  "B": "katya"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "polite"
+  ],
+  "3": [
+   "excited"
+  ],
+  "4": [
+   "polite"
+  ],
+  "5": [
+   "amused"
+  ],
+  "6": [
+   "worried"
+  ],
+  "7": [
+   "teasing"
+  ],
+  "8": [
+   "shout"
+  ]
+ }
+}
