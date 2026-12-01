@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/level_label.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../core/theme.dart';
@@ -10,7 +11,7 @@ import '../core/theme.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  // 누적 55/60/70/80% 에 처음 닿는 순위. L4 는 3,000위에서 끊음(3,000위 누적 83.6%, 사용자 결정 2026-11-08).
+  // 누적 55/60/70/80% 에 처음 닿는 순위. L3 은 3,000위에서 끊음(3,000위 누적 83.6%, 사용자 결정 2026-11-08).
   static const wordCliffs = [156, 251, 685, 1985];
   static const wordCap = 3000;
   static const wordCapPct = 83.6;
@@ -33,7 +34,7 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomInset(context)),
         children: [
-          _Lead(text: tr('러시아 영화·드라마 대사에서 자주 나오는 말은 아주 적습니다. 처음 156개 단어가 대사의 55%를 차지하고, 1,985개면 80%입니다. 이 급한 경사를 「절벽」이라 부르고, 절벽이 끝나는 자리마다 구간(L0~L4)을 나눕니다.')),
+          _Lead(text: tr('러시아 영화·드라마 대사에서 자주 나오는 말은 아주 적습니다. 처음 156개 단어가 대사의 55%를 차지하고, 1,985개면 80%입니다. 이 급한 경사를 「절벽」이라 부르고, 절벽이 끝나는 자리마다 구간(L0A·L0B·L1~L3)을 나눕니다.')),
           const SizedBox(height: 18),
           _H(tr('1. 단어 기준')),
           _CliffTable(
@@ -41,16 +42,16 @@ class AboutScreen extends StatelessWidget {
             cap: wordCap,
             capPct: wordCapPct,
             unit: tr('어'),
-            note: tr('기본형과 품사가 같으면 단어 1개로 셉니다(격·시제로 바뀐 모양은 모두 기본형 하나). L4 는 3,000위에서 끊습니다(누적 83.6%).'),
+            note: tr('기본형과 품사가 같으면 단어 1개로 셉니다(격·시제로 바뀐 모양은 모두 기본형 하나). L3 은 3,000위에서 끊습니다(누적 83.6%).'),
           ),
           const SizedBox(height: 18),
           _H(tr('2. 산출 방식')),
           _Para(tr('말뭉치 — 러시아에서 제작한 영화·드라마의 대사 자막(1,300만 토큰).')),
           _Para(tr('빈도 — 각 단어의 등장 횟수 ÷ 전체 등장 횟수. 가중치 없음.')),
-          _Para(tr('구간 — 빈도순으로 누적해 55%·60%·70%·80%에 처음 닿는 순위가 L0·L1·L2·L3 의 끝. 80% 밖은 L4. 이 네 비율은 Talkverse 19개 언어 공통 기준입니다.')),
+          _Para(tr('구간 — 빈도순으로 누적해 55%·60%·70%·80%에 처음 닿는 순위가 L0A·L0B·L1·L2 의 끝. 80% 밖은 L3. 이 네 비율은 Talkverse 19개 언어 공통 기준입니다.')),
           const SizedBox(height: 18),
           _H(tr('3. 앱에서 쓰는 곳')),
-          _Para(tr('절벽 단어 — L0→L4 순서로 20어씩 한 단원(3,000어). 회화 레벨(0~5)은 문법 단계라 이 구간 번호와 뜻이 다릅니다. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 단어가 「회화」 구간으로 뒤에 붙습니다.')),
+          _Para(tr('절벽 단어 — L0A→L3 순서로 20어씩 한 단원(3,000어). 회화 단계는 문법 단계라 이 구간 이름과 뜻이 다릅니다. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 단어가 「회화」 구간으로 뒤에 붙습니다.')),
           _Para(tr('성과 — 회화를 얼마나 익혔는지 구간별로 보여 줍니다.')),
         ],
       ),
@@ -93,10 +94,10 @@ class _Para extends StatelessWidget {
       );
 }
 
-/// 구간표 — 5줄(L0~L4): 순위 범위 · 개수 · 누적 %. 막대는 구간 등폭 5칸.
+/// 구간표 — 5줄(L0A~L3): 순위 범위 · 개수 · 누적 %. 막대는 구간 등폭 5칸.
 class _CliffTable extends StatelessWidget {
-  final List<int> cliffs; // L0~L3 끝 순위
-  final int cap; // L4 끝
+  final List<int> cliffs; // L0A~L2 끝 순위
+  final int cap; // L3 끝
   final double capPct; // cap 위 누적 %
   final String unit;
   final String note;
@@ -111,10 +112,10 @@ class _CliffTable extends StatelessWidget {
     var prev = 0;
     for (var i = 0; i < 4; i++) {
       final end = cliffs[i];
-      rows.add(('L$i', '${prev + 1}-$end', '${end - prev}$unit', '${_pct[i]}%'));
+      rows.add((kCliffNames[i], '${prev + 1}-$end', '${end - prev}$unit', '${_pct[i]}%'));
       prev = end;
     }
-    rows.add(('L4', '${prev + 1}-$cap', '${cap - prev}$unit', '$capPct%'));
+    rows.add((kCliffNames[4], '${prev + 1}-$cap', '${cap - prev}$unit', '$capPct%'));
     return Container(
       decoration: BoxDecoration(border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(8)),
       child: Column(

@@ -35,11 +35,11 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
 
   static Map<String, _Region> get _regions => {
         'ALL': _Region(tr('전체'), AppColors.sumi),
-        'R1': const _Region('L0 · 1-156', AppColors.beni),
-        'R2': const _Region('L1 · 157-251', AppColors.beniLight),
-        'R3': const _Region('L2 · 252-685', AppColors.kinDeep),
-        'R4': const _Region('L3 · 686-1985', AppColors.matcha),
-        'R5': const _Region('L4 · 1986-3000', AppColors.muted),
+        'R1': const _Region('L0A · 1-156', AppColors.beni),
+        'R2': const _Region('L0B · 157-251', AppColors.beniLight),
+        'R3': const _Region('L1 · 252-685', AppColors.kinDeep),
+        'R4': const _Region('L2 · 686-1985', AppColors.matcha),
+        'R5': const _Region('L3 · 1986-3000', AppColors.muted),
         'C': _Region(tr('회화'), AppColors.ai),
       };
 
