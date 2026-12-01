@@ -142,7 +142,7 @@ class _CliffTable extends StatelessWidget {
               child: Row(
                 children: [
                   Container(
-                    width: 30,
+                    width: 40,
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: _colors[i], borderRadius: BorderRadius.circular(2)),
