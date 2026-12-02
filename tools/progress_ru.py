@@ -2,7 +2,7 @@
 """「러시아어 절벽구간과 진행률」 페이지 생성(베트남어 페이지와 같은 차례·표·그래프 — 사용자 2026-12-02, 본보기 vi tools/review/progress_vi.py).
   ../.venv_ru/bin/python tools/progress_ru.py <원형 표 merged.json> <고를 안 pops.json> <출력 폴더>
 원형 표 = 품사별 줄을 원형으로 합치고 이름·사전 밖 말을 뺀 빈도표(order·cnt). 저장소 밖(~/talkverse/ru/_review_refs/cliff/)에 둔다.
-구간은 사용자 확정 전 — PLAN(상위 3,000 · 베트남어 끊는 법)으로 임시로 채운다. 확정되면 POP·ENDS 만 고쳐 다시 돌린다. pymorphy3 필요."""
+구간 확정(사용자 2026-12-02 「2,598위 · 93% 그이후는 학습범위제외」) = 상위 3,000 · 베트남어 끊는 법, 학습 범위 1~2,598위. pymorphy3 필요."""
 import csv, glob, json, re, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -117,7 +117,7 @@ def main(merged, pops, outdir):
         rows.append((n, prev + 1, e, e - prev, sh, sum(f[:e]) / tot * 100, sh / (e - prev) * 100)); prev = e
 
     H = []
-    H.append(f'<header><h1>러시아어 절벽구간과 진행률</h1>\n<p class="mut">{time.strftime("%Y년 %m월 %d일 %H:%M").replace(" 0", " ")} 기준입니다. <b>구간은 아직 확정 전입니다.</b> 임시로 고른 한 안(자주 쓰는 원형 {n0(POP)}개를 100%로, 베트남어와 같은 끊는 법 — L0 1~{b}위 · L1 ~{n0(l1)} · L2 ~{n0(l2)} · L3 ~{n0(l3)} · L4 ~{n0(l4)}위)으로 회화와 낱말이 어디까지 됐는지 정리했고, 아래쪽에 고를 안, 구간을 끊은 방법과 그래프, 낱말 목록을 붙였습니다. 회화는 {n_ep}편입니다. 낱말은 원형(기본형)으로 셉니다.</p></header>')
+    H.append(f'<header><h1>러시아어 절벽구간과 진행률</h1>\n<p class="mut">{time.strftime("%Y년 %m월 %d일 %H:%M").replace(" 0", " ")} 기준입니다. 확정한 절벽구간 다섯 단계(L0 1~{b}위 · L1 ~{n0(l1)} · L2 ~{n0(l2)} · L3 ~{n0(l3)} · L4 ~{n0(l4)}위, 원형 단위)로 회화와 낱말이 어디까지 됐는지 정리했고, 아래쪽에 구간을 끊은 방법과 그래프, 낱말 목록을 붙였습니다. {n0(l4 + 1)}위부터는 학습범위 밖입니다. 회화는 {n_ep}편입니다. 낱말은 원형(기본형)으로 셉니다.</p></header>')
     # ① 레벨의 뜻과 회화 목표
     mean = [('L0', 'c0', '화자들이 가장 많이 쓰는 문장', '자주 쓰는 문장', f'문장 {len(sents)}개', '<td class="m">—</td>'),
             ('L1', 'c2', '챗으로 갈 수 있는 교두보', '짧은 채팅(8줄)', None, 1), ('L2', 'c3', '친구를 만들 수 있는 교두보', '연애 위주의 긴 채팅·대화(8~12줄)', None, 2),
@@ -130,7 +130,7 @@ def main(merged, pops, outdir):
         else:
             g = goal
         tr += f'<tr><th><span class="dot {cls}"></span>{name}</th><td class="tx">{m1}</td><td class="tx">{m2}</td><td>{have}</td>{g}</tr>'
-    H.append(f'<section><h2>레벨의 뜻과 회화 목표</h2>\n<div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">확정 전 값입니다. 옛 회화 {n_ep}편은 문법 단계에 맞춰 쓴 것이라, 베트남어와 같은 규칙으로 다시 나눴습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편만 L1~L3에 두고 나머지는 L4에 둡니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다(아직 0편, 구간 확정과 사용자 지시 뒤). 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. 음성은 {n_ep}편 모두에 있습니다.</p></section>')
+    H.append(f'<section><h2>레벨의 뜻과 회화 목표</h2>\n<div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">옛 회화 {n_ep}편은 문법 단계에 맞춰 쓴 것이라, 베트남어와 같은 규칙으로 다시 나눴습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편만 L1~L3에 두고 나머지는 L4에 둡니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다(아직 0편, 새 회화 쓰기 지시 뒤). 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. 음성은 {n_ep}편 모두에 있습니다.</p></section>')
     # 새 회화 리뷰 진행(사용자 2026-12-02 저녁 — 전 언어)
     tr = f'<tr><th><span class="dot c0"></span>L0</th><td>문장 {len(sents)}개</td><td>— <span class="sub">리뷰 없이 바로 게시(사용자 12-02)</span></td><td>{len(sents)}개</td><td class="tx">리뷰 페이지 없음</td></tr>'
     for lv, cls in ((1, 'c2'), (2, 'c3'), (3, 'c5')):
@@ -165,9 +165,9 @@ def main(merged, pops, outdir):
     P = json.load(open(pops, encoding='utf-8'))
     ptr = ''
     for p in P['pops']:
-        mark = ' <span class="sub">위 표에 쓴 안</span>' if p['N'] == POP and p['m'] == 'B' else ''
+        mark = ' <span class="sub">확정</span>' if p['N'] == POP and p['m'] == 'B' else ''
         ptr += f'<tr><th>{"전체 " if p["N"] == P["kept"] else "상위 "}{n0(p["N"])}{mark}</th><td>{"베트남어 방식" if p["m"] == "B" else "12월 1일 방식"}</td>' + ''.join(f'<td>{n0(e)}</td>' for e in p['ends']) + f'<td class="grp">{p["known"][5]}%</td><td>{p["lines"][5]}%</td></tr>'
-    H.append(f'<section><h2>구간 — L0 · L1 · L2 · L3 · L4</h2>\n<div class="bars" style="margin-top:6px"><span class="lab">낱말 수</span><div class="bar">{bars}</div><span class="lab">덮는 몫</span><div class="bar">{bars2}</div></div>\n<div class="tw" style="margin-top:14px"><table><thead><tr><th>구간</th><th>빈도 순위</th><th>낱말 수</th><th>덮는 몫</th><th>전체 누적</th><th>낱말 100개당 %p</th><th class="grp">지금 회화 {n_ep}편에서 아는 낱말(누적)</th></tr></thead><tbody>{tr}</tbody></table></div><h2 style="margin-top:22px">구간별 특징</h2><div class="tw"><table><thead><tr><th>구간</th><th style="text-align:left">성격</th><th style="text-align:left">어떤 낱말인가</th><th style="text-align:left">보기</th></tr></thead><tbody>{ftr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">L0는 L0A와 L0B 둘로 나뉩니다. 이 안에서 학습 범위는 1~{n0(l4)}위이고, 그 뒤는 학습범위 밖입니다.</p>\n<p class="mut" style="margin-top:6px">끊는 법: L0A · L0B는 전체의 55 · 60%. L1은 L0를 뺀 나머지의 55%. L2 · L3는 L0 · L1을 뺀 나머지의 60%까지를 덮는 몫이 같게 둘로 나눈 것. L4는 그 뒤 낱말 1,200개.</p>\n<h2 style="margin-top:22px">고를 안 — 확정 전</h2><div class="tw"><table><thead><tr><th>100%로 놓는 낱말 수</th><th>끊는 법</th><th>L0A 끝</th><th>L0B 끝</th><th>L1 끝</th><th>L2 끝</th><th>L3 끝</th><th>L4 끝 = 배울 낱말</th><th class="grp">회화에서 아는 낱말</th><th>통째로 읽히는 줄</th></tr></thead><tbody>{ptr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">100%로 놓는 낱말 수에 따라 끊기는 자리가 크게 달라집니다. 12월 1일 방식은 L2 · L3 · L4를 나머지의 60 · 70 · 80%에서 끊습니다. 회화 두 칸은 L4 끝까지 다 알 때의 값입니다. 상위 2,000은 L4가 표 끝에 닿아 1,200개가 되지 않습니다.</p></section>')
+    H.append(f'<section><h2>구간 — L0 · L1 · L2 · L3 · L4</h2>\n<div class="bars" style="margin-top:6px"><span class="lab">낱말 수</span><div class="bar">{bars}</div><span class="lab">덮는 몫</span><div class="bar">{bars2}</div></div>\n<div class="tw" style="margin-top:14px"><table><thead><tr><th>구간</th><th>빈도 순위</th><th>낱말 수</th><th>덮는 몫</th><th>전체 누적</th><th>낱말 100개당 %p</th><th class="grp">지금 회화 {n_ep}편에서 아는 낱말(누적)</th></tr></thead><tbody>{tr}</tbody></table></div><h2 style="margin-top:22px">구간별 특징</h2><div class="tw"><table><thead><tr><th>구간</th><th style="text-align:left">성격</th><th style="text-align:left">어떤 낱말인가</th><th style="text-align:left">보기</th></tr></thead><tbody>{ftr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">L0는 L0A와 L0B 둘로 나뉩니다. 이 안에서 학습 범위는 1~{n0(l4)}위이고, 그 뒤는 학습범위 밖입니다.</p>\n<p class="mut" style="margin-top:6px">끊는 법: L0A · L0B는 전체의 55 · 60%. L1은 L0를 뺀 나머지의 55%. L2 · L3는 L0 · L1을 뺀 나머지의 60%까지를 덮는 몫이 같게 둘로 나눈 것. L4는 그 뒤 낱말 1,200개.</p>\n<h2 style="margin-top:22px">견줘 본 안 — 확정 전에 고른 것</h2><div class="tw"><table><thead><tr><th>100%로 놓는 낱말 수</th><th>끊는 법</th><th>L0A 끝</th><th>L0B 끝</th><th>L1 끝</th><th>L2 끝</th><th>L3 끝</th><th>L4 끝 = 배울 낱말</th><th class="grp">회화에서 아는 낱말</th><th>통째로 읽히는 줄</th></tr></thead><tbody>{ptr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">100%로 놓는 낱말 수에 따라 끊기는 자리가 크게 달라집니다. 12월 1일 방식은 L2 · L3 · L4를 나머지의 60 · 70 · 80%에서 끊습니다. 회화 두 칸은 L4 끝까지 다 알 때의 값입니다. 상위 2,000은 L4가 표 끝에 닿아 1,200개가 되지 않습니다.</p></section>')
     # ④ 그래프(가로축 3,000 낱말까지)
     pct = lambda cut, c: f'{n0(cut)}위 · {c:.0f}%'
     g1 = svg('L0 포함', f, 0, [a, b], ['c0', 'c1'], POP, pct)
@@ -183,7 +183,7 @@ def main(merged, pops, outdir):
         det += f'<details class="lv" data-from="{r[1]}" data-to="{r[2]}"><summary><span class="dot {c}"></span><b>{r[0]}</b><span class="sm">{n0(r[1])}~{n0(r[2])}위 · 학습 {n0(r[3])}개</span></summary></details>'
     out_n = len(full) - l4
     det += f'<details class="lv" data-from="{l4 + 1}" data-to="{l4 + 400}" data-x="1"><summary><span class="dot c4"></span><b>학습범위 밖</b><span class="sm">{n0(l4 + 1)}위~ · {n0(out_n)}개 · 지우지 않고 둠(앞 400개만 보임)</span></summary></details>'
-    H.append(f'<section><h2>낱말 목록 — {n0(l4)}위가 기준(확정 전)</h2>\n<p class="mut">{n0(l4 + 1)}위부터는 「학습범위 밖」으로 두었습니다. 가르치지 않을 낱말을 고르는 일(○○로 제외)은 구간이 정해진 뒤에 합니다. 뜻이 비어 있는 낱말은 아직 뜻풀이를 만들지 않은 것입니다.</p>\n<div style="margin-top:14px" id="lists">{det}</div></section>')
+    H.append(f'<section><h2>낱말 목록 — {n0(l4)}위가 기준</h2>\n<p class="mut">{n0(l4 + 1)}위부터는 「학습범위 밖」으로 두었습니다. 가르치지 않을 낱말을 고르는 일(○○로 제외)은 구간이 정해진 뒤에 합니다. 뜻이 비어 있는 낱말은 아직 뜻풀이를 만들지 않은 것입니다.</p>\n<div style="margin-top:14px" id="lists">{det}</div></section>')
     css = open(Path(__file__).with_name('progress_ru.css'), encoding='utf-8').read()
     js = """<script>
 fetch('cliff_ru_words.json').then(r=>r.json()).then(ws=>{document.querySelectorAll('#lists details').forEach(d=>{d.addEventListener('toggle',()=>{if(!d.open||d.dataset.done)return;d.dataset.done=1;const a=+d.dataset.from,b=+d.dataset.to,x=d.dataset.x,u=document.createElement('ul');u.className='tiles';
