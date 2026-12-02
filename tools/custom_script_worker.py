@@ -55,7 +55,7 @@ def log(f, msg):
 def prompt_for(item):
     lv = LEVEL.get(item['level'], LEVEL['R1'])
     tpl = PROMPT.read_text(encoding='utf-8').split('\n---\n', 1)[1]
-    name = (item.get('name') or '').strip() or '학습자'
+    name = (item.get('name') or '').strip() or 'Алекс'   # 이름이 비면 전 언어 기본 Alex(사용자 2026-12-02)
     return (tpl.replace('{{name}}', '\x00NAME\x00')
             .replace('{id}', item['id']).replace('{domain_ko}', ISLAND_KO.get(item['domain'], item['domain'])).replace('{domain}', item['domain'])
             .replace('{situation}', item['situation'].replace('"', '”')).replace('{level_ko}', lv[0]).replace('{level}', item['level'])
