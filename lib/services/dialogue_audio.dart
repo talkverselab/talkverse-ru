@@ -60,8 +60,30 @@ class DialogueAudio {
   }
 
   /// 녹음을 끝까지 재생. 녹음이 없거나 실패하면 false(부르는 쪽이 TTS 로 넘긴다).
-  Future<bool> play(String episodeId, DialogueTurn t, {double rate = 1.0}) async {
-    final l = await line(episodeId, t);
+  Future<bool> play(String episodeId, DialogueTurn t, {double rate = 1.0}) async =>
+      _playLine(await line(episodeId, t), '$episodeId/${t.num}', rate);
+
+  /// 「L0 자주 쓰는 문장」 녹음 — 서버 목록에서 편 id 가 `l0_` 로 시작하는 줄을 문장 글자로 찾는다(uk 2026-12-02, 베트남어앱 방식).
+  /// 학습자 성별 목소리가 있으면 그것, 없으면 있는 목소리.
+  Future<({String key, String text, int ms})?> sentenceLine(String text) async {
+    await _load();
+    final want = _norm(text);
+    final pick = LearnerPrefs.isFemale ? const ['f', 'm', 'c'] : const ['m', 'f', 'c'];
+    for (final e in _idx.entries) {
+      if (!e.key.startsWith('l0_')) continue;
+      for (final voices in e.value.values) {
+        for (final v in [...pick, ...voices.keys]) {
+          final l = voices[v];
+          if (l != null && _norm(l.text) == want) return l;
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<bool> playSentence(String text, {double rate = 1.0}) async => _playLine(await sentenceLine(text), 'l0', rate);
+
+  Future<bool> _playLine(({String key, String text, int ms})? l, String tag, double rate) async {
     if (l == null || _base.isEmpty) return false;
     final my = ++_gen;
     try {
@@ -84,7 +106,7 @@ class DialogueAudio {
       }
       return true;
     } catch (e) {
-      debugPrint('DialogueAudio: 재생 실패 $episodeId/${t.num} $e');
+      debugPrint('DialogueAudio: 재생 실패 $tag $e');
       return false;
     }
   }

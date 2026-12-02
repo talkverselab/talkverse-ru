@@ -8,6 +8,7 @@ import '../core/l10n.dart';
 import '../core/pane.dart';
 import '../core/prefs.dart';
 import '../core/theme.dart';
+import '../services/dialogue_audio.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
@@ -15,7 +16,7 @@ import '../services/usage.dart';
 
 /// 「L0 자주 쓰는 문장」 — 러시아 사람이 정말 많이 쓰는 문장 200개(사용자 2026-12-02, 베트남어앱 과정이 본보기).
 /// 하루 20문장, 2일차부터는 전날까지 배운 문장을 모두 다시 본다(누적 복습). 달성률과 칭찬만 보여 준다(점수·벌점 없음).
-/// 문장 원본 = tools/build_l0_sentences.py → assets/data/sentences/l0_sentences_ru.json. 녹음이 오기 전에는 기기 TTS 로 읽는다.
+/// 문장 원본 = tools/build_l0_sentences.py → assets/data/sentences/l0_sentences_ru.json. 녹음(서버 음성 목록의 l0_ 줄)이 있으면 녹음, 없으면 기기 TTS 로 읽는다.
 class L0Item {
   final String id, ru, rd, ko;
   final String? ruF, rdF; // 여성 학습자판(성별로 꼴이 바뀌는 문장만)
@@ -199,8 +200,14 @@ class _L0DayScreenState extends State<L0DayScreen> {
 
   @override
   void dispose() {
-    TtsService.instance.stop();
+    DialogueAudio.instance.stop();
     super.dispose();
+  }
+
+  /// 녹음이 있으면 녹음, 없으면 기기 TTS.
+  Future<void> _speak(L0Item e) async {
+    if (await DialogueAudio.instance.playSentence(e.text)) return;
+    await TtsService.instance.speak(e.text.replaceAll('\u0301', ''));
   }
 
   Future<void> _toggle(L0Item e) async {
@@ -259,7 +266,7 @@ class _L0DayScreenState extends State<L0DayScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: AppColors.line)),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => TtsService.instance.speak(e.text.replaceAll('́', '')),
+        onTap: () => _speak(e),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
           child: Row(children: [
