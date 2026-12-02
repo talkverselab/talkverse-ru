@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:russian_universe/screens/l0_course_screen.dart';
 import 'package:russian_universe/services/curriculum_service.dart';
 import 'package:russian_universe/services/dialogue_service.dart';
 import 'package:russian_universe/services/entitlement.dart';
@@ -38,6 +39,10 @@ void main() {
       for (final ls in (levels[i]['lessons'] as List).cast<Map<String, dynamic>>()) {
         pages.add({'page': Usage.senseId(ls['id'] as String), 'tier': tier(Entitlement.senseLevelFree(i + 1)), 'title': ls['title'] as String});
       }
+    }
+    final l0 = L0Data.parse(File('assets/data/sentences/l0_sentences_ru.json').readAsStringSync());
+    for (var day = 1; day <= L0Data.dayCount(l0); day++) {
+      pages.add({'page': Usage.l0Id(day), 'tier': 'free', 'title': 'L0 자주 쓰는 문장 $day일차'});
     }
     final ver = RegExp(r'^version:\s*\S+\+(\d+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync());
     return {'build': int.parse(ver!.group(1)!), 'pages': pages};

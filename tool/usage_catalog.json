@@ -380,6 +380,56 @@
    "page": "sense/L10-talk",
    "tier": "pro",
    "title": "관점 바꾸기 (-ся·надо·мне холодно)"
+  },
+  {
+   "page": "l0/day1",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 1일차"
+  },
+  {
+   "page": "l0/day2",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 2일차"
+  },
+  {
+   "page": "l0/day3",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 3일차"
+  },
+  {
+   "page": "l0/day4",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 4일차"
+  },
+  {
+   "page": "l0/day5",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 5일차"
+  },
+  {
+   "page": "l0/day6",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 6일차"
+  },
+  {
+   "page": "l0/day7",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 7일차"
+  },
+  {
+   "page": "l0/day8",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 8일차"
+  },
+  {
+   "page": "l0/day9",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 9일차"
+  },
+  {
+   "page": "l0/day10",
+   "tier": "free",
+   "title": "L0 자주 쓰는 문장 10일차"
   }
  ]
 }

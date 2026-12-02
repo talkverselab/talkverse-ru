@@ -1,4 +1,5 @@
 import 'curriculum_screen.dart';
+import 'l0_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'alphabet_screen.dart';
 import 'package:flutter/material.dart';
@@ -407,6 +408,8 @@ class _MenuGrid extends StatelessWidget {
           builder: (_) => const SenseCourseScreen()),
       ]),
       (tr('회화'), [
+        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.matcha,
+          builder: (_) => const L0CourseScreen()),
         _MenuItem(label: tr('회화'), sub: 'Разговор', badge: 'Ch', color: AppColors.beni,
           builder: (_) => const DialogueHomeScreen()),
         _MenuItem(label: tr('문장 카드'), sub: 'Фразы', badge: 'S', color: AppColors.tinta,
