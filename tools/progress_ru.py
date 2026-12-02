@@ -131,6 +131,11 @@ def main(merged, pops, outdir):
             g = goal
         tr += f'<tr><th><span class="dot {cls}"></span>{name}</th><td class="tx">{m1}</td><td class="tx">{m2}</td><td>{have}</td>{g}</tr>'
     H.append(f'<section><h2>레벨의 뜻과 회화 목표</h2>\n<div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">뜻</th><th style="text-align:left">형식</th><th>지금 있는 것</th><th style="text-align:left">새로 쓰는 회화 / 목표</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">확정 전 값입니다. 옛 회화 {n_ep}편은 문법 단계에 맞춰 쓴 것이라, 베트남어와 같은 규칙으로 다시 나눴습니다. 낱말의 90% 이상을 알고 그 레벨 밖 낱말이 4종류 이하이면서, 그 레벨 구간의 낱말을 L2는 3종류 이상, L3는 4종류 이상 쓰는 편만 L1~L3에 두고 나머지는 L4에 둡니다. L1~L3의 나머지는 절벽구간 낱말에 맞춰 새로 씁니다(아직 0편, 구간 확정과 사용자 지시 뒤). 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다. 음성은 {n_ep}편 모두에 있습니다.</p></section>')
+    # 새 회화 리뷰 진행(사용자 2026-12-02 저녁 — 전 언어)
+    tr = f'<tr><th><span class="dot c0"></span>L0</th><td>문장 {len(sents)}개</td><td>— <span class="sub">리뷰 없이 바로 게시(사용자 12-02)</span></td><td>{len(sents)}개</td><td class="tx">리뷰 페이지 없음</td></tr>'
+    for lv, cls in ((1, 'c2'), (2, 'c3'), (3, 'c5')):
+        tr += f'<tr><th><span class="dot {cls}"></span>L{lv}</th>{meter(cls, 0, GOAL[lv])}<td>0편</td><td>0편</td><td class="tx">리뷰 페이지 없음 — 초안 0편</td></tr>'
+    H.append(f'<section><h2>새 회화 리뷰 진행</h2>\n<div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">쓴 편 수 / 목표</th><th>사용자 리뷰를 마친 편</th><th>앱에 넣은 편</th><th style="text-align:left">리뷰 페이지</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">새 회화는 아직 한 편도 쓰지 않았습니다. 구간이 확정되고 쓰기 지시가 오면 초안을 리뷰 페이지(편마다 판정·메모 칸)에 올리고 여기에 링크를 답니다.</p></section>')
     # ② 레벨별 낱말 목표
     tr = ''
     for lv, name in enumerate(['L0', 'L1', 'L2', 'L3', 'L4']):
@@ -185,7 +190,7 @@ fetch('cliff_ru_words.json').then(r=>r.json()).then(ws=>{document.querySelectorA
 u.innerHTML=ws.filter(w=>w[0]>=a&&w[0]<=b).map(w=>x?`<li class="x"><span class="rk">${w[0]}</span><span class="vi" lang="ru">${w[1]}</span></li>`:`<li><span class="rk">${w[0]}</span><span class="vi" lang="ru">${w[1]}</span><span class="rd"></span><span class="ko">${w[2]}</span></li>`).join('');d.appendChild(u)})})}).catch(()=>{document.getElementById('lists').insertAdjacentHTML('beforebegin','<p class="mut">낱말 목록을 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>')});
 </script>"""
     out = Path(outdir); out.mkdir(parents=True, exist_ok=True)
-    (out / 'index.html').write_text('<title>러시아어 절벽구간과 진행률</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans:wght@400;600&display=swap">\n<style>' + css + '</style><main>\n' + '\n'.join(H) + '\n</main>\n' + js, encoding='utf-8')
+    (out / 'index.html').write_text('<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>러시아어 절벽구간과 진행률</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans:wght@400;600&display=swap">\n<style>' + css + '</style></head><body><main>\n' + '\n'.join(H) + '\n</main>\n' + js + '\n</body></html>\n', encoding='utf-8')
     json.dump([[i + 1, w, ko.get(w, '')] for i, w in enumerate(full[:l4 + 400])], open(out / 'cliff_ru_words.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('끝 순위', E, '회화 분류', cnt_lv, '아는 낱말 누적', known_cum)
     for lv in range(5):
