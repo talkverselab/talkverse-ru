@@ -2,8 +2,6 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import '../core/embed_env.dart';
 
 import '../core/theme.dart';
 import '../services/ko_reading.dart';
@@ -11,6 +9,7 @@ import '../services/memorized_store.dart';
 import '../services/tts_service.dart';
 import '../core/platform.dart';
 import '../core/l10n.dart';
+import '../services/script_sync.dart';
 
 class _Word {
   final String ko;
@@ -50,7 +49,7 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
   Future<void> _load() async {
     await MemorizedStore.load();
     try {
-      final d = json.decode(await rootBundle.loadString(assetPath(widget.asset))) as Map<String, dynamic>;
+      final d = json.decode(await ScriptSync.instance.loadAsset(widget.asset)) as Map<String, dynamic>;
       for (final t in (d['themes'] as List? ?? const []).whereType<Map>()) {
         final title = '${t['emoji'] ?? ''} ${t['title'] ?? ''}'.trim();
         _themes.add(title);

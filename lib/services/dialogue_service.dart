@@ -97,7 +97,7 @@ class Dialogue {
     return Dialogue(
       id: j['id'] as String,
       region: j['region'] as String? ?? 'R1',
-      island: j['island'] as String? ?? 'friends',
+      island: DialogueService.topicOf(j['island'] as String? ?? 'friends'),
       title: j['title'] as String? ?? j['id'] as String,
       emoji: j['emoji'] as String? ?? '💬',
       scene: j['scene'] as String? ?? '',
@@ -135,8 +135,11 @@ class DialogueService {
   DialogueService._();
   static final DialogueService instance = DialogueService._();
 
-  static const islands = ['survival', 'friends', 'love', 'life', 'travel', 'culture', 'work', 'study'];
-  static const islandKo = {
+  /// 회화 주제 묶음 표(이름·이모지·차례·묶기). 기본값은 아래, 서버 원고 `dialogue_topics.json` 이 있으면 그것을 쓴다
+  /// — 새 빌드 없이 주제 이름·차례·묶음을 바꾼다(베트남어앱 2026-12-02 「회화 주제를 다섯 개로」 구조).
+  /// 편의 주제 = 편 파일의 `island`(폴더 이름), `merge` 에 있으면 그 주제로 묶는다. 편 id·턴 번호는 건드리지 않는다.
+  static List<String> islands = ['survival', 'friends', 'love', 'life', 'travel', 'culture', 'work', 'study'];
+  static Map<String, String> islandKo = {
     'survival': '서바이벌',
     'friends': '친구',
     'love': '사랑',
@@ -146,7 +149,7 @@ class DialogueService {
     'work': '일',
     'study': '학업',
   };
-  static const islandEmoji = {
+  static Map<String, String> islandEmoji = {
     'survival': '🆘',
     'friends': '🤝',
     'love': '💘',
@@ -156,6 +159,24 @@ class DialogueService {
     'work': '💼',
     'study': '🎓',
   };
+  static Map<String, String> islandMerge = {};
+
+  /// 편 파일의 주제 → 화면에 묶을 주제.
+  static String topicOf(String raw) => islandMerge[raw] ?? raw;
+
+  /// 주제 표를 원고(앱 안 → 서버 판)에서 읽는다. 없거나 깨졌으면 지금 표 그대로.
+  static Future<void> loadTopics() async {
+    try {
+      final j = json.decode(await ScriptSync.instance.load('dialogue_topics.json')) as Map<String, dynamic>;
+      final list = (j['list'] as List).cast<Map<String, dynamic>>();
+      if (list.isEmpty) return;
+      islands = [for (final d in list) d['key'] as String];
+      islandKo = {for (final d in list) d['key'] as String: d['label'] as String? ?? d['key'] as String};
+      islandEmoji = {for (final d in list) d['key'] as String: d['emoji'] as String? ?? '💬'};
+      islandMerge = {for (final e in ((j['merge'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'};
+    } catch (_) {}
+  }
+
   static const levelKo = {'R0': '왕초보', 'R1': '초보', 'R2': '초중급', 'R3': '중급', 'R4': '고급', 'R5': '최상급'};
   static const _prefLast = 'dialogue_last';
 
@@ -188,6 +209,7 @@ class DialogueService {
   Future<void> _readAll() async {
     final sync = ScriptSync.instance;
     await sync.init();
+    await loadTopics(); // 주제 표가 먼저 — 편을 읽을 때 묶기에 쓴다
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final pat = RegExp(r'^assets/data/dialogues/R[0-5]/[^/]+/[^/]+\.json$');
     final rels = <String>{
@@ -216,7 +238,7 @@ class DialogueService {
 
   List<String> islandsOf(String region) {
     final has = _all.where((d) => d.region == region).map((d) => d.island).toSet();
-    return islands.where(has.contains).toList();
+    return [...islands.where(has.contains), ...has.where((i) => !islands.contains(i))]; // 표에 없는 주제도 숨기지 않고 뒤에
   }
 
   int count(String region) => _all.where((d) => d.region == region).length;

@@ -1,0 +1,13 @@
+{
+ "list": [
+  {"key": "survival", "label": "서바이벌", "emoji": "🆘"},
+  {"key": "friends", "label": "친구", "emoji": "🤝"},
+  {"key": "love", "label": "사랑", "emoji": "💘"},
+  {"key": "life", "label": "생활", "emoji": "🏠"},
+  {"key": "travel", "label": "여행", "emoji": "✈️"},
+  {"key": "culture", "label": "문화", "emoji": "🎬"},
+  {"key": "work", "label": "일", "emoji": "💼"},
+  {"key": "study", "label": "학업", "emoji": "🎓"}
+ ],
+ "merge": {}
+}

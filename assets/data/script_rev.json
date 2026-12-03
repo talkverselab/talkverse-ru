@@ -1,5 +1,6 @@
 {
 "files": {
+"dialogue_topics.json": "6e83eec69c87",
 "dialogues/R0/culture/r0_culture_a1.json": "1be55aeef19f",
 "dialogues/R0/culture/r0_culture_a2.json": "26ee681c65f3",
 "dialogues/R0/friends/r0_friends_a1.json": "e80dae3a8726",
@@ -66,7 +67,10 @@
 "dialogues/R5/travel/r5_travel_b2.json": "94f50d50591f",
 "dialogues/R5/work/r5_work_b1.json": "1381b9bf53ee",
 "grammar/lesson1.json": "b8b2d357158a",
-"grammar/sense_course.json": "d233477016ac"
+"grammar/sense_course.json": "d233477016ac",
+"sentences/l0_sentences_ru.json": "e74e00cdc455",
+"vocab/travel_expressions.json": "eb0b0ef8aac1",
+"vocab/travel_words.json": "98c2856f2fd5"
 },
-"rev": 9
+"rev": 10
 }

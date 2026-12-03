@@ -3,8 +3,6 @@ import 'dart:convert';
 import '../core/level_label.dart';
 import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import '../core/embed_env.dart';
 
 import '../core/l10n.dart';
 import '../core/platform.dart';
@@ -12,6 +10,7 @@ import '../core/theme.dart';
 import '../services/tts_service.dart';
 import '../core/pane.dart';
 import 'word_quiz_screen.dart';
+import '../services/script_sync.dart';
 
 /// 절벽 단어 — 빈도 1~3,000위를 절벽구간(R1~R5)별 **20어 단원**, 단어는 **네모 타일**(일본어앱 구조, 2026-11-07).
 /// 「회화 단어 포함」이면 assets/data/freq/conv_words_ru.json 의 단어가 「회화」 구간으로 뒤에 붙는다.
@@ -63,7 +62,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
     final entries = <WordEntry>[];
     try {
       // header: rank,word,pos,gender,ko,freq,cum_pct,region,cefr
-      final raw = await rootBundle.loadString(assetPath('assets/data/freq/lang_es_top.csv'));
+      final raw = await ScriptSync.instance.loadAsset('assets/data/freq/lang_es_top.csv');
       final rows = const CsvToListConverter(eol: '\n').convert(raw);
       for (var i = 1; i < rows.length; i++) {
         final row = rows[i];
@@ -75,7 +74,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
     } catch (_) {}
     final conv = <WordEntry>[];
     try {
-      final j = json.decode(await rootBundle.loadString(assetPath('assets/data/freq/conv_words_ru.json'))) as Map<String, dynamic>;
+      final j = json.decode(await ScriptSync.instance.loadAsset('assets/data/freq/conv_words_ru.json')) as Map<String, dynamic>;
       var n = 0;
       for (final w in (j['words'] as List).cast<Map<String, dynamic>>()) {
         n++;

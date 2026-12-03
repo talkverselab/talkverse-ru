@@ -118,6 +118,8 @@ class ArtService {
     }
   }
   /// 회화 장면 컷(일본어앱과 같은 공용 저장소, 2026-11-18): `GET …/art/ru/scene/manifest?episode=<편id>` → items[{episode,cut,key_1168,key_584,w,h}], 그림 = base+key.
+  /// 다른 편의 장면 컷을 임시로 빌려 올렸으면 그 편 파일에 `"scene_temp": {"m": "<빌려 온 편id>", "f": "<…_f>"}` 로 적어 둔다
+  /// (베트남어앱 2026-12-02 규칙). 앱은 이 칸을 읽지 않고 서버 목록의 컷을 그대로 쓴다 — 제 컷을 만들어 올리면 칸만 지운다.
   static const sceneManifestUrl = 'https://auth.talkverse.uk/art/ru/scene/manifest';
   final Map<String, Map<int, String>> _scene = {}; // 편id → {컷번호 → URL}
   final Map<String, Future<void>> _sceneLoading = {};

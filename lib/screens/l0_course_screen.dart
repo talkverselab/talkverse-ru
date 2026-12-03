@@ -1,9 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 
-import '../core/embed_env.dart';
 import '../core/l10n.dart';
 import '../core/pane.dart';
 import '../core/prefs.dart';
@@ -12,6 +10,7 @@ import '../services/dialogue_audio.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
+import '../services/script_sync.dart';
 import '../services/usage.dart';
 
 /// 「L0 자주 쓰는 문장」 — 러시아 사람이 정말 많이 쓰는 문장 200개(사용자 2026-12-02, 베트남어앱 과정이 본보기).
@@ -28,8 +27,17 @@ class L0Item {
 class L0Data {
   static const perDay = 20;
   static Future<List<L0Item>>? _f;
-  static Future<List<L0Item>> load() =>
-      _f ??= rootBundle.loadString(assetPath('assets/data/sentences/l0_sentences_ru.json')).then(parse);
+  static int _fRev = -1;
+
+  /// 문장 = `sentences/l0_sentences_ru.json` — 서버 원고에 새 판이 있으면 그것, 없으면 앱 안 것(ScriptSync, 2026-12-03).
+  static Future<List<L0Item>> load() async {
+    await ScriptSync.instance.init();
+    if (_f == null || _fRev != ScriptSync.instance.shownRev) {
+      _fRev = ScriptSync.instance.shownRev;
+      _f = ScriptSync.instance.load('sentences/l0_sentences_ru.json').then(parse);
+    }
+    return _f!;
+  }
 
   static List<L0Item> parse(String raw) => [
         for (final set in ((json.decode(raw) as Map<String, dynamic>)['sets'] as List).cast<Map<String, dynamic>>())

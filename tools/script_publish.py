@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """원고를 서버에 올려 깔린 앱이 심사·새 빌드 없이 받게 한다(사용자 지시 2026-11-17). 규격 = docs/CONTENT_SYNC.md §6.
 
-대상: 회화 편 `assets/data/dialogues/R0~R5/**.json` + 언어감각 과정 `assets/data/grammar/sense_course.json` + 문법 스텝 `assets/data/grammar/lesson1~10.json`(2026-11-23).
+원본(이 도구가 올리는 것) = **이 저장소의 `assets/data/` 아래 파일 그 자체**. 서버 쪽은 사본일 뿐이니 서버에서 받아 덮어쓰거나
+다른 도구·옛 사본으로 이 파일들을 다시 만들지 말 것 — 옛 판으로 덮어쓰면 그대로 서버에 올라가 앱 내용이 되돌아간다(체크리스트 ⑤).
+대상(있는 폴더만 — 없는 폴더는 건너뜀, 2026-12-03 베트남어앱 대상과 맞춤):
+  - 회화 편 `dialogues/R0~R5/<주제>/<편id>.json`
+  - 문법·언어감각 `grammar/**.json`(sense_course·lessonN …)
+  - 자주 쓰는 문장(L0) `sentences/**.json`
+  - 절벽 단어 `cliff/**.json` · 빈도·회화 단어 `freq/**.json` · 주제 단어 `vocab/**.json`
+  - OPI·OPIc 실전연습 `opi/**.json` · 종결사·기능어 `particles/**`·`functionwords/**`
+  - 회화 주제 묶음 표 `dialogue_topics.json` · 지도 장소 `map_places.json`
+  (빈도표 `freq/*.csv` 는 서버 원고가 JSON 만 받으므로 대상이 아니다 — 앱 안 것을 쓴다.)
 앱 안 기준표 `assets/data/script_rev.json`(rev·파일별 sha1 앞 12자리)과 지금 파일을 견주어 바뀐 것만 올린다.
 
   python3 tools/script_publish.py             # 무엇이 바뀌었는지만 본다(아무것도 안 올림)
@@ -26,10 +35,13 @@ DATA = ROOT / 'assets/data'
 BASE = DATA / 'script_rev.json'
 BUCKET = 'talkverse-art'
 PREFIX = 'script/ru'
+FOLDERS = ('grammar', 'particles', 'functionwords', 'cliff', 'sentences', 'opi', 'freq', 'vocab')  # 없는 폴더는 glob 이 비어 건너뜀
+SINGLE = ('dialogue_topics.json', 'map_places.json')
 
 
 def current():
-    paths = sorted(glob.glob(str(DATA / 'dialogues/R[0-5]/*/*.json'))) + [str(p) for p in [DATA / 'grammar/sense_course.json'] if p.exists()] + sorted(glob.glob(str(DATA / 'grammar/lesson*.json')))
+    paths = sorted(glob.glob(str(DATA / 'dialogues/R[0-5]/*/*.json'))) + sorted(
+        p for d in FOLDERS for p in glob.glob(str(DATA / d / '**/*.json'), recursive=True)) + [str(DATA / f) for f in SINGLE if (DATA / f).exists()]
     out = {}
     for p in paths:
         b = Path(p).read_bytes()

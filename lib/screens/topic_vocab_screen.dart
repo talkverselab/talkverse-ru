@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import '../core/embed_env.dart';
 
 import '../core/theme.dart';
 import '../services/ko_reading.dart';
@@ -10,6 +8,7 @@ import '../services/memorized_store.dart';
 import '../services/tts_service.dart';
 import '../core/platform.dart';
 import '../core/l10n.dart';
+import '../services/script_sync.dart';
 
 /// co-Trip 여행 러시아어 — 주제별 단어·표현 (chinese-universe 포팅).
 class VocabWord {
@@ -46,7 +45,7 @@ class VocabCatalog {
 
   Future<void> ensureLoaded(String asset) async {
     if (_byAsset.containsKey(asset)) return;
-    final raw = await rootBundle.loadString(assetPath(asset));
+    final raw = await ScriptSync.instance.loadAsset(asset);
     final data = json.decode(raw) as Map<String, dynamic>;
     _byAsset[asset] = [
       for (final t in (data['themes'] as List).whereType<Map>())

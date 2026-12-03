@@ -179,7 +179,7 @@ class _Form extends StatelessWidget {
         children: [
           for (final isl in DialogueService.islands)
             ChoiceChip(
-              label: Text('${DialogueService.islandEmoji[isl]} ${tr(DialogueService.islandKo[isl]!)}'),
+              label: Text('${DialogueService.islandEmoji[isl] ?? '💬'} ${tr(DialogueService.islandKo[isl] ?? isl)}'),
               selected: domain == isl,
               onSelected: (_) => onDomain(isl),
               selectedColor: AppColors.beni.withValues(alpha: 0.14),

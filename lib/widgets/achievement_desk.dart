@@ -165,7 +165,7 @@ class _IslandGrid extends StatelessWidget {
         }
         return _card(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${DialogueService.islandEmoji[isl]} ${tr(DialogueService.islandKo[isl] ?? isl)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+            Text('${DialogueService.islandEmoji[isl] ?? '💬'} ${tr(DialogueService.islandKo[isl] ?? isl)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.sumi)),
             const SizedBox(height: 8),
             ...rows,
             const Spacer(),

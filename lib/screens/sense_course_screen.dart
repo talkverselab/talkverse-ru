@@ -1,9 +1,10 @@
 import '../services/entitlement.dart';
 import '../services/usage.dart';
-import '../core/level_label.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:video_player/video_player.dart';
 import '../services/script_sync.dart';
 
 import '../core/l10n.dart';
@@ -15,7 +16,8 @@ import '../services/tts_service.dart';
 
 /// 언어감각 익히기 — 일본어앱 정규과정을 옮김(2026-11-22). L1~L10, 급마다 통째로 외울 문장 1회(+참고).
 /// 문장 표시 `{글자|번호}` = 격 어미·전치사 자리, 러시아어·한국어에서 같은 번호는 같은 색.
-/// 데이터 `assets/data/grammar/sense_course.json`(ScriptSync). 문장 칸 `ru`·`ko`. 영상은 아직 없어 칸을 두지 않는다.
+/// 데이터 `assets/data/grammar/sense_course.json`(ScriptSync). 문장 칸 `ru`·`ko`.
+/// 영상 = 서버의 정해진 자리 `video/ru/sense_L<급>.mp4`(또는 원고의 `video`) — 올라와 있으면 외울 문장 위에 나오고, 없으면 칸째 숨긴다(베트남어앱 2026-12-03).
 const _kDoneKey = 'sense_course_done';
 const _kAsset = 'assets/data/grammar/sense_course.json';
 
@@ -47,6 +49,17 @@ class SenseCourse {
         for (final lv in (d['levels'] as List).cast<Map<String, dynamic>>())
           for (final ls in (lv['lessons'] as List).cast<Map<String, dynamic>>()) (lv, ls),
       ];
+}
+
+/// 화면에 보이는 세션 번호 = 원고에 놓인 차례(1부터, 베트남어앱 2026-12-03). 서버 원고에서 차례를 바꾸거나
+/// 새 세션을 끼워도 번호가 차례대로 붙는다 — 세션 번호를 코드나 id 에 묶지 않는다(학습 기록 키는 id 그대로).
+int sensePos(List<(Map<String, dynamic>, Map<String, dynamic>)> all, Map<String, dynamic> lv) {
+  final ids = <String>[];
+  for (final e in all) {
+    final id = e.$1['id'] as String;
+    if (!ids.contains(id)) ids.add(id);
+  }
+  return ids.indexOf(lv['id'] as String) + 1;
 }
 
 class SenseCourseScreen extends StatefulWidget {
@@ -107,11 +120,13 @@ class _SenseCourseScreenState extends State<SenseCourseScreen> {
           style: const TextStyle(fontSize: 12, color: AppColors.muted)),
     ];
     var i = 0;
+    var li = 0;
     for (final lv in (d['levels'] as List).cast<Map<String, dynamic>>()) {
       if ((lv['lessons'] as List? ?? const []).isEmpty) continue; // 내용 없는 급은 숨김(서버에 오르면 나타남)
+      li++;
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
-        child: Text('${senseLabel(lv['id'] as String)}  ${lv['title']}',
+        child: Text('S$li  ${lv['title']}',
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       ));
       var n = 1;
@@ -242,7 +257,7 @@ class _SenseLessonScreenState extends State<SenseLessonScreen> {
     return Scaffold(
       backgroundColor: AppColors.washi,
       appBar: AppBar(
-        title: Text('${senseLabel(lv['id'] as String)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
+        title: Text('S${sensePos(all, lv)} · ${isRef ? tr('참고') : trf('{0}회', [n])}  ${ls['title']}', overflow: TextOverflow.ellipsis),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -349,7 +364,11 @@ class _Memorize extends StatelessWidget {
     final sentences = (lesson['sentences'] as List).cast<Map<String, dynamic>>();
     const ruStyle = TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.45);
     const koStyle = TextStyle(fontSize: 14, color: AppColors.sumi, height: 1.45);
+    final video = (lesson['video'] as String?) ?? '';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // 영상 자리 = 원고의 video(서버 파일 이름 「sense_L3」 또는 전체 주소)가 먼저, 없으면 회차 id 에서(sense_L<급>.mp4).
+      // 서버에 올리기만 하면 새 빌드 없이 보이고, 없으면 칸째 숨긴다(지금 화면 그대로).
+      _ServerLessonVideo(key: ValueKey('sense-video-${lesson['id']}-$video'), lessonId: (lesson['id'] as String?) ?? '', video: video),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: AppColors.washiDeep, borderRadius: BorderRadius.circular(10)),
@@ -390,5 +409,128 @@ class _Memorize extends StatelessWidget {
           ),
       ],
     ]);
+  }
+}
+
+/// 서버의 정해진 자리에 영상이 있으면 보여 준다 — 없으면 아무것도 안 그린다(베트남어앱 2026-12-03 구현을 옮김).
+class _ServerLessonVideo extends StatefulWidget {
+  final String lessonId; // 'L3-talk'
+  final String video; // 원고의 video — 서버 파일 이름 또는 전체 주소(비면 id 에서)
+  const _ServerLessonVideo({super.key, required this.lessonId, this.video = ''});
+
+  static const _root = 'https://auth.talkverse.uk/art/video/ru/';
+
+  static String? urlFor(String lessonId, [String video = '']) {
+    if (video.startsWith('http')) return video;
+    if (video.isNotEmpty) return '$_root${video.endsWith('.mp4') ? video : '$video.mp4'}';
+    final m = RegExp(r'^L(\d+)-talk$').firstMatch(lessonId);
+    if (m == null) return null;
+    return '${_root}sense_L${m.group(1)}.mp4';
+  }
+
+  @override
+  State<_ServerLessonVideo> createState() => _ServerLessonVideoState();
+}
+
+class _ServerLessonVideoState extends State<_ServerLessonVideo> {
+  String? _url;
+
+  @override
+  void initState() {
+    super.initState();
+    final u = _ServerLessonVideo.urlFor(widget.lessonId, widget.video);
+    if (u == null) return;
+    () async {
+      try {
+        // 서버가 영상을 1년 캐시로 내려 주므로, 물어볼 때는 시각을 붙여 캐시를 피하고
+        // 재생 주소에는 파일의 지문(etag)을 붙인다 — 영상을 바꿔 올리면 주소가 달라져 새 영상이 나온다.
+        final r = await http.head(Uri.parse('$u?t=${DateTime.now().millisecondsSinceEpoch ~/ 60000}')).timeout(const Duration(seconds: 6));
+        if (r.statusCode == 200) {
+          final tag = (r.headers['etag'] ?? r.headers['content-length'] ?? '').replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
+          if (mounted) setState(() => _url = tag.isEmpty ? u : '$u?v=${tag.length > 12 ? tag.substring(0, 12) : tag}');
+        }
+      } catch (_) {}
+    }();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = _url;
+    if (url == null) return const SizedBox.shrink();
+    return Padding(padding: const EdgeInsets.only(bottom: 12), child: _LessonVideo(url: url));
+  }
+}
+
+/// 회차 영상 — 서버에서 바로 틀기(앱에 넣지 않는다). 탭 = 재생/멈춤.
+class _LessonVideo extends StatefulWidget {
+  final String url;
+  const _LessonVideo({required this.url});
+  @override
+  State<_LessonVideo> createState() => _LessonVideoState();
+}
+
+class _LessonVideoState extends State<_LessonVideo> {
+  VideoPlayerController? _c;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _c = c;
+    c.initialize().then((_) {
+      if (mounted) setState(() {});
+    }).catchError((Object e) {
+      debugPrint('LessonVideo: $e');
+      if (mounted) setState(() => _failed = true);
+    });
+    c.addListener(() {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  Widget _box(Widget child) => Container(
+        key: const ValueKey('memorize-video'),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: AppColors.washiDeep, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.line)),
+        alignment: Alignment.center,
+        child: child,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null || _failed) {
+      return AspectRatio(
+        aspectRatio: 16 / 9,
+        child: _box(Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('🎬', style: TextStyle(fontSize: 36)),
+          const SizedBox(height: 6),
+          Text(tr('영상을 불러오지 못했어요'), style: const TextStyle(fontSize: 12, color: AppColors.sumiLight)),
+        ])),
+      );
+    }
+    final v = c.value;
+    if (!v.isInitialized) return AspectRatio(aspectRatio: 16 / 9, child: _box(const CircularProgressIndicator()));
+    return AspectRatio(
+      aspectRatio: v.aspectRatio,
+      child: GestureDetector(
+        onTap: () {
+          if (v.position >= v.duration) c.seekTo(Duration.zero);
+          v.isPlaying ? c.pause() : c.play();
+        },
+        child: _box(Stack(fit: StackFit.expand, children: [
+          VideoPlayer(c),
+          if (!v.isPlaying) const Center(child: Icon(Icons.play_circle_fill, size: 64, color: Colors.white70)),
+          Align(alignment: Alignment.bottomCenter, child: VideoProgressIndicator(c, allowScrubbing: true)),
+        ])),
+      ),
+    );
   }
 }

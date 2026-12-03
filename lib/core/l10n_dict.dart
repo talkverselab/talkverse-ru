@@ -4,6 +4,7 @@
 // ignore_for_file: lines_longer_than_80_chars
 
 const Map<String, String> kDictEn = {
+  '영상을 불러오지 못했어요': 'Couldn\'t load the video',
   '언어감각 익히기': 'Language sense',
   '통째로 외워 격 감각 익히기': 'Memorize whole sentences to feel the cases',
   '문장을 통째로 외워요. 색이 같은 곳끼리 러시아어와 한국어를 견줘 보세요.': 'Memorize the sentences whole. Compare Russian and Korean where the colors match.',
@@ -290,6 +291,7 @@ const Map<String, String> kDictEn = {
 };
 
 const Map<String, String> kDictJa = {
+  '영상을 불러오지 못했어요': '動画を読み込めませんでした',
   '언어감각 익히기': '言語感覚を身につける',
   '통째로 외워 격 감각 익히기': '丸ごと覚えて格の感覚を',
   '문장을 통째로 외워요. 색이 같은 곳끼리 러시아어와 한국어를 견줘 보세요.': '文を丸ごと覚えます。同じ色どうしでロシア語と韓国語を見比べてください。',
@@ -565,6 +567,7 @@ const Map<String, String> kDictJa = {
 };
 
 const Map<String, String> kDictZh = {
+  '영상을 불러오지 못했어요': '无法加载视频',
   '언어감각 익히기': '培养语感',
   '통째로 외워 격 감각 익히기': '整句背诵，培养格的语感',
   '문장을 통째로 외워요. 색이 같은 곳끼리 러시아어와 한국어를 견줘 보세요.': '整句背下来。对照颜色相同的俄语和韩语部分。',
