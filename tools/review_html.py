@@ -74,7 +74,7 @@ AU.onended=()=>{if(Q.length)setTimeout(nx,350);else stop();};
 (async()=>{fill(ld());try{const r=await fetch(API);if(r.ok)fill(await r.json());}catch(e){}})();"""
 ids = sys.argv[1:] or sorted(EPS)
 head = f"<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>러시아어 회화 리뷰</title><style>{css}</style></head><body>"
-parts = [head, f"<h1>러시아어 회화 리뷰</h1><div class=meta>갱신 {datetime.datetime.now():%Y-%m-%d %H:%M} · Claude 초안 · 레벨별 한 편 · 목소리·감정·강세·속도를 들어 주세요</div>{('<div class=aubox>' + esc(os.environ['REVIEW_NOTE']) + '</div>') if os.environ.get('REVIEW_NOTE') else ''}<div class=nav>"]
+parts = [head, f"<h1>러시아어 회화 리뷰</h1><div class=meta>갱신 {datetime.datetime.now():%Y-%m-%d %H:%M} · 초안 · 레벨별 한 편 · 목소리·감정·강세·속도를 들어 주세요</div>{('<div class=aubox>' + esc(os.environ['REVIEW_NOTE']) + '</div>') if os.environ.get('REVIEW_NOTE') else ''}<div class=nav>"]
 eps = [json.load(open(EPS[i], encoding='utf-8')) for i in ids]
 parts += [f"<a href='#{e['id']}'>{e['region']} {esc(e['title'])}</a>" for e in eps] + ['</div>']
 for e in eps:

@@ -10,7 +10,7 @@ import 'dialogue_service.dart';
 
 /// 맞춤 회화(고유 스크립트) — 2026-11-02. 계약: `docs/CUSTOM_SCRIPT_API.md`.
 ///
-/// 도메인·상황·레벨을 고르면 Cloudflare 에 요청이 ID 로 저장되고, 맥미니 코드 서버(Claude)가 편을 만들어
+/// 도메인·상황·레벨을 고르면 Cloudflare 에 요청이 ID 로 저장되고, 맥미니 코드 서버가 편을 만들어
 /// 같은 ID 에 넣는다. 앱은 ID 목록을 들고 상태를 확인하고, ready 편은 로컬에 보관해 오프라인에서도 연다.
 /// 첫 1편 무료, 유료는 한 달 5편(종합 10편)·하루 1편(서버가 device 기준으로 센다). 외부 LLM API 는 쓰지 않는다.
 class CustomScriptItem {

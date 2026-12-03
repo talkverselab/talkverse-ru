@@ -15,7 +15,7 @@ import '../services/learner_prefs.dart';
 import '../services/dialogue_audio.dart';
 import 'achievement_desk.dart';
 
-/// 「모든 문장 듣기」 재생 패널 — 일본어앱 Grok UXUI 시안 02 「만화책 읽기형」을 옮김(2026-11-02, 일본어앱 `data/review/uxui/sian_02.md`).
+/// 「모든 문장 듣기」 재생 패널 — 일본어앱 UXUI 시안 02 「만화책 읽기형」을 옮김(2026-11-02, 일본어앱 `data/review/uxui/sian_02.md`).
 ///
 /// 장면 컷이 주인공. 아이패드(가로 720 이상): 왼쪽 = 대화 스크립트 목록(번호·화자·러시아어·한국어), 오른쪽 = 큰 장면 컷(말풍선) + 현재 문장 캡션.
 /// 폰: 장면 컷이 위(화면 대부분), 스크립트가 아래. 하단 고정 컨트롤 = ▶ 재생 · 진행 슬라이더 · 속도 · 자막 단계(러시아어/독음/한국어).

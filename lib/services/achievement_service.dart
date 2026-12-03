@@ -5,7 +5,7 @@ import '../core/prefs.dart';
 
 import 'dialogue_service.dart';
 
-/// 성과 기록·집계 — 일본어앱 `achievement_service.dart`(Grok UXUI 시안 02 §5)를 옮김, 2026-11-02.
+/// 성과 기록·집계 — 일본어앱 `achievement_service.dart`(UXUI 시안 02 §5)를 옮김, 2026-11-02.
 ///
 /// **센다**: 편 완주(「모든 문장 듣기」 끝까지) · 그림 카드 맞음. (라이트너 단계·빈도 커버율은 복습 엔진을 옮긴 뒤.)
 /// **안 센다**: 앱 오픈·스트릭·포인트·순위. 저장은 Prefs `achievements_v1`(JSON 하나).
