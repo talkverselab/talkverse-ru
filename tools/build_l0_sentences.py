@@ -85,7 +85,7 @@ def main():
             miss = [w for w in order[:end] if w not in got]
             meta['l0_cover'][str(end)] = {'held': end - len(miss), 'pct': round(100 * (end - len(miss)) / end, 1), 'missing': miss}
             print('L0 끝', end, meta['l0_cover'][str(end)])
-    json.dump({'_meta': meta, 'sets': sets}, open(ROOT / 'assets/data/sentences/l0_sentences_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump({'_meta': meta, 'written_by': 'c', 'sets': sets}, open(ROOT / 'assets/data/sentences/l0_sentences_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('문장', len(S), '묶음', len(sets), '강세 빠짐', bad)
 
 

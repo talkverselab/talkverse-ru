@@ -137,5 +137,5 @@ for t in topics:
     out.append({'id': tid, 'words': words})
 if bad:
     sys.exit('\n'.join(bad))
-json.dump({'topics': out}, open(f'{R}/assets/data/opi/words_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'written_by': 'c', 'topics': out}, open(f'{R}/assets/data/opi/words_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('주제', len(out), '낱말', n, '예문 조각', sum('ex' in w for t in out for w in t['words']))

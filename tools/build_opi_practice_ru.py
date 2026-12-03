@@ -113,5 +113,5 @@ for t in ns['T']:
 if bad:
     sys.exit('\n'.join(bad))
 os.makedirs(f'{R}/assets/data/opi', exist_ok=True)
-json.dump({'topics': out}, open(f'{R}/assets/data/opi/practice_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'written_by': 'c', 'topics': out}, open(f'{R}/assets/data/opi/practice_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('주제', len(out), '문장', sum(len(t[k]) for t in out for k in LEVELS), ' '.join(f'{k} {sum(len(t[k]) for t in out)}' for k in LEVELS))
