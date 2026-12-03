@@ -4,7 +4,7 @@
 원형 표 = 품사별 줄을 원형으로 합치고 이름·사전 밖 말을 뺀 빈도표(order·cnt). 저장소 밖(~/talkverse/ru/_review_refs/cliff/)에 둔다.
 구간 확정(사용자 2026-12-02 「이탈리아어에서 한것처럼」 → 「응」) = 이름·사전 밖·감탄사를 뺀 원형 상위 2,500 · 12월 1일 끊는 법(L2·L3·L4 = 나머지 60·70·80%), 학습 범위 1~1,713위.
 (그 전 확정 「2,598위」 = 상위 3,000 · 베트남어 끊는 법은 이것으로 바뀜.) pymorphy3 필요."""
-import csv, glob, json, re, sys, time
+import csv, glob, json, os, re, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_dialogues as C, rd_ru
@@ -199,6 +199,9 @@ u.innerHTML=ws.filter(w=>w[0]>=a&&w[0]<=b).map(w=>x?`<li class="x"><span class="
     out = Path(outdir); out.mkdir(parents=True, exist_ok=True)
     (out / 'index.html').write_text('<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>러시아어 절벽구간과 진행률</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans:wght@400;600&display=swap">\n<style>' + css + '</style></head><body><main>\n' + '\n'.join(H) + '\n</main>\n' + js + '\n</body></html>\n', encoding='utf-8')
     json.dump([[i + 1, w, ko.get(w, '')] for i, w in enumerate(full[:l4 + 400])], open(out / 'cliff_ru_words.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    if os.environ.get('MISSING_OUT'):   # 새 회화에 넣을 낱말: 그 레벨 학습 낱말 중 그 레벨까지 아직 안 나온 것(순위·뜻)
+        json.dump({lv: [[rk[w], w, ko.get(w, '')] for w in lv_words[lv] if w not in seen_upto[lv]] for lv in (1, 2, 3)},
+                  open(os.environ['MISSING_OUT'], 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print('끝 순위', E, '회화 분류', cnt_lv, '아는 낱말 누적', known_cum)
     for lv in range(5):
         ws = lv_words[lv]; print(' L%d 학습 %d · 만나는 %d · 어디든 %d' % (lv, len(ws), sum(w in seen_upto[lv] for w in ws), sum(w in seen_any for w in ws)))
