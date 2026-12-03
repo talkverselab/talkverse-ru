@@ -67,7 +67,7 @@ void main() {
     final svc = DialogueService.instance;
     int free(String r) => svc.list(region: r).where(Entitlement.dialogueFree).length;
     expect(free('R0'), svc.count('R0'));
-    expect(free('R1'), (svc.count('R1') + 1) ~/ 2);
+    expect(free('R1'), 8); // 처음 15편의 절반(사용자 12-03) — 뒤에 더한 새 편은 무료가 아님
     for (final r in ['R2', 'R3', 'R4']) {
       expect(free(r), 5, reason: r);
     }
