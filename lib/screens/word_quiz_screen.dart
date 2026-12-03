@@ -17,11 +17,11 @@ import '../services/tts_service.dart';
 const int kWordQuizSize = 10;
 const String _kWrong = 'word_quiz_wrong';
 
-/// 3단계 — 누적 범위(빈도 순위).
+/// 3단계 — 누적 범위(빈도 순위). 절벽구간 끝(사용자 12-03 확정): L0 87 · L1 466 · L4(학습 범위 끝) 1,713.
 const List<(String, int)> kWordQuizStages = [
-  ('1단계 · 1-251', 251),
-  ('2단계 · 1-685', 685),
-  ('3단계 · 1-2000', 2000),
+  ('1단계 · 1-87', 87),
+  ('2단계 · 1-466', 466),
+  ('3단계 · 1-1713', 1713),
 ];
 
 class WQWord {

@@ -1,0 +1,76 @@
+import 'dart:convert';
+
+import '../core/level_label.dart';
+import 'script_sync.dart';
+
+/// 절벽구간 자료(사용자 12-03 확정) — `assets/data/cliff/levels_ru.json`·`words_ru.json`(tools/cliff_json_ru.py).
+/// 서버 원고(ScriptSync)로도 받아 새 빌드 없이 고친다. 받은 것이 없으면 앱 안 파일을 읽는다.
+class CliffBands {
+  /// L0 끝, L1 끝, L2 끝, L3 끝, L4 끝(= 학습 범위 끝).
+  final List<int> ends;
+  const CliffBands(this.ends);
+
+  /// 확정 값 — 원고를 못 읽을 때만 쓴다.
+  static const fallback = CliffBands([87, 466, 1205, 1432, 1713]);
+
+  /// 단계 i(0 = L0) 의 내부 키. 옛 키를 그대로 쓴다: L0 = R1(옛 L0A·L0B 를 합침), L1~L3 = R3~R5, L4 = R6.
+  static const keys = ['R1', 'R3', 'R4', 'R5', 'R6'];
+
+  int get cap => ends.last;
+
+  /// 순위 → 내부 키(L0 = R1, L1 = R3 …), 학습 범위 밖은 X.
+  String regionOf(int rank) {
+    for (var i = 0; i < ends.length; i++) {
+      if (rank <= ends[i]) return keys[i];
+    }
+    return kCliffOut;
+  }
+
+  /// 내부 키의 순위 범위(처음, 끝). X 는 끝이 없다(-1). 옛 R2(L0B) 키는 L0 으로 읽는다.
+  (int, int) rangeOf(String region) {
+    if (region == kCliffOut) return (cap + 1, -1);
+    final i = keys.indexOf(region == 'R2' ? 'R1' : region);
+    return (i == 0 ? 1 : ends[i - 1] + 1, ends[i]);
+  }
+
+  static CliffBands fromLevels(Map<String, dynamic> d) =>
+      CliffBands([for (final l in (d['levels'] as List).cast<Map<String, dynamic>>()) l['to'] as int]);
+}
+
+/// 학습 범위 밖 낱말의 내부 키(지우지 않고 목록 끝에 둔다).
+const kCliffOut = 'X';
+
+class CliffWord {
+  final int rank;
+  final String word, reading, ko;
+
+  /// 가르치지 않는 까닭(학습범위 밖). 없으면 학습 낱말.
+  final String? x;
+  const CliffWord(this.rank, this.word, this.reading, this.ko, this.x);
+}
+
+class CliffData {
+  CliffData._();
+
+  static Future<Map<String, dynamic>> levels() async =>
+      jsonDecode(await ScriptSync.instance.load('cliff/levels_ru.json')) as Map<String, dynamic>;
+
+  static Future<CliffBands> bands() async {
+    try {
+      return CliffBands.fromLevels(await levels());
+    } catch (_) {
+      return CliffBands.fallback;
+    }
+  }
+
+  static Future<List<CliffWord>> words() async {
+    final j = jsonDecode(await ScriptSync.instance.load('cliff/words_ru.json')) as Map<String, dynamic>;
+    return [
+      for (final w in (j['words'] as List).cast<Map<String, dynamic>>())
+        CliffWord(w['rank'] as int, w['word'] as String, w['reading'] as String? ?? '', w['ko'] as String? ?? '', w['x'] as String?),
+    ];
+  }
+
+  /// 구간 이름표 — L0~L4, 학습 범위 밖은 그 이름.
+  static String label(String region) => region == kCliffOut ? '학습범위 밖' : cliffLabel(region);
+}

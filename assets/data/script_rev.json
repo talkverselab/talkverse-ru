@@ -1,5 +1,8 @@
 {
 "files": {
+"cliff/curve_ru.json": "e2f3b1f81d3a",
+"cliff/levels_ru.json": "2f32ffbf99b1",
+"cliff/words_ru.json": "3c8c3f687a70",
 "dialogue_topics.json": "6e83eec69c87",
 "dialogues/R0/culture/r0_culture_a1.json": "1be55aeef19f",
 "dialogues/R0/culture/r0_culture_a2.json": "26ee681c65f3",
@@ -72,5 +75,5 @@
 "vocab/travel_expressions.json": "eb0b0ef8aac1",
 "vocab/travel_words.json": "98c2856f2fd5"
 },
-"rev": 10
+"rev": 11
 }

@@ -89,6 +89,7 @@ flutter:
     - assets/data/script_rev.json
     - assets/data/dialogue_topics.json
     - assets/data/freq/
+    - assets/data/cliff/
     - assets/data/sentences/
     - assets/data/grammar/
     - assets/data/vocab/
