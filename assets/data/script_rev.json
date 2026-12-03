@@ -74,7 +74,7 @@
 "grammar/points_ru.json": "8211cb8d5be4",
 "grammar/sense_course.json": "5e2535d83cee",
 "i18n/de.json": "cfc91d2b16a9",
-"i18n/en.json": "59c7ac5bc8e1",
+"i18n/en.json": "4b4a3f33adc0",
 "i18n/es.json": "2ac606ce1486",
 "i18n/fil.json": "444b82ec2961",
 "i18n/fr.json": "ab3f93b8540d",
@@ -103,5 +103,5 @@
 "vocab/travel_words.json": "98c2856f2fd5",
 "wordsets/picture_ru.json": "2b93ecb05b91"
 },
-"rev": 20
+"rev": 21
 }
