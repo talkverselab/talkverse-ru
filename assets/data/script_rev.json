@@ -70,10 +70,13 @@
 "dialogues/R5/travel/r5_travel_b2.json": "94f50d50591f",
 "dialogues/R5/work/r5_work_b1.json": "56c4bca0f1c6",
 "grammar/lesson1.json": "b8b2d357158a",
+"grammar/points_ru.json": "8211cb8d5be4",
 "grammar/sense_course.json": "d233477016ac",
+"map_places.json": "2a81a7c34e8f",
 "sentences/l0_sentences_ru.json": "e74e00cdc455",
+"sentences/l0_situations.json": "f4880d3d2f01",
 "vocab/travel_expressions.json": "eb0b0ef8aac1",
 "vocab/travel_words.json": "98c2856f2fd5"
 },
-"rev": 12
+"rev": 13
 }

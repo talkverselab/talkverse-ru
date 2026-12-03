@@ -409,7 +409,7 @@ class _MenuGrid extends StatelessWidget {
           builder: (_) => const SenseCourseScreen()),
       ]),
       (tr('회화'), [
-        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('하루 20문장 · 누적 복습'), badge: 'L0', color: AppColors.matcha,
+        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('상황 묶음 · 동네 지도'), badge: 'L0', color: AppColors.matcha,
           builder: (_) => const L0CourseScreen()),
         _MenuItem(label: tr('회화'), sub: 'Разговор', badge: 'Ch', color: AppColors.beni,
           builder: (_) => const DialogueHomeScreen()),

@@ -384,52 +384,87 @@
   {
    "page": "l0/day1",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 1일차"
+   "title": "L0 1. 첫 인사 · 안부"
   },
   {
    "page": "l0/day2",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 2일차"
+   "title": "L0 2. 짧은 대답"
   },
   {
    "page": "l0/day3",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 3일차"
+   "title": "L0 3. 처음 만난 사이"
   },
   {
    "page": "l0/day4",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 4일차"
+   "title": "L0 4. 말이 안 통할 때"
   },
   {
    "page": "l0/day5",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 5일차"
+   "title": "L0 5. 이게 뭐야? 누구야?"
   },
   {
    "page": "l0/day6",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 6일차"
+   "title": "L0 6. 어디야? · 여기 있어"
   },
   {
    "page": "l0/day7",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 7일차"
+   "title": "L0 7. 가자 · 집에 갈래"
   },
   {
    "page": "l0/day8",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 8일차"
+   "title": "L0 8. 카페에서 주문"
   },
   {
    "page": "l0/day9",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 9일차"
+   "title": "L0 9. 가게에서 · 있어? 없어?"
   },
   {
    "page": "l0/day10",
    "tier": "free",
-   "title": "L0 자주 쓰는 문장 10일차"
+   "title": "L0 10. 내 거 · 네 거 · 선물"
+  },
+  {
+   "page": "l0/day11",
+   "tier": "free",
+   "title": "L0 11. 하고 싶어 · 할 수 있어"
+  },
+  {
+   "page": "l0/day12",
+   "tier": "free",
+   "title": "L0 12. 해야 해 · 지금은 안 돼"
+  },
+  {
+   "page": "l0/day13",
+   "tier": "free",
+   "title": "L0 13. 뭐 해? · 어디 있었어?"
+  },
+  {
+   "page": "l0/day14",
+   "tier": "free",
+   "title": "L0 14. 내 생각 말하기"
+  },
+  {
+   "page": "l0/day15",
+   "tier": "free",
+   "title": "L0 15. 누가 뭐래? · 맞장구"
+  },
+  {
+   "page": "l0/day16",
+   "tier": "free",
+   "title": "L0 16. 무슨 일이야? · 달래기"
+  },
+  {
+   "page": "l0/day17",
+   "tier": "free",
+   "title": "L0 17. 와! · 날짜와 때"
   }
  ]
 }

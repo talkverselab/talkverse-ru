@@ -1,0 +1,67 @@
+{
+ "places": [
+  {
+   "id": "home",
+   "name": "아파트",
+   "topic": "생활",
+   "emoji": "🏠",
+   "x": 0.16,
+   "y": 0.3,
+   "episodes": []
+  },
+  {
+   "id": "cafe",
+   "name": "카페",
+   "topic": "친구",
+   "emoji": "☕",
+   "x": 0.42,
+   "y": 0.22,
+   "episodes": []
+  },
+  {
+   "id": "school",
+   "name": "어학원",
+   "topic": "공부",
+   "emoji": "🎓",
+   "x": 0.7,
+   "y": 0.24,
+   "episodes": []
+  },
+  {
+   "id": "office",
+   "name": "회사",
+   "topic": "일",
+   "emoji": "💼",
+   "x": 0.88,
+   "y": 0.52,
+   "episodes": []
+  },
+  {
+   "id": "shop",
+   "name": "가게",
+   "topic": "생활",
+   "emoji": "🛒",
+   "x": 0.38,
+   "y": 0.62,
+   "episodes": []
+  },
+  {
+   "id": "metro",
+   "name": "지하철역",
+   "topic": "이동",
+   "emoji": "🚇",
+   "x": 0.64,
+   "y": 0.7,
+   "episodes": []
+  },
+  {
+   "id": "park",
+   "name": "공원",
+   "topic": "친구",
+   "emoji": "🌳",
+   "x": 0.14,
+   "y": 0.72,
+   "episodes": []
+  }
+ ]
+}

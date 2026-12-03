@@ -10,7 +10,7 @@ import 'dialogue_service.dart';
 
 /// 화면 열람 기록(~/talkverse/_shared/talkverse_usage/USAGE_LOG.md, VI_STANDARD §4) — 학습 화면 한 단위를 열 때 한 줄.
 /// 화면 ID 는 test/usage_catalog_test.dart 가 내보내는 목록(tool/usage_catalog.json)과 글자까지 같아야 한다.
-///   회화 편 = 편 id(r1_life_a1) · 문법 스텝 = grammar/lesson<번호> · 언어감각 = sense/<회 id>(L1-talk) · 자주 쓰는 문장 = l0/day<일차>
+///   회화 편 = 편 id(r1_life_a1) · 문법 스텝 = grammar/lesson<번호> · 언어감각 = sense/<회 id>(L1-talk) · 자주 쓰는 문장 = l0/day<묶음 번호>(12-03 상황 묶음으로 바뀜 — 번호 = 배우는 차례, 베트남어앱과 같은 꼴)
 class Usage {
   Usage._();
 
