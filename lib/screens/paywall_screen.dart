@@ -17,6 +17,9 @@ import 'login_screen.dart';
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
 
+  /// 상품 이름(화면 문구) — 평생 이용권은 규격 문구 그대로.
+  static String title(Plan p) => _PaywallScreenState.title(p);
+
   static Future<void> show(BuildContext context) {
     Purchase.status.value = null;
     return showModalBottomSheet(
@@ -53,10 +56,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
     super.dispose();
   }
 
-  /// 프로+OPI(lang_ru_exam_*) = OPI·OPIc 메뉴까지. 언어 1개 평생도 OPI·OPIc 를 연다(PRICING.md 「프로+시험」 12-03).
-  String _title(Plan p) => p.exam ? '${tr('프로+OPI')} ${_base(p)} · ${tr('OPI·OPIc 포함')}' : (p.lifetime && !p.bundle ? '${_base(p)} · ${tr('OPI·OPIc 포함')}' : _base(p));
+  /// 프로+OPI(lang_ru_exam_*) = OPI·OPIc 메뉴까지. 평생 이용권 이름은 규격 문구 그대로(TALKVERSE_ID_APP_GUIDE 「평생 이용권 표기」) —
+  /// 덧붙이지 않는다(베트남어앱 12-03 되돌림과 같게). 평생도 OPI·OPIc 를 여는 것은 위 혜택 줄에 적혀 있다.
+  static String title(Plan p) => p.exam ? '${tr('프로+OPI')} ${_base(p)} · ${tr('OPI·OPIc 포함')}' : _base(p);
+  String _title(Plan p) => title(p);
 
-  String _base(Plan p) => switch ((p.bundle, p.months)) {
+  static String _base(Plan p) => switch ((p.bundle, p.months)) {
         (false, 1) => tr('1개월'),
         (false, 3) => tr('3개월'),
         (false, 12) => tr('1년'),

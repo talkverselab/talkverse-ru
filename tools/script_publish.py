@@ -36,7 +36,7 @@ DATA = ROOT / 'assets/data'
 BASE = DATA / 'script_rev.json'
 BUCKET = 'talkverse-art'
 PREFIX = 'script/ru'
-FOLDERS = ('grammar', 'particles', 'functionwords', 'cliff', 'sentences', 'opi', 'freq', 'vocab', 'i18n')  # 없는 폴더는 glob 이 비어 건너뜀
+FOLDERS = ('grammar', 'particles', 'functionwords', 'cliff', 'sentences', 'opi', 'freq', 'vocab', 'wordsets', 'i18n')  # 없는 폴더는 glob 이 비어 건너뜀
 SINGLE = ('dialogue_topics.json', 'map_places.json')
 
 

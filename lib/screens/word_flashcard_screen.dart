@@ -6,6 +6,7 @@ import '../core/tr_text.dart';
 
 import '../core/theme.dart';
 import '../services/ko_reading.dart';
+import '../services/art_service.dart';
 import '../services/memorized_store.dart';
 import '../services/tts_service.dart';
 import '../core/platform.dart';
@@ -25,7 +26,11 @@ class _Word {
 /// "외웠어요"는 단어 메뉴의 외운 단어 체크(MemorizedStore)와 같은 기록을 쓴다.
 class WordFlashcardScreen extends StatefulWidget {
   final String asset;
-  const WordFlashcardScreen({super.key, this.asset = 'assets/data/vocab/travel_words.json'});
+
+  /// 주어진 낱말만(부록 그림 카드 묶음 등) — (러시아어, 독음, 뜻). 있으면 [asset] 은 읽지 않는다.
+  final List<(String, String, String)>? cards;
+  final String? title;
+  const WordFlashcardScreen({super.key, this.asset = 'assets/data/vocab/travel_words.json', this.cards, this.title});
 
   @override
   State<WordFlashcardScreen> createState() => _WordFlashcardScreenState();
@@ -49,6 +54,15 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
 
   Future<void> _load() async {
     await MemorizedStore.load();
+    final given = widget.cards;
+    if (given != null) {
+      for (final c in given) {
+        _all.add(_Word(c.$3, c.$1, c.$2, '', widget.title ?? ''));
+      }
+      _rebuild();
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     try {
       final d = json.decode(await ScriptSync.instance.loadAsset(widget.asset)) as Map<String, dynamic>;
       for (final t in (d['themes'] as List? ?? const []).whereType<Map>()) {
@@ -92,7 +106,7 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
-        title: Text(tr('단어 카드')),
+        title: Text(widget.title ?? tr('단어 카드')),
         actions: [
           const KoReadingToggleAction(),
           IconButton(
@@ -118,7 +132,7 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                         children: [
-                          _chip(tr('전체'), _theme == null, () => _theme = null),
+                          if (_themes.isNotEmpty) _chip(tr('전체'), _theme == null, () => _theme = null),
                           for (final t in _themes) _chip(t, _theme == t, () => _theme = t),
                         ],
                       ),
@@ -177,7 +191,18 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (w.ic.isNotEmpty) Text(w.ic, style: const TextStyle(fontSize: 64)),
+                    // 낱말 그림(공용 그림 목록)이 있으면 그림, 없으면 아이콘 글자
+                    FutureBuilder<String?>(
+                      key: ValueKey('flash-art-${w.tx}'),
+                      future: ArtService.instance.urlFor(w.tx.replaceAll('\u0301', '')),
+                      builder: (context, snap) => snap.data != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.network(snap.data!, height: 150, fit: BoxFit.contain,
+                                  errorBuilder: (_, _, _) => w.ic.isNotEmpty ? Text(w.ic, style: const TextStyle(fontSize: 64)) : const SizedBox.shrink()),
+                            )
+                          : (w.ic.isNotEmpty ? Text(w.ic, style: const TextStyle(fontSize: 64)) : const SizedBox.shrink()),
+                    ),
                     const SizedBox(height: 12),
                     Text(w.ko,
                         textAlign: TextAlign.center,

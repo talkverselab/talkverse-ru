@@ -96,6 +96,8 @@ flutter:
     - assets/data/grammar/
     - assets/data/i18n/
     - assets/data/vocab/
+    - assets/data/wordsets/
+    - assets/images/sagittal/
 
 flutter_launcher_icons:
   android: true

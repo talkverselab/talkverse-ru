@@ -3,6 +3,7 @@ import 'curriculum_screen.dart';
 import 'l0_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'alphabet_screen.dart';
+import 'appendix_screen.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
@@ -467,6 +468,11 @@ class _MenuGrid extends StatelessWidget {
               asset: 'assets/data/vocab/travel_expressions.json')),
         _MenuItem(label: tr('청크 검색'), sub: 'Поиск', badge: '🔍', color: AppColors.gualdaDeep,
           builder: (_) => const ChunkSearchScreen()),
+      ]),
+      // 부록(베트남어앱 2026-12-03, 주간 점검 2-13) — 배우기 맨 아래: 생활 낱말 그림 카드 · 키보드 연습
+      (tr('부록'), [
+        _MenuItem(label: tr('부록'), sub: tr('그림 낱말 카드 · 키보드'), badge: '+', color: AppColors.kinDeep,
+          builder: (_) => const AppendixScreen()),
       ]),
     ];
 
