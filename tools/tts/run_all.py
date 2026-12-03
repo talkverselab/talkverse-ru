@@ -11,6 +11,7 @@ G = []; work = sys.argv[1]; REFS = sys.argv[2:3] == ['--refs']
 A = sys.argv[3:] if REFS else sys.argv[2:]
 N = int(A.pop(0)) if A and A[0].isdigit() else 12
 os.makedirs(f'{work}/job', exist_ok=True); os.makedirs(f'{work}/wav', exist_ok=True)
+TRIES = int(os.environ.get('TTS_TRIES', 3))   # 재생성 횟수(L0 는 2)
 log = lambda *a: print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 
@@ -70,7 +71,7 @@ for i in range(0, len(ids), N):
     sh(sys.executable, f'{HERE}/make_jobs.py', *G, f'{work}/job', *eps); pc_run()
     for ep in eps:
         fetch(ep)
-    for rnd in range(3):
+    for rnd in range(TRIES):
         # whisper 가 한 파일에서 멈추는 일이 있어(일본어 7시간) 편별 하위 프로세스 + 600초 제한. 넘기면 그 편 재생성본은 버리고 넘어간다.
         tot = 0
         for ep in eps:
