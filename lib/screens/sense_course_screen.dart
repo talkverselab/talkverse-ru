@@ -14,6 +14,7 @@ import '../core/pane.dart';
 import '../core/platform.dart';
 import '../core/prefs.dart';
 import '../core/theme.dart';
+import '../services/dialogue_audio.dart';
 import '../services/tts_service.dart';
 
 /// 언어감각 익히기 — 일본어앱 정규과정을 옮김(2026-11-22). L1~L10, 급마다 통째로 외울 문장 1회(+참고).
@@ -322,7 +323,7 @@ class _Point extends StatelessWidget {
               IconButton(
                 tooltip: tr('듣기'),
                 icon: const Icon(Icons.volume_up, color: AppColors.beni, size: 22),
-                onPressed: () => TtsService.instance.speak(plainMarked(s['ru'] as String)),
+                onPressed: () => _say(plainMarked(s['ru'] as String)),
               ),
             ]),
           ),
@@ -341,6 +342,11 @@ const _kMarkColors = [
 final _kMark = RegExp(r'\{([^|}]+)\|(\d+)\}');
 
 /// 표시 없앤 본문(듣기용).
+/// 녹음이 있으면 녹음, 없으면 기기 음성(uk 12-03).
+Future<void> _say(String ru) async {
+  if (!await DialogueAudio.instance.playSentence(ru)) await TtsService.instance.speak(ru);
+}
+
 String plainMarked(String s) => s.replaceAllMapped(_kMark, (m) => m.group(1)!);
 
 /// 한국어 뜻에 쓸 때는 색칠 표시를 나누기 전에 문장 통째로 화면 언어로 옮겨 넘긴다(`UiLang.tr`) — 번역에도 같은 번호의 표시가 들어 있다.
@@ -398,7 +404,7 @@ class _Memorize extends StatelessWidget {
             IconButton(
               tooltip: tr('듣기'),
               icon: const Icon(Icons.volume_up, color: AppColors.beni, size: 22),
-              onPressed: () => TtsService.instance.speak(plainMarked(sentences[i]['ru'] as String)),
+              onPressed: () => _say(plainMarked(sentences[i]['ru'] as String)),
             ),
           ]),
         ),

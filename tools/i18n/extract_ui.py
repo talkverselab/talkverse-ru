@@ -82,6 +82,7 @@ SKIP_FILES = {'ui_lang.dart'}
 DEVLOG = re.compile(r'^[A-Za-z][A-Za-z0-9_]*: ')
 REGEXY = re.compile(r'\[가-힣\]|\(\?[<=!]')
 PH = re.compile(r'\{\d+\}')
+CODE = {'으로/로'}  # 코드 안 조사 표지(화면에 안 나옴)
 
 
 def main():
@@ -92,7 +93,7 @@ def main():
             flat = [x for parts in g for x in parts]
             text = ''.join('\0' if x is None else x for x in flat)
             if not HAN.search(text): continue
-            if DEVLOG.match(text) or REGEXY.search(text): continue
+            if DEVLOG.match(text) or REGEXY.search(text) or text in CODE: continue
             if '\0' not in text:
                 (T if PH.search(text) else S).setdefault(text, Path(p).name)
             else:

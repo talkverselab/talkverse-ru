@@ -63,14 +63,14 @@ class DialogueAudio {
   Future<bool> play(String episodeId, DialogueTurn t, {double rate = 1.0}) async =>
       _playLine(await line(episodeId, t), '$episodeId/${t.num}', rate);
 
-  /// 「L0 자주 쓰는 문장」 녹음 — 서버 목록에서 편 id 가 `l0_` 로 시작하는 줄을 문장 글자로 찾는다(uk 2026-12-02, 베트남어앱 방식).
+  /// 「L0 자주 쓰는 문장」·언어감각 문장 녹음 — 서버 목록에서 편 id 가 `l0_`·`sense_` 로 시작하는 줄을 문장 글자로 찾는다(uk 2026-12-02, 베트남어앱 방식).
   /// 학습자 성별 목소리가 있으면 그것, 없으면 있는 목소리.
   Future<({String key, String text, int ms})?> sentenceLine(String text) async {
     await _load();
     final want = _norm(text);
     final pick = LearnerPrefs.isFemale ? const ['f', 'm', 'c'] : const ['m', 'f', 'c'];
     for (final e in _idx.entries) {
-      if (!e.key.startsWith('l0_')) continue;
+      if (!e.key.startsWith('l0_') && !e.key.startsWith('sense_')) continue; // 언어감각 문장도 같은 방식(uk 12-03 MOSS)
       for (final voices in e.value.values) {
         for (final v in [...pick, ...voices.keys]) {
           final l = voices[v];

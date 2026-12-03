@@ -7,7 +7,7 @@ LANG = 'ru'
 if '--lang' in sys.argv:
     _i = sys.argv.index('--lang'); del sys.argv[_i:_i + 2]
 V = json.load(open(f'{R}/data/tts/voices.json', encoding='utf-8'))
-EP = {os.path.basename(p)[:-5]: p for p in glob.glob(f'{R}/assets/data/dialogues/R*/*/*.json') + glob.glob(f'{R}/data/tts/episodes/l0_*.json')}   # L0 문장 편(tools/tts/l0_ep.py)
+EP = {os.path.basename(p)[:-5]: p for p in glob.glob(f'{R}/assets/data/dialogues/R*/*/*.json') + glob.glob(f'{R}/data/tts/episodes/l0_*.json') + glob.glob(f'{R}/data/tts/episodes/sense_*.json')}   # L0 문장 편(tools/tts/l0_ep.py)
 SENT = re.compile(r'(?<=[.?!…»])\s+')
 WORD = re.compile(r'[^\w]+', re.U)
 EMOJI = re.compile('[\U0001F000-\U0001FAFF☀-➿️]')
