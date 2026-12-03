@@ -1,0 +1,24 @@
+=== n1_08
+level: L1
+register: ty
+title: 폰 속의 그 사진
+emoji: 📱
+where: 집 소파
+scene: 말없이 휴대폰만 보던 {name}을 여자친구 카탸가 의심한다
+b: Ка́тя
+topic: 연애·남녀 관계(데이트 신청·호감·티격태격·연인 사이)
+expressions: Не ври!; Смотри́ сама́!; Ты что…?; Хва́тит!; Ни за что!
+B | Почему́ ты молчи́шь? | 왜 말이 없어? | | emotion=annoyed | src=base
+A | Я не молчу́, я ду́маю. | 말 없는 거 아니야, 생각 중이야. | | emotion=neutral | src=base
+B | Опя́ть про рабо́ту? | 또 일 생각? | | emotion=annoyed | src=base
+A | Нет, про тебя́. | 아니, 너 생각. | | emotion=gentle | src=base
+B | Не ври, ты смотре́л в телефо́н. | 거짓말 마, 폰 보고 있었잖아. | Не ври! = 거짓말하지 마! | emotion=tsukkomi | src=base | f=Не ври, ты смотре́ла в телефо́н. / 거짓말 마, 폰 보고 있었잖아.
+A | Ну да, а там же ты! | 그래, 근데 거기 너 있잖아! | | emotion=flustered | src=base
+B | Ми́ло, но я тебе́ не ве́рю. | 귀엽네, 근데 안 믿어. | | emotion=teasing | src=base
+A | Смотри́ сама́! | 직접 봐! | Смотри́ сама́! = 직접 봐! | emotion=amused | src=base
+B | Неуже́ли э́то я в шко́ле? | 설마 이거 학교 다닐 때 나야? | | emotion=surprised | src=base
+A | Да, э́то мне твоя́ ма́ма посла́ла. | 응, 너희 엄마가 보내 주셨어. | | emotion=amused | src=base
+B | Ты что, пи́шешь мое́й ма́ме? | 너 뭐야, 우리 엄마랑 연락해? | Ты что…? = 너 뭐야, 설마…? (어이없을 때) | emotion=shout | src=base
+A | Ну да, она́ мне пи́шет ка́ждый день. | 응, 매일 연락 오시는데. | | emotion=teasing | src=base
+B | Хва́тит, отда́й телефо́н! | 그만해, 폰 내놔! | Хва́тит! = 그만해! | emotion=flustered | src=base
+A | Ни за что, ты тут така́я ма́ленькая! | 절대 안 돼, 여기 너 완전 꼬맹이란 말이야! | Ни за что! = 절대 안 돼! | emotion=teasing | src=base

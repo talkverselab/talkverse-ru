@@ -1,0 +1,24 @@
+=== n1_38
+level: L1
+register: ty
+title: 바로 등 뒤에
+emoji: 🗺️
+where: 동네 길
+scene: {name}이 길에서 또래 페챠에게 우체국 가는 길을 묻는다.
+b: Пе́тя
+topic: 인사·만남(이웃·처음 만남·오랜만의 만남·길 묻기·모임)
+expressions: Извини́, ты не зна́ешь...?; Да вон же!; Ни ра́зу; Всегда́ пожа́луйста!
+A | Извини́, ты не зна́ешь, где по́чта? | 저기, 우체국 어딘지 알아? | Извини́, ты не зна́ешь...? = 저기, 혹시 ~ 알아? (길 물을 때) | emotion=polite | src=base
+B | По́чта? Тебе́ в ту сто́рону, пря́мо по доро́ге. | 우체국? 저쪽으로 길 따라 쭉 가. | | emotion=neutral | src=base
+A | А до́лго идти́? | 오래 걸려? | | emotion=neutral | src=base
+B | Нет, мину́т пять. | 아니, 한 오 분. | | emotion=neutral | src=base
+A | А как её найти́? | 어떻게 찾아? | | emotion=worried | src=base
+B | Там большо́й кра́сный дом. | 거기 커다란 빨간 건물이 있어. | | emotion=neutral | src=base
+A | Кра́сный? Вон тот? | 빨간 거? 저거? | | emotion=surprised | src=base
+B | Где? | 어디? | | emotion=surprised | src=base
+A | Да вон же, пря́мо за тобо́й! | 저기 있잖아, 바로 네 뒤에! | Да вон же! = 저기 있잖아! | emotion=amused | src=base
+B | Пра́вда... Я тут ка́ждый день прохожу́! | 진짜네... 나 여기 매일 지나다니는데! | | emotion=surprised | src=base
+A | И ни ра́зу не ви́дел? | 그런데 한 번도 못 봤어? | | emotion=teasing | src=base
+B | Ни ра́зу! Как бу́дто его́ вчера́ поста́вили. | 한 번도! 꼭 어제 세운 것 같아. | Ни ра́зу = 한 번도 | emotion=flustered | src=base
+A | Ну, ты мне о́чень помо́г! | 뭐, 덕분에 큰 도움 됐어! | | emotion=teasing | src=base
+B | Всегда́ пожа́луйста! | 언제든지! | Всегда́ пожа́луйста! = 언제든지! (고맙다는 말에) | emotion=amused | src=base
