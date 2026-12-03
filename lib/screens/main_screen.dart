@@ -4,6 +4,7 @@ import 'l0_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'alphabet_screen.dart';
 import 'appendix_screen.dart';
+import 'keyboard_practice_screen.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
@@ -429,6 +430,9 @@ class _MenuGrid extends StatelessWidget {
       (tr('기초'), [
         _MenuItem(label: tr('키릴 문자와 발음'), sub: 'Алфави́т', badge: 'Ё', color: AppColors.er, ach: 'alpha',
           builder: (_) => const AlphabetScreen()),
+        // 키보드 연습은 기초 칸에도(사용자 12-03) — 부록 안의 것과 같은 화면.
+        _MenuItem(label: tr('키보드 연습'), sub: tr('러시아어 자판(ЙЦУКЕН) · L0 문장 따라 쓰기'), badge: '⌨', color: AppColors.kinDeep,
+          builder: (_) => const KeyboardPracticeScreen()),
       ]),
       (tr('문법'), [
         _MenuItem(label: tr('문법'), sub: 'Грамматика', badge: 'G', color: AppColors.rojoDeep,
