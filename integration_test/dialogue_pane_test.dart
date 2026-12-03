@@ -36,7 +36,7 @@ void main() {
     appDb = AppDatabase();
     await SeedLoader(appDb).seedIfNeeded();
     await KoReadingPrefs.load();
-    await AppLangPrefs.load();
+    await UiLang.set('ko');
     await LearnerPrefs.load();
     await AchievementService.instance.load();
     await t.pumpWidget(const RussianUniverseApp());
