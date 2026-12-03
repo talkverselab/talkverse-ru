@@ -3,6 +3,9 @@ import re
 
 HAN = re.compile('[가-힣ㄱ-ㅎㅏ-ㅣ]')  # 자모 낱자(ㅏ·ㅍ)도 한글로 본다
 NAME = re.compile(r'\{name\}')
+# OPI·OPIc 답안 틀의 칸 자리표 {칸}·{칸:꼴}(꼴 이름은 한글일 수 있다) — 번역에도 같은 것이 그대로 있어야 한다. 뒤의 [이/가] 조사 표시는 번역에서 뺀다.
+SLOT = re.compile(r'\{\w+(?::[^{}|\[\]]+)?\}')
+JOSA = re.compile(r'\[(?:이/가|은/는|을/를|과/와|으로/로)\]')
 MARK = re.compile(r'\{[^{}|]+\|(\d+)\}')  # 언어감각 색칠 {낱말|번호}
 CYR = re.compile(r'[А-Яа-яЁё́]+(?:-[А-Яа-яЁё́]+)*')
 # 한국어 조사를 뜻으로 옮기지 않고 로마자로 적어 온 것(-eul·-reul·-eseo …)
@@ -16,7 +19,11 @@ def problems(ko, tr):
     if not tr:
         return []
     out = []
-    if HAN.search(tr):
+    if sorted(SLOT.findall(ko)) != sorted(SLOT.findall(tr)):
+        out.append('{칸}·{칸:꼴} 자리표가 원문과 다름')
+    if JOSA.search(tr):
+        out.append('[이/가] 같은 조사 표시가 남음(번역에서는 뺀다)')
+    if HAN.search(SLOT.sub('', tr)):
         out.append('한글이 남음')
     if len(NAME.findall(ko)) != len(NAME.findall(tr)):
         out.append('{name} 수가 다름')

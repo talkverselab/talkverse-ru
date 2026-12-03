@@ -3,7 +3,7 @@
 
   python3 tools/i18n/extract_content.py
 
-· 갈래 차례 = 배우는 차례(L0 문장 → 문법 한 장 → 언어감각 → 문법 스텝 → 절벽 단어 → 빈도 단어 → 주제 단어 → 회화 → 그 밖의 표).
+· 갈래 차례 = 배우는 차례(L0 문장 → 문법 한 장 → 언어감각 → 문법 스텝 → 절벽 단어 → 빈도 단어 → 주제 단어 → 회화 → OPI·OPIc → 그 밖의 표).
   앞 갈래에 나온 문장은 뒤 갈래에서 뺀다.
 · 뽑지 않는 것: 한글 독음(rd·rd_f·reading — 소리 표기라 번역하면 뜻으로 바뀐다), 도구 메모(_meta)·작업 단계(stage)·제외 사유(x),
   앱이 읽지 않는 옛 파일(dialogues/L1.json·dialogues/_meta.json).
@@ -36,6 +36,7 @@ AREAS = [
     ('freq', ['data/freq/lang_es_top.csv']),
     ('vocab', ['data/vocab/**/*.json']),
     ('dialogues', ['data/dialogues/R[0-5]/**/*.json']),
+    ('opi', ['data/opi/practice_ru.json', 'data/opi/words_ru.json']),  # OPI·OPIc 주제·질문·보기·답안 틀({칸} 자리표)·주제별 낱말
     ('misc', ['data/dialogue_topics.json', 'data/map_places.json', 'curriculum_ru.json']),
 ]
 

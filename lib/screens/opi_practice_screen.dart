@@ -91,6 +91,29 @@ class OpiPractice {
   static String speakable(String ru) => ru.replaceAll('́', '');
 }
 
+/// 주제별 낱말(사용자 결정 2026-12-03, 베트남어앱 OPI 메뉴의 주제별 낱말을 옮김) — 실전연습 주제마다 답안에 쓰이는 낱말.
+/// 자료 `opi/words_ru.json`(서버 원고, tools/build_opi_words_ru.py ← data/opi/words_src.py, 자체 작성) =
+/// {topics:[{id, words:[{ru, ko, ex?:{ru, ko}}]}]} — id 는 실전연습 주제와 같고, 잠금도 그 주제 차례를 따른다(첫 주제만 맛보기).
+class OpiWords {
+  static const asset = 'opi/words_ru.json';
+  static Future<Map<String, List<Map<String, dynamic>>>>? _f;
+  static Future<Map<String, List<Map<String, dynamic>>>> load() => _f ??= ScriptSync.instance
+      .load(asset)
+      .then((raw) => parse(raw))
+      .catchError((Object e) {
+        _f = null;
+        throw e;
+      });
+  static Map<String, List<Map<String, dynamic>>> parse(String raw) => {
+        for (final t in ((jsonDecode(raw) as Map<String, dynamic>)['topics'] as List).cast<Map<String, dynamic>>())
+          t['id'] as String: (t['words'] as List).cast<Map<String, dynamic>>(),
+      };
+  static void clear() => _f = null;
+
+  /// 소리 내어 읽을 표제어 — 강세 부호·괄호 설명을 빼고 「남 / 여」는 쉼표로.
+  static String speakable(String ru) => OpiPractice.speakable(ru).replaceAll(RegExp(r'\s*\(.*?\)'), '').replaceAll(' / ', ', ');
+}
+
 /// 메뉴 「OPI · OPIc」 — 주제 목록(갈래별). 첫 주제는 누구나, 나머지는 「프로+OPI」 이용권.
 class OpiScreen extends StatefulWidget {
   const OpiScreen({super.key});
@@ -100,6 +123,7 @@ class OpiScreen extends StatefulWidget {
 
 class _OpiScreenState extends State<OpiScreen> {
   List<Map<String, dynamic>>? _topics;
+  Map<String, List<Map<String, dynamic>>> _words = const {};
   bool _failed = false;
 
   @override
@@ -110,6 +134,19 @@ class _OpiScreenState extends State<OpiScreen> {
     }).catchError((_) {
       if (mounted) setState(() => _failed = true);
     });
+    OpiWords.load().then((w) {
+      if (mounted) setState(() => _words = w);
+    }).catchError((_) {});
+  }
+
+  Future<void> _openWords(int i, Map<String, dynamic> t, List<Map<String, dynamic>> words) async {
+    if (Entitlement.opiLocked(i)) {
+      await Entitlement.showPaywall(context);
+      if (mounted) setState(() {});
+      return;
+    }
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => OpiWordsScreen(title: t['title'] as String, words: words)));
+    if (mounted) setState(() {});
   }
 
   Future<void> _open(int i, Map<String, dynamic> t) async {
@@ -153,6 +190,48 @@ class _OpiScreenState extends State<OpiScreen> {
           ),
         ),
       ));
+    }
+    // 주제별 낱말 — 실전연습과 같은 주제·같은 잠금
+    if (topics != null && _words.isNotEmpty) {
+      rows.add(const Padding(
+        padding: EdgeInsets.fromLTRB(4, 22, 4, 0),
+        child: Text('주제별 낱말', style: TextStyle(color: AppColors.sumi, fontSize: 15, fontWeight: FontWeight.w800)),
+      ));
+      rows.add(const Padding(
+        padding: EdgeInsets.fromLTRB(4, 4, 4, 0),
+        child: Text('답안에 쓰는 낱말을 주제별로 모았어요. 누르면 발음을 들을 수 있어요.', style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.5)),
+      ));
+      group = null;
+      for (var i = 0; i < topics.length; i++) {
+        final t = topics[i];
+        final ws = _words[t['id']];
+        if (ws == null || ws.isEmpty) continue;
+        if (t['group'] != group) {
+          group = t['group'] as String;
+          rows.add(Padding(
+            padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+            child: Text(group, style: const TextStyle(color: AppColors.muted, fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
+          ));
+        }
+        final locked = Entitlement.opiLocked(i);
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Material(
+            color: AppColors.cal,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.line)),
+            child: ListTile(
+              key: ValueKey('opi-words-${t['id']}'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              leading: const Text('📝', style: TextStyle(fontSize: 22)),
+              title: Text(t['title'] as String, style: const TextStyle(color: AppColors.sumi, fontSize: 14.5, fontWeight: FontWeight.w800)),
+              subtitle: Text('${ws.take(3).map((w) => w['ru']).join(' · ')} …  ${trf('{0}낱말', [ws.length])}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+              trailing: Icon(locked ? Icons.lock_outline : Icons.chevron_right, color: AppColors.muted),
+              onTap: () => _openWords(i, t, ws),
+            ),
+          ),
+        ));
+      }
     }
     return Scaffold(
       backgroundColor: AppColors.washi,
@@ -435,7 +514,8 @@ class _OpiPracticeScreenState extends State<OpiPracticeScreen> {
 class OpiMemorizeScreen extends StatefulWidget {
   final String title;
   final List<(String, String)> lines; // (러시아어, 뜻)
-  const OpiMemorizeScreen({super.key, required this.title, required this.lines});
+  final bool words; // 주제별 낱말 플래시카드면 참 — 제목만 다르다
+  const OpiMemorizeScreen({super.key, required this.title, required this.lines, this.words = false});
   @override
   State<OpiMemorizeScreen> createState() => _OpiMemorizeScreenState();
 }
@@ -460,7 +540,7 @@ class _OpiMemorizeScreenState extends State<OpiMemorizeScreen> {
     final (ru, ko) = widget.lines[_i];
     return Scaffold(
       backgroundColor: AppColors.washi,
-      appBar: AppBar(title: Text(trf('{0} 답안 외우기', [UiLang.tr(widget.title)]))),
+      appBar: AppBar(title: Text(trf(widget.words ? '{0} 낱말 외우기' : '{0} 답안 외우기', [UiLang.tr(widget.title)]))),
       body: Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset(context)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -472,7 +552,7 @@ class _OpiMemorizeScreenState extends State<OpiMemorizeScreen> {
               borderRadius: BorderRadius.circular(18),
               onTap: () {
                 setState(() => _shown = true);
-                TtsService.instance.speak(OpiPractice.speakable(ru));
+                TtsService.instance.speak(widget.words ? OpiWords.speakable(ru) : OpiPractice.speakable(ru));
               },
               child: Container(
                 padding: const EdgeInsets.all(20),
@@ -501,6 +581,74 @@ class _OpiMemorizeScreenState extends State<OpiMemorizeScreen> {
             ),
           ]),
         ]),
+      ),
+    );
+  }
+}
+
+/// 주제 하나의 낱말 — 낱말·뜻·답안 속 예문 조각. 누르면 발음, 아래 버튼으로 플래시카드(뜻 보고 러시아어로 말해 보기).
+class OpiWordsScreen extends StatelessWidget {
+  final String title;
+  final List<Map<String, dynamic>> words;
+  const OpiWordsScreen({super.key, required this.title, required this.words});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.washi,
+        appBar: AppBar(title: Text(trf('{0} · 주제별 낱말', [UiLang.tr(title)]))),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+          for (var i = 0; i < words.length; i++) _row(i, words[i]),
+        ]),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.fromLTRB(16, 6, 16, 12 + bottomInset(context)),
+          child: SizedBox(
+            height: 50,
+            child: FilledButton.icon(
+              key: const ValueKey('opi-words-flash'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.beni),
+              icon: const Icon(Icons.style, size: 18),
+              label: Text(trf('플래시카드 · {0}낱말', [words.length])),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => OpiMemorizeScreen(title: title, words: true, lines: [for (final w in words) (w['ru'] as String, w['ko'] as String)]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _row(int i, Map<String, dynamic> w) {
+    final ex = w['ex'] as Map?;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: AppColors.cal,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: AppColors.line)),
+        child: InkWell(
+          key: ValueKey('opi-word-$i'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => TtsService.instance.speak(OpiWords.speakable(w['ru'] as String)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(w['ru'] as String, style: const TextStyle(color: AppColors.sumi, fontSize: 17, fontWeight: FontWeight.w800, height: 1.35)),
+                  const SizedBox(height: 2),
+                  Text(w['ko'] as String, style: const TextStyle(color: AppColors.sumiLight, fontSize: 13.5, height: 1.4)),
+                  if (ex != null) ...[
+                    const SizedBox(height: 6),
+                    Text(ex['ru'] as String, style: const TextStyle(color: AppColors.sumi, fontSize: 13.5, fontStyle: FontStyle.italic, height: 1.4)),
+                    Text(ex['ko'] as String, style: const TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.4)),
+                  ],
+                ]),
+              ),
+              const Padding(padding: EdgeInsets.only(left: 6, top: 2), child: Icon(Icons.volume_up, size: 18, color: AppColors.muted)),
+            ]),
+          ),
+        ),
       ),
     );
   }
