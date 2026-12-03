@@ -32,6 +32,26 @@ void main() {
     expect(Entitlement.senseLevelFree(6), isFalse);
   });
 
+  test('OPI·OPIc(프로+OPI, 12-03): 첫 주제만 무료 — 프로(1m·3m·1y)로는 안 열리고 exam·언어 평생·종합이 연다', () {
+    Purchase.owned.value = const {};
+    expect(Entitlement.opiLocked(0), isFalse);
+    expect(Entitlement.opiLocked(1), isTrue);
+    Purchase.owned.value = const {'lang_ru_1y': 9999999999999};
+    expect(Entitlement.premium, isTrue);
+    expect(Entitlement.exam, isFalse);
+    expect(Entitlement.opiLocked(1), isTrue);
+    for (final id in ['lang_ru_exam_1m', 'lang_ru_exam_3m', 'lang_ru_exam_1y', 'lang_ru_life', 'all_1y', 'all_life']) {
+      Purchase.owned.value = {id: id.endsWith('life') ? 0 : 9999999999999};
+      expect(Entitlement.exam, isTrue, reason: id);
+      expect(Entitlement.premium, isTrue, reason: id);
+      expect(Entitlement.opiLocked(5), isFalse, reason: id);
+    }
+    Purchase.owned.value = const {'lang_ru_exam_1m': 1}; // 만료
+    expect(Entitlement.exam, isFalse);
+    Purchase.owned.value = const {'lang_vi_exam_1y': 9999999999999}; // 다른 언어
+    expect(Entitlement.exam, isFalse);
+  });
+
   test('러시아어 이용권 또는 종합 이용권이 있으면 열림, 다른 언어 이용권·만료는 아님', () {
     Purchase.owned.value = const {'lang_ru_life': 0};
     expect(Entitlement.premium, isTrue);

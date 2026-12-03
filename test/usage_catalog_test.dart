@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:russian_universe/screens/l0_course_screen.dart';
+import 'package:russian_universe/screens/opi_practice_screen.dart';
 import 'package:russian_universe/services/curriculum_service.dart';
 import 'package:russian_universe/services/dialogue_service.dart';
 import 'package:russian_universe/services/entitlement.dart';
@@ -45,6 +46,11 @@ void main() {
     for (final b in l0.bundles) {
       pages.add({'page': Usage.l0Id(b.n), 'tier': 'free', 'title': 'L0 ${b.n}. ${b.title}'});
     }
+    // OPI·OPIc 실전연습 — 첫 주제 free(맛보기), 나머지 exam(「프로+OPI」·언어 평생·종합)
+    final opi = OpiPractice.parse(File('assets/data/opi/practice_ru.json').readAsStringSync());
+    for (var i = 0; i < opi.length; i++) {
+      pages.add({'page': Usage.opiId(opi[i]['id'] as String), 'tier': Entitlement.opiLocked(i) ? 'exam' : 'free', 'title': 'OPI·OPIc ${opi[i]['title']}'});
+    }
     final ver = RegExp(r'^version:\s*\S+\+(\d+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync());
     return {'build': int.parse(ver!.group(1)!), 'pages': pages};
   }
@@ -64,6 +70,8 @@ void main() {
     expect(pages.where((p) => p['tier'] == 'pro'), isNotEmpty);
     expect(pages.any((p) => p['page'] == 'sense/L5-talk' && p['tier'] == 'free'), isTrue);
     expect(pages.any((p) => p['page'] == 'sense/L6-talk' && p['tier'] == 'pro'), isTrue);
+    expect(pages.where((p) => p['page'].toString().startsWith('opi/')).map((p) => p['tier']).toSet(), {'free', 'exam'});
+    expect(pages.where((p) => p['page'].toString().startsWith('opi/') && p['tier'] == 'free').length, 1);
   });
 
   test('환불 기준 문구 — 숫자는 한 곳', () {

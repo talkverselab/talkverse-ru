@@ -56,6 +56,10 @@ Future<void> embedInit({bool standalone = false}) async {
     Plan('lang_ru_1m', 1, 3900, listKrw: 5500),
     Plan('lang_ru_3m', 3, 9000, listKrw: 12900),
     Plan('lang_ru_1y', 12, 19900, listKrw: 28500),
+    // 프로+OPI(사용자 확정 2026-12-03, PRICING.md 「프로+시험」) — OPI·OPIc 메뉴까지. 사이트 4,400 / 10,400 / 22,400
+    Plan('lang_ru_exam_1m', 1, 5900, listKrw: 8400, exam: true),
+    Plan('lang_ru_exam_3m', 3, 13500, listKrw: 19300, exam: true),
+    Plan('lang_ru_exam_1y', 12, 29900, listKrw: 42700, exam: true),
     Plan('lang_ru_life', 0, 65000, listKrw: 92900), // 2026-11-28 인상(전 49,000 · 69,900), PRICING.md 앱 할인가·정가
     Plan('all_1y', 12, 79000, listKrw: 112900, bundle: true),
     Plan('all_life', 0, 329000, listKrw: 469000, bundle: true),

@@ -90,6 +90,7 @@ flutter:
     - assets/data/dialogue_topics.json
     - assets/data/map_places.json
     - assets/data/freq/
+    - assets/data/opi/
     - assets/data/cliff/
     - assets/data/sentences/
     - assets/data/grammar/

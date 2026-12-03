@@ -51,9 +51,13 @@ class Usage {
   static void sense(String lessonId) => UsageLog.view(senseId(lessonId));
   static String l0Id(int day) => 'l0/day$day';
   static void l0Day(int day) => UsageLog.view(l0Id(day));
+  /// OPI·OPIc 실전연습 주제 = opi/<주제 id>(첫 주제 free, 나머지 exam).
+  static String opiId(String topicId) => 'opi/$topicId';
+  static void opi(String topicId) => UsageLog.view(opiId(topicId));
 
   /// 유료 화면 중 연 수·전체(로그인했고 서버가 답할 때만). 못 받으면 null.
-  static Future<({int viewed, int total, int cut})?> summary() async {
+  /// 유료 = pro, 시험 권한([exam])이 있으면 exam 도 합친다(서버 환불 계산과 같은 기준, 일본어앱 UsagePages.parse 와 같음).
+  static Future<({int viewed, int total, int cut})?> summary({bool exam = false}) async {
     try {
       if (!Account.signedIn) return null;
       final at = await Account.accessToken();
@@ -64,7 +68,7 @@ class Usage {
       final j = json.decode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       var viewed = 0, total = 0;
       for (final t in (j['tiers'] as List? ?? const [])) {
-        if (t is! Map || t['tier'] == 'free') continue;
+        if (t is! Map || !(t['tier'] == 'pro' || (exam && t['tier'] == 'exam'))) continue;
         viewed += (t['viewed'] as num?)?.toInt() ?? 0;
         total += (t['total'] as num?)?.toInt() ?? 0;
       }

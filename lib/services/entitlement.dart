@@ -19,6 +19,13 @@ class Entitlement {
   static bool _local = false;
   static bool get premium => _local || Account.has(lang) || Purchase.owns(lang);
 
+  /// 말하기 시험(OPI·OPIc) 메뉴 권한(사용자 확정 2026-12-03, ~/talkverse/PRICING.md 「프로+시험」) — 「프로+OPI」(lang_ru_exam_*)·언어 1개 평생·종합 1년·종합 평생이 연다.
+  /// 서버: 이용권 응답의 러시아어 항목 `exam: true`. 기기: 이 기기에서 산·복원한 시험 상품. 프로(1m·3m·1y)만으로는 안 열린다.
+  static bool get exam => _local || Account.hasExam(lang) || Purchase.ownsExam(lang);
+
+  /// OPI·OPIc 실전연습 주제(0부터)가 잠겼는가 — 첫 주제만 맛보기로 열린다(베트남어앱 Locks.opiUnit 과 같음).
+  static bool opiLocked(int index) => !exam && index >= 1;
+
   static Future<void> load() async => _local = (await Prefs.getInstance()).getBool('premium') ?? false;
   static Future<void> set(bool v) async {
     _local = v;

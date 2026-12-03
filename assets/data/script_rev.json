@@ -95,10 +95,11 @@
 "i18n/vi.json": "4128244b9983",
 "i18n/zh-Hant.json": "c4acbff32f7f",
 "map_places.json": "2a81a7c34e8f",
+"opi/practice_ru.json": "545d42d268a1",
 "sentences/l0_sentences_ru.json": "e74e00cdc455",
 "sentences/l0_situations.json": "f4880d3d2f01",
 "vocab/travel_expressions.json": "eb0b0ef8aac1",
 "vocab/travel_words.json": "98c2856f2fd5"
 },
-"rev": 16
+"rev": 17
 }

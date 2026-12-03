@@ -465,6 +465,86 @@
    "page": "l0/day17",
    "tier": "free",
    "title": "L0 17. 와! · 날짜와 때"
+  },
+  {
+   "page": "opi/intro",
+   "tier": "free",
+   "title": "OPI·OPIc 자기소개"
+  },
+  {
+   "page": "opi/family",
+   "tier": "exam",
+   "title": "OPI·OPIc 가족"
+  },
+  {
+   "page": "opi/home",
+   "tier": "exam",
+   "title": "OPI·OPIc 사는 곳"
+  },
+  {
+   "page": "opi/work",
+   "tier": "exam",
+   "title": "OPI·OPIc 회사·업무"
+  },
+  {
+   "page": "opi/study_ru",
+   "tier": "exam",
+   "title": "OPI·OPIc 러시아어 공부"
+  },
+  {
+   "page": "opi/day",
+   "tier": "exam",
+   "title": "OPI·OPIc 하루 일과"
+  },
+  {
+   "page": "opi/movie",
+   "tier": "exam",
+   "title": "OPI·OPIc 영화·드라마"
+  },
+  {
+   "page": "opi/exercise",
+   "tier": "exam",
+   "title": "OPI·OPIc 운동"
+  },
+  {
+   "page": "opi/cooking",
+   "tier": "exam",
+   "title": "OPI·OPIc 요리·음식"
+  },
+  {
+   "page": "opi/trip",
+   "tier": "exam",
+   "title": "OPI·OPIc 기억에 남는 여행"
+  },
+  {
+   "page": "opi/problem",
+   "tier": "exam",
+   "title": "OPI·OPIc 곤란했던 일"
+  },
+  {
+   "page": "opi/rp_hotel",
+   "tier": "exam",
+   "title": "OPI·OPIc 호텔 예약 문의"
+  },
+  {
+   "page": "opi/rp_restaurant",
+   "tier": "exam",
+   "title": "OPI·OPIc 식당에서 잘못 나온 음식"
+  },
+  {
+   "page": "opi/compare",
+   "tier": "exam",
+   "title": "OPI·OPIc 예전과 지금"
+  },
+  {
+   "page": "opi/opinion",
+   "tier": "exam",
+   "title": "OPI·OPIc 인터넷 쇼핑과 가게"
+  },
+  {
+   "page": "opi/city",
+   "tier": "exam",
+   "title": "OPI·OPIc 좋아하는 도시"
   }
  ]
 }

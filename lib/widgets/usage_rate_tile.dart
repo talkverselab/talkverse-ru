@@ -3,6 +3,7 @@ import '../core/tr_text.dart';
 
 import '../core/l10n.dart';
 import '../core/theme.dart';
+import '../services/entitlement.dart';
 import '../services/usage.dart';
 import 'legal_links.dart';
 
@@ -15,7 +16,7 @@ class UsageRateTile extends StatefulWidget {
 }
 
 class _UsageRateTileState extends State<UsageRateTile> {
-  late final Future<({int viewed, int total, int cut})?> _f = Usage.summary();
+  late final Future<({int viewed, int total, int cut})?> _f = Usage.summary(exam: Entitlement.exam);
 
   @override
   Widget build(BuildContext context) => FutureBuilder(

@@ -53,7 +53,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
     super.dispose();
   }
 
-  String _title(Plan p) => switch ((p.bundle, p.months)) {
+  /// 프로+OPI(lang_ru_exam_*) = OPI·OPIc 메뉴까지. 언어 1개 평생도 OPI·OPIc 를 연다(PRICING.md 「프로+시험」 12-03).
+  String _title(Plan p) => p.exam ? '${tr('프로+OPI')} ${_base(p)} · ${tr('OPI·OPIc 포함')}' : (p.lifetime && !p.bundle ? '${_base(p)} · ${tr('OPI·OPIc 포함')}' : _base(p));
+
+  String _base(Plan p) => switch ((p.bundle, p.months)) {
         (false, 1) => tr('1개월'),
         (false, 3) => tr('3개월'),
         (false, 12) => tr('1년'),
@@ -94,6 +97,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   _row(Icons.check_circle, tr('커리큘럼 2단계부터 · 회화 전체(무료는 왕초보·L1 절반·L2~L4 다섯 편씩)')),
                   _row(Icons.check_circle, tr('문법 3스텝부터 · 언어감각 S6 부터')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화')),
+                  _row(Icons.check_circle, tr('OPI·OPIc 실전연습 전체 — 「프로+OPI」·평생·종합 이용권(첫 주제는 무료)')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 다른 기기에서도')),
                   const SizedBox(height: 10),
                   Text(tr('러시아어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),

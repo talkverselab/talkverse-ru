@@ -22,6 +22,7 @@ import 'sense_course_screen.dart';
 import 'sentence_flashcard_screen.dart';
 import 'speaking_practice_screen.dart';
 import 'progress_screen.dart';
+import 'opi_practice_screen.dart';
 import 'topic_vocab_screen.dart';
 import 'word_flashcard_screen.dart';
 import 'word_freq_screen.dart';
@@ -453,6 +454,11 @@ class _MenuGrid extends StatelessWidget {
           builder: (_) => const WordFreqScreen()),
         _MenuItem(label: tr('단어 카드'), sub: 'Карточки', badge: 'R', color: AppColors.gualdaDeep,
           builder: (_) => const WordFlashcardScreen()),
+      ]),
+      // 말하기 시험(사용자 결정 2026-12-03) — 첫 주제는 무료, 나머지는 「프로+OPI」
+      (tr('시험'), [
+        _MenuItem(label: 'OPI · OPIc', sub: tr('실전연습 · 내 답안 만들기'), badge: '🎤', color: AppColors.ai,
+          builder: (_) => const OpiScreen()),
       ]),
       (tr('참고'), [
         _MenuItem(label: tr('표현'), sub: 'Выражения', badge: 'E', color: AppColors.rojoLight,
