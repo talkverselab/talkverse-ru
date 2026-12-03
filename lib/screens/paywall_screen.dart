@@ -90,7 +90,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   Text(tr('이용권 선택'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.sumi)),
                   const SizedBox(height: 10),
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
-                  _row(Icons.check_circle, tr('커리큘럼 2단계부터 · 회화 2단계 이상 편 전부')),
+                  _row(Icons.check_circle, tr('커리큘럼 2단계부터 · 회화 전체(무료는 왕초보·L1 절반·L2~L4 다섯 편씩)')),
                   _row(Icons.check_circle, tr('문법 3스텝부터 · 언어감각 S6 부터')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 다른 기기에서도')),

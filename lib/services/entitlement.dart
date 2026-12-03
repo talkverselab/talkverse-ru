@@ -9,8 +9,10 @@ import 'purchase.dart';
 
 /// 무료/유료 구분(일본어앱 방식, 2026-11-09).
 /// `premium` = 기기 제작용 스위치 OR Talkverse 계정 이용권(lang 'ru') OR 이 기기에서 산·복원한 이용권(스토어).
-/// 잠금 범위 = ~/talkverse/PAYWALL_SPEC.md(2026-11-23 사용자 「1 2 모두 진행」, uk 정함): 무료 = 커리큘럼 1단계·회화 1단계(R0·R1)·문법 1~2스텝·언어감각 1급,
-/// 그 밖은 이용권. 무료 한도는 커리큘럼 JSON(서버)의 단계 `free`·`freeSteps`·`freeSenseLevels`, 없으면 기본값. 잠긴 곳은 숨기지 않고 자물쇠 → 결제 화면.
+/// 잠금 범위 = ~/talkverse/PAYWALL_SPEC.md §2(2026-11-23, 회화는 2026-12-03 개정 — 전 언어 베트남어 방식):
+/// 무료 = L0 자주 쓰는 문장 전부 · 회화 편 파일에 `free` 가 붙은 편(왕초보 R0 전부 · L1 절반 · L2~L4 다섯 편씩) · 커리큘럼 1단계 · 문법 1~2스텝 · 언어감각 S5 까지,
+/// 그 밖은 이용권. 회화 편은 편 파일(서버 원고)의 `free`, 커리큘럼·문법·언어감각 한도는 커리큘럼 JSON(서버)의 단계 `free`·`freeSteps`·`freeSenseLevels`, 없으면 기본값.
+/// 잠긴 곳은 숨기지 않고 자물쇠 → 결제 화면.
 class Entitlement {
   Entitlement._();
   static const lang = 'ru';
@@ -36,15 +38,11 @@ class Entitlement {
     return n != null ? stageFree(n) : (key == 'R0' || key == 'R1');
   }
 
-  /// 회화 편이 무료인가 — 무료 단계에 든 편(단계 JSON 이 없으면 R0·R1).
-  static bool dialogueFree(Dialogue d) {
-    final p = _plan;
-    if (p == null) return d.region == 'R0' || d.region == 'R1';
-    for (final s in p.stages) {
-      if (s.dialogueIds.contains(d.id)) return s.free;
-    }
-    return d.region == 'R0' || d.region == 'R1';
-  }
+  /// 회화 편이 무료인가 — 편 파일의 `free` 만 본다(커리큘럼 단계와 따로, 베트남어 앱 Locks.episode 와 같음).
+  static bool dialogueFree(Dialogue d) => d.free;
+
+  /// 이 편을 여는 화면이 잠가야 하는가 — 회화 읽기·커리큘럼 편 연습 등 편을 여는 모든 화면이 이것으로 본문을 막는다.
+  static bool dialogueLocked(Dialogue d) => !premium && !dialogueFree(d);
 
   /// 문법 스텝(1부터)·언어감각 급(1부터)이 무료인가.
   static bool grammarStepFree(int step) => step <= (_plan?.freeSteps ?? 2);

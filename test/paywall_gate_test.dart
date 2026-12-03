@@ -5,7 +5,8 @@ import 'package:russian_universe/services/entitlement.dart';
 import 'package:russian_universe/services/purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 이용권 잠금 경계(PAYWALL_SPEC, 2026-11-23): 1단계 열림 · 2단계 잠김 · 이용권 있으면 열림.
+/// 이용권 잠금 경계(PAYWALL_SPEC, 2026-11-23 · 회화는 12-03 베트남어 방식): 1단계 열림 · 2단계 잠김 · 이용권 있으면 열림.
+/// 회화 편은 편 파일의 `free` — 왕초보(R0) 전부 · L1(R1) 절반 · L2~L4(R2~R4) 다섯 편씩 · 최상급(R5) 다섯 편(사용자 12-03).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
@@ -16,14 +17,15 @@ void main() {
   });
   tearDown(() => Purchase.owned.value = const {});
 
-  test('이용권 없음: 1단계·R1 편·문법 1~2·언어감각 S1~S5 만 열림(11-29 전 언어 S5 통일)', () {
+  test('이용권 없음: 1단계·무료 표시 편·문법 1~2·언어감각 S1~S5 만 열림(11-29 전 언어 S5 통일)', () {
     Purchase.owned.value = const {};
     expect(Entitlement.premium, isFalse);
     expect(Entitlement.levelFree('1'), isTrue);
     expect(Entitlement.levelFree('2'), isFalse);
     expect(Entitlement.levelFree('5'), isFalse);
     expect(Entitlement.dialogueFree(DialogueService.instance.list(region: 'R1').first), isTrue);
-    expect(Entitlement.dialogueFree(DialogueService.instance.list(region: 'R2').first), isFalse);
+    expect(Entitlement.dialogueFree(DialogueService.instance.list(region: 'R2').first), isTrue);
+    expect(Entitlement.dialogueFree(DialogueService.instance.list(region: 'R2').last), isFalse);
     expect(Entitlement.grammarStepFree(2), isTrue);
     expect(Entitlement.grammarStepFree(3), isFalse);
     expect(Entitlement.senseLevelFree(5), isTrue);
@@ -41,7 +43,30 @@ void main() {
     expect(Entitlement.premium, isFalse);
   });
 
-  test('서버 값이 바뀌면 그대로: 2단계를 무료로, 문법 3스텝까지', () {
+  test('무료 편 수(12-03): 왕초보 전부 · L1 절반 · L2~L4 다섯 편씩 · 최상급 다섯 편, 앞쪽 편부터', () {
+    final svc = DialogueService.instance;
+    int free(String r) => svc.list(region: r).where(Entitlement.dialogueFree).length;
+    expect(free('R0'), svc.count('R0'));
+    expect(free('R1'), (svc.count('R1') + 1) ~/ 2);
+    for (final r in ['R2', 'R3', 'R4']) {
+      expect(free(r), 5, reason: r);
+    }
+    expect(free('R5'), 5);
+    // 주제마다 첫 편은 무료(목록 앞쪽에서 주제가 고르게)
+    for (final r in ['R1', 'R2', 'R3', 'R4']) {
+      for (final isl in svc.islandsOf(r)) {
+        expect(Entitlement.dialogueFree(svc.list(region: r, island: isl).first), isTrue, reason: '$r/$isl');
+      }
+    }
+  });
+
+  test('편 파일의 free 가 기준 — 서버 원고가 바꾸면 그대로', () {
+    expect(Dialogue.fromJson({'id': 'x', 'free': true, 'turns': const []}).free, isTrue);
+    expect(Dialogue.fromJson({'id': 'x', 'turns': const []}).free, isFalse);
+    expect(Entitlement.dialogueFree(Dialogue.fromJson({'id': 'r5_x', 'region': 'R5', 'free': true, 'turns': const []})), isTrue);
+  });
+
+  test('서버 값이 바뀌면 그대로: 2단계를 무료로, 문법 3스텝까지(회화 편은 단계와 따로)', () {
     final svc = CurriculumService.instance;
     final r0 = DialogueService.instance.list(region: 'R0').first.id;
     final r2 = DialogueService.instance.list(region: 'R2').first.id;
@@ -55,6 +80,7 @@ void main() {
     }));
     expect(Entitlement.levelFree('2'), isTrue);
     expect(Entitlement.grammarStepFree(3), isTrue);
-    expect(Entitlement.dialogueFree(DialogueService.instance.byId(r2)!), isTrue);
+    expect(Entitlement.dialogueFree(DialogueService.instance.byId(r2)!), isTrue); // 첫 편은 편 파일에 free
+    expect(Entitlement.dialogueFree(DialogueService.instance.list(region: 'R2').last), isFalse); // 단계가 무료여도 편 표시를 따름
   });
 }

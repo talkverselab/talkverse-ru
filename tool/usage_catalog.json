@@ -73,7 +73,7 @@
   },
   {
    "page": "r1_culture_a3",
-   "tier": "free",
+   "tier": "pro",
    "title": "안 추워!"
   },
   {
@@ -88,17 +88,17 @@
   },
   {
    "page": "r1_friends_a3",
-   "tier": "free",
+   "tier": "pro",
    "title": "배고파서 돈 좀"
   },
   {
    "page": "r1_friends_a4",
-   "tier": "free",
+   "tier": "pro",
    "title": "했어? 다 했어?"
   },
   {
    "page": "r1_friends_a5",
-   "tier": "free",
+   "tier": "pro",
    "title": "이거 다 내 거야"
   },
   {
@@ -113,12 +113,12 @@
   },
   {
    "page": "r1_life_a3",
-   "tier": "free",
+   "tier": "pro",
    "title": "해도 돼, 안 돼, 해야 돼"
   },
   {
    "page": "r1_life_a4",
-   "tier": "free",
+   "tier": "pro",
    "title": "오른쪽? 왼쪽?"
   },
   {
@@ -133,12 +133,12 @@
   },
   {
    "page": "r1_love_a3",
-   "tier": "free",
+   "tier": "pro",
    "title": "우산은 하나"
   },
   {
    "page": "r2_culture_c1",
-   "tier": "pro",
+   "tier": "free",
    "title": "왜 웃어"
   },
   {
@@ -153,12 +153,12 @@
   },
   {
    "page": "r2_friends_c1",
-   "tier": "pro",
+   "tier": "free",
    "title": "사진 보내 봐"
   },
   {
    "page": "r2_friends_c2",
-   "tier": "pro",
+   "tier": "free",
    "title": "거의 다 왔어"
   },
   {
@@ -173,7 +173,7 @@
   },
   {
    "page": "r2_life_c1",
-   "tier": "pro",
+   "tier": "free",
    "title": "택배 왔어"
   },
   {
@@ -183,7 +183,7 @@
   },
   {
    "page": "r2_love_c1",
-   "tier": "pro",
+   "tier": "free",
    "title": "고맙다고 하려던 건데"
   },
   {
@@ -213,7 +213,7 @@
   },
   {
    "page": "r3_culture_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "하루, 이틀, 닷새"
   },
   {
@@ -223,12 +223,12 @@
   },
   {
    "page": "r3_friends_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "자리는 있어"
   },
   {
    "page": "r3_friends_b2",
-   "tier": "pro",
+   "tier": "free",
    "title": "우리는, 너희는, 그들은"
   },
   {
@@ -238,7 +238,7 @@
   },
   {
    "page": "r3_life_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "차 한 잔 어떠세요?"
   },
   {
@@ -248,12 +248,12 @@
   },
   {
    "page": "r3_love_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "친구들 다 온대"
   },
   {
    "page": "r4_culture_a1",
-   "tier": "pro",
+   "tier": "free",
    "title": "위층에서 첼로 소리"
   },
   {
@@ -263,12 +263,12 @@
   },
   {
    "page": "r4_friends_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "하고 있었어, 다 했어?"
   },
   {
    "page": "r4_friends_b2",
-   "tier": "pro",
+   "tier": "free",
    "title": "갔다 왔다 다녀왔다"
   },
   {
@@ -278,12 +278,12 @@
   },
   {
    "page": "r4_life_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "일곱 시에, 월요일에, 아침에"
   },
   {
    "page": "r4_love_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "네가 좋아하는 그 사람"
   },
   {
@@ -293,12 +293,12 @@
   },
   {
    "page": "r5_life_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "이사 첫날"
   },
   {
    "page": "r5_life_b2",
-   "tier": "pro",
+   "tier": "free",
    "title": "어디가 아프세요"
   },
   {
@@ -308,12 +308,12 @@
   },
   {
    "page": "r5_love_b2",
-   "tier": "pro",
+   "tier": "free",
    "title": "기분이 어때"
   },
   {
    "page": "r5_travel_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "칭찬 한마디의 대가"
   },
   {
@@ -323,7 +323,7 @@
   },
   {
    "page": "r5_work_b1",
-   "tier": "pro",
+   "tier": "free",
    "title": "첫 출근"
   },
   {

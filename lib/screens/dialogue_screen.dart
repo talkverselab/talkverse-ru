@@ -11,6 +11,7 @@ import '../services/dialogue_audio.dart';
 import '../services/dialogue_service.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
+import '../widgets/episode_lock.dart';
 import '../widgets/episode_play_pane.dart';
 import '../widgets/spanish_decor.dart';
 import 'dialogue_card_screen.dart';
@@ -219,9 +220,19 @@ class DialogueScreen extends StatefulWidget {
 class _DialogueScreenState extends State<DialogueScreen> {
   Dialogue get d => widget.dialogue;
 
+  /// 이용권 잠금(PAYWALL_SPEC §2) — 어느 길로 열어도 여기서 막는다. 잠긴 편은 열람 기록·이어서 읽기를 남기지 않는다.
+  bool get _locked => Entitlement.dialogueLocked(d);
+  bool _logged = false;
+
   @override
   void initState() {
     super.initState();
+    _logView();
+  }
+
+  void _logView() {
+    if (_logged || _locked) return;
+    _logged = true;
     DialogueService.instance.setLastOpened(d.id);
     Usage.dialogue(d);
   }
@@ -247,15 +258,23 @@ class _DialogueScreenState extends State<DialogueScreen> {
               style: const TextStyle(color: AppColors.muted, fontSize: 10, letterSpacing: 1)),
         ]),
         actions: [
-          const KoReadingToggleAction(),
-          IconButton(
-            tooltip: tr('그림 카드(글자 없이)'),
-            icon: const Icon(Icons.style_outlined, color: AppColors.ai),
-            onPressed: () => openFull(context, (_) => DialogueCardScreen(dialogue: d)),
-          ),
+          if (!_locked) ...[
+            const KoReadingToggleAction(),
+            IconButton(
+              tooltip: tr('그림 카드(글자 없이)'),
+              icon: const Icon(Icons.style_outlined, color: AppColors.ai),
+              onPressed: () => openFull(context, (_) => DialogueCardScreen(dialogue: d)),
+            ),
+          ],
         ],
       ),
-      body: wide
+      body: _locked
+          ? EpisodeLockNotice(dialogue: d, onReturn: () {
+              if (!mounted) return;
+              setState(() {});
+              _logView();
+            })
+          : wide
           ? EpisodePlayPane(key: ValueKey(d.id), dialogue: d, autoPlay: false)
           : Column(children: [
               Padding(

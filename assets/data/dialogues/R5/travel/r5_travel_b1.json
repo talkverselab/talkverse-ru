@@ -226,5 +226,6 @@
  "cast": {
   "B": "katya",
   "C": "woman_o"
- }
+ },
+ "free": true
 }

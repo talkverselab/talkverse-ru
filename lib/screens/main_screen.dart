@@ -24,6 +24,7 @@ import 'topic_vocab_screen.dart';
 import 'word_flashcard_screen.dart';
 import 'word_freq_screen.dart';
 import '../core/l10n.dart';
+import '../services/cliff_data.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -422,7 +423,7 @@ class _MenuGrid extends StatelessWidget {
             builder: (_) => const CustomScriptScreen()),
       ]),
       (tr('단어'), [
-        _MenuItem(label: tr('절벽 단어'), sub: tr('L0~L4 · 빈도 1,713'), badge: 'F', color: AppColors.mar,
+        _MenuItem(label: tr('절벽 단어'), sub: trf('L0~L4 · 빈도 {0}', [CliffBands.fallback.capLabel]), badge: 'F', color: AppColors.mar,
           builder: (_) => const WordFreqScreen()),
         _MenuItem(label: tr('단어 카드'), sub: 'Карточки', badge: 'R', color: AppColors.gualdaDeep,
           builder: (_) => const WordFlashcardScreen()),

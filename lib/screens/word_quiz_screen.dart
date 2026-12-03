@@ -7,6 +7,7 @@ import '../core/platform.dart';
 import '../core/prefs.dart';
 import '../core/theme.dart';
 import '../services/art_service.dart';
+import '../services/cliff_data.dart';
 import '../services/tts_service.dart';
 
 /// 절벽 단어 퀴즈 복습 (일본어앱 외국어 단어 퀴즈 꼴, 2026-11-22). Two kinds of question, each with choices 1~4.
@@ -17,12 +18,12 @@ import '../services/tts_service.dart';
 const int kWordQuizSize = 10;
 const String _kWrong = 'word_quiz_wrong';
 
-/// 3단계 — 누적 범위(빈도 순위). 절벽구간 끝(사용자 12-03 확정): L0 87 · L1 466 · L4(학습 범위 끝) 1,713.
-const List<(String, int)> kWordQuizStages = [
-  ('1단계 · 1-87', 87),
-  ('2단계 · 1-466', 466),
-  ('3단계 · 1-1713', 1713),
-];
+/// 3단계 — 누적 범위(빈도 순위). 끝 = 절벽구간 L0 끝 · L1 끝 · L4(학습 범위 끝), levels_ru.json 에서 읽는다.
+List<(String, int)> wordQuizStages(CliffBands b) => [
+      ('1단계 · 1-${b.ends[0]}', b.ends[0]),
+      ('2단계 · 1-${b.ends[1]}', b.ends[1]),
+      ('3단계 · 1-${b.cap}', b.cap),
+    ];
 
 class WQWord {
   final String ru, ko;

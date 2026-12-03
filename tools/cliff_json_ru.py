@@ -6,7 +6,8 @@
   → assets/data/cliff/levels_ru.json  소개 화면·절벽 단어 화면이 읽는다(L0~L4 — L0A·L0B 나눔은 12-03 사용자 지시로 없앰, sub 없음)
   → assets/data/cliff/curve_ru.json   소개 화면 그래프 [순위, 누적 %]
 구간 계산은 tools/progress_ru.py 와 같다: 이름·사전 밖·감탄사를 뺀 원형 상위 2,500 = 100%,
-L0 = 60%(계산 때만 55% 자리 63위도 확인), L1 = 나머지의 55%, L2·L3·L4 = 남은 것의 60·70·80%. 확정 값 87·466·1,205·1,432·1,713."""
+L0 = 60%(계산 때만 55% 자리 63위도 확인), L1 = 나머지의 55%, L2·L3·L4 = 남은 것의 60·70·80%. 확정 값 86·460·1,195·1,423·1,706(12-03 이름 25개를 더 뺀 뒤).
+강세·뜻 보충: tools/data/lemma_stress_ru.json({원형: 강세 표시 형}) · tools/data/lemma_ko_ru.json({원형: 뜻}) — 앱 문장에서 못 찾은 것만 쓴다."""
 import csv, glob, json, re, sys, unicodedata
 from collections import Counter
 from pathlib import Path
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REFS = ROOT.parent / '_review_refs' / 'cliff'
 OUT = ROOT / 'assets/data/cliff'
 POP = 2500
-CONFIRMED = [63, 87, 466, 1205, 1432, 1713]   # 사용자 확정(12-02·12-03) — 계산이 이것과 다르면 멈춘다
+CONFIRMED = [63, 86, 460, 1195, 1423, 1706]   # 사용자 확정(12-02·12-03, 12-03 사람 이름 25개를 더 빼고 다시 셈) — 계산이 이것과 다르면 멈춘다
 OUT_OF_RANGE = '학습범위 밖'
 norm = lambda s: s.replace('ё', 'е')
 n0 = lambda n: f'{n:,}'
@@ -111,9 +112,18 @@ def main(merged=str(REFS / 'merged.json')):
         ko.setdefault(norm(x['word']), x['ko'].strip()); spell.setdefault(norm(x['word']), x['word'].strip())
     st = stressed_forms()
     words = []
-    for i, k in enumerate(full):
+    for k, v in json.load(open(ROOT / 'tools/data/lemma_ko_ru.json', encoding='utf-8')).items() if (ROOT / 'tools/data/lemma_ko_ru.json').exists() else []:
+        if not ko.get(norm(k)):
+            ko[norm(k)] = v
+    extra = json.load(open(ROOT / 'tools/data/lemma_stress_ru.json', encoding='utf-8')) if (ROOT / 'tools/data/lemma_stress_ru.json').exists() else {}
+    for k, v in extra.items():
+        st.setdefault(norm(k), v)
+    for i, k in enumerate(full[:POP]):   # 12-03 사용자: 학습범위 밖은 2,500위까지만
         word, rd = reading(k, st, spell)
-        w = {'rank': i + 1, 'word': word, 'reading': rd, 'ko': ko.get(k, '')}
+        s = st.get(k) or ''
+        if sum(c in rd_ru.VOW for c in s.lower()) < 2:   # 한 음절 낱말은 강세 부호를 달지 않는다
+            s = ''
+        w = {'rank': i + 1, 'word': word, 'stressed': s if s.replace(rd_ru.ACC, '') == word else '', 'reading': rd, 'ko': ko.get(k, '')}
         if i + 1 > l4:
             w['x'] = OUT_OF_RANGE
         words.append(w)
@@ -143,11 +153,10 @@ def main(merged=str(REFS / 'merged.json')):
             f'100%: 사람 이름, 사전에 없는 말, 감탄사를 뺀 자주 쓰는 낱말 {n0(POP)}개를 100%로 놓습니다.',
             '끊는 법: L0는 전체의 60%에 닿는 자리. L1은 L0를 뺀 나머지의 55%. '
             'L2·L3·L4는 L0·L1을 뺀 나머지의 60·70·80%에서 끊습니다.',
-            f'학습 범위는 {n0(l4)}개까지입니다. 그 뒤 낱말은 지우지 않고 목록에 「{OUT_OF_RANGE}」으로 남겨 둡니다.',
+            f'학습 범위는 {n0(l4)}개까지입니다. 그 뒤 낱말은 {n0(POP)}위까지 지우지 않고 목록에 「{OUT_OF_RANGE}」으로 남겨 둡니다.',
         ],
         'use': [
             '자주 쓰는 문장: L0 낱말을 문장으로 익힙니다.',
-            '회화: 지금 회화는 문법 단계로 나뉘어 있어 단계 이름이 같아도 이 구간과 뜻이 다릅니다. 절벽구간에 맞춘 회화는 준비 중입니다.',
             '절벽 단어: L0부터 L4까지 20개씩 한 단원입니다. 「회화 단어 포함」을 누르면 이 앱의 회화에 나오는 말이 뒤에 붙습니다.',
         ],
     }

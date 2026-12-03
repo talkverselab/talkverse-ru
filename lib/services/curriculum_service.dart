@@ -9,6 +9,7 @@ import '../core/embed_env.dart';
 
 import '../core/prefs.dart';
 import 'dialogue_service.dart';
+import 'entitlement.dart';
 
 /// 토크버스 커리큘럼 — 전 언어 공통 기준(`~/talkverse/CURRICULUM_SPEC.md`, 2026-11-22).
 ///
@@ -198,6 +199,9 @@ class CurriculumState {
     if (s >= pass) {
       c.passedAt = today;
       for (final id in c.dialogueIds) {
+        // 잠긴 편(이용권 없음)은 시험에 안 들었으니 통과로 치지 않는다 — 이용권을 사면 다시 연습·시험 대상
+        final d = DialogueService.instance.byId(id);
+        if (d != null && Entitlement.dialogueLocked(d)) continue;
         if (!passedDialogues.contains(id)) passedDialogues.add(id);
       }
       return true;
@@ -426,11 +430,14 @@ class CurriculumService {
     changed.value++;
   }
 
-  List<Dialogue> levelList([String? level]) {
+  /// 레벨의 편 — 이용권이 없으면 잠긴 편(편 파일에 free 없음)은 뺀다(2026-12-03 uk 공지, 베트남어 앱과 같음):
+  /// 코스 고르기·추천·연습·시험·레벨 완료가 모두 지금 열 수 있는 편만으로 돌아간다. 이용권을 사면 전부 다시 들어온다.
+  /// [all] = 잠금과 상관없이 단계에 든 편 전부(레벨 고르기에서 잠긴 단계도 자물쇠와 함께 보이게).
+  List<Dialogue> levelList([String? level, bool all = false]) {
     final lv = level ?? state.level;
     final st = lv == null ? null : stageOf(lv);
-    if (plan != null) return st == null ? const [] : _stageDialogues(st);
-    return DialogueService.instance.list(region: lv);
+    final l = plan != null ? (st == null ? const <Dialogue>[] : _stageDialogues(st)) : DialogueService.instance.list(region: lv);
+    return all ? l : [for (final d in l) if (!Entitlement.dialogueLocked(d)) d];
   }
 
   /// 레벨의 편을 모두 통과했나.

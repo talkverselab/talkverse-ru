@@ -26,7 +26,7 @@ void main() {
     }));
     expect(svc.levels, ['1', '3']);
     expect(svc.state.level, '3');
-    expect(svc.levelList('3').map((d) => d.id), ids);
+    expect(svc.levelList('3', true).map((d) => d.id), ids);
     expect(svc.levelLabel('1'), '1단계');
     expect(svc.nextLevel('1'), '3');
     expect(svc.state.toJson()['level'], 3);

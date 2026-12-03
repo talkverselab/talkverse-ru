@@ -172,5 +172,6 @@
  "flags": [],
  "cast": {
   "B": "dima"
- }
+ },
+ "free": true
 }

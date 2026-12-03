@@ -10,6 +10,7 @@ import '../services/curriculum_service.dart';
 import '../services/dialogue_audio.dart';
 import '../services/dialogue_service.dart';
 import '../services/learner_prefs.dart';
+import '../widgets/episode_lock.dart';
 import '../widgets/spanish_decor.dart';
 
 /// 토크버스 커리큘럼 — 전 언어 공통 기준(`~/talkverse/CURRICULUM_SPEC.md`, 2026-11-22). 일본어앱이 기준 구현.
@@ -78,9 +79,19 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
     if (mounted) setState(() {});
   }
 
+  /// 코스의 편 가운데 지금 열 수 있는 것 — 이용권이 없으면 잠긴 편은 연습·시험에서 뺀다(잠긴 편이 섞인 옛 코스도 막히지 않게).
+  List<Dialogue> _openOf(Course c) =>
+      [for (final id in c.dialogueIds) DialogueService.instance.byId(id)].whereType<Dialogue>().where((d) => !Entitlement.dialogueLocked(d)).toList();
+
+  /// 시험이 열렸는가 — 코스에 든 편 가운데 지금 열 수 있는 편을 모두 연습했으면.
+  bool _examReady(Course c) {
+    final open = _openOf(c);
+    return open.isNotEmpty && open.every((d) => c.practiced.contains(d.id));
+  }
+
   Future<void> _exam() async {
     final c = _st.course!;
-    final ds = [for (final id in c.dialogueIds) DialogueService.instance.byId(id)].whereType<Dialogue>().toList();
+    final ds = _openOf(c);
     final per = examPerDialogue(ds.length);
     final seed = DateTime.now().millisecondsSinceEpoch;
     final qs = [for (final d in ds) ...buildQuestions(d, limit: per, pool: ds, seed: seed)]..shuffle();
@@ -161,7 +172,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
       Text(tr('처음이면 가장 낮은 레벨부터 권해요. 문법 레벨과는 따로예요.'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
       const SizedBox(height: 12),
       for (final lv in _svc.levels)
-        if (_svc.levelList(lv).isNotEmpty)
+        if (_svc.levelList(lv, true).isNotEmpty) // 잠긴 단계도 자물쇠와 함께 보인다
           _card(
             onTap: () async {
               if (await Entitlement.unlock(context, Entitlement.levelFree(lv))) _setLevel(lv);
@@ -285,7 +296,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
       ];
     }
     if (_picking || c == null) return _picker();
-    final ds = [for (final id in c.dialogueIds) DialogueService.instance.byId(id)].whereType<Dialogue>().toList();
+    final ds = _openOf(c);
     final lv = _st.level!;
     return [
       Row(children: [
@@ -293,7 +304,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
         const Spacer(),
         TextButton(onPressed: () => setState(() => _confirmNew = true), child: Text(tr('새 코스'))),
       ]),
-      Text(trf('연습 {0}/{1}{2}', [c.practiced.length, ds.length, c.examScores.isEmpty ? '' : ' · ${trf('지난 시험 {0}점', [c.examScores.last])}']),
+      Text(trf('연습 {0}/{1}{2}', [ds.where((d) => c.practiced.contains(d.id)).length, ds.length, c.examScores.isEmpty ? '' : ' · ${trf('지난 시험 {0}점', [c.examScores.last])}']),
           style: const TextStyle(fontSize: 12, color: AppColors.muted)),
       const SizedBox(height: 8),
       for (final d in ds)
@@ -308,7 +319,12 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
                 Text('${tr(DialogueService.islandKo[d.island] ?? d.island)} · ${trf('{0}줄', [d.turns.length])}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
-            if (c.practiced.contains(d.id)) const Icon(Icons.check_circle, color: AppColors.matcha) else _pill(tr('연습'), AppColors.beni),
+            if (c.practiced.contains(d.id))
+              const Icon(Icons.check_circle, color: AppColors.matcha)
+            else if (Entitlement.dialogueLocked(d))
+              const Icon(Icons.lock_outline, size: 18, color: AppColors.muted)
+            else
+              _pill(tr('연습'), AppColors.beni),
           ]),
         ),
       const SizedBox(height: 8),
@@ -316,9 +332,9 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
         width: double.infinity,
         child: FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: AppColors.sumi, padding: const EdgeInsets.symmetric(vertical: 12)),
-          onPressed: c.allPracticed && ds.isNotEmpty ? _exam : null,
+          onPressed: _examReady(c) ? _exam : null,
           icon: const Icon(Icons.flag, size: 18),
-          label: Text(c.allPracticed ? _p(tr('코스 시험 보기 (80% 이상 통과)')) : tr('모든 편을 연습하면 시험이 열려요')),
+          label: Text(_examReady(c) ? _p(tr('코스 시험 보기 (80% 이상 통과)')) : tr('모든 편을 연습하면 시험이 열려요')),
         ),
       ),
       if (_svc.levelDone(lv) && _svc.nextLevel(lv) != null) ...[
@@ -499,10 +515,15 @@ class _CurriculumPracticeScreenState extends State<CurriculumPracticeScreen> {
       appBar: AppBar(
         title: Text('${d.emoji} ${d.title}', style: const TextStyle(color: AppColors.sumi, fontWeight: FontWeight.w800, fontSize: 15)),
         actions: [
-          TextButton(onPressed: () => setState(() => _showKo = !_showKo), child: Text(_showKo ? tr('뜻 숨기기') : tr('뜻 보기'))),
+          if (!Entitlement.dialogueLocked(d)) TextButton(onPressed: () => setState(() => _showKo = !_showKo), child: Text(_showKo ? tr('뜻 숨기기') : tr('뜻 보기'))),
         ],
       ),
-      body: ListView(
+      // 이용권 잠금(PAYWALL_SPEC §2) — 커리큘럼 단계가 무료여도 편 파일의 free 를 따른다(코스 길로 유료 편이 열리지 않게)
+      body: Entitlement.dialogueLocked(d)
+          ? EpisodeLockNotice(dialogue: d, onReturn: () {
+              if (mounted) setState(() {});
+            })
+          : ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
           if (d.sceneShown.isNotEmpty) Text(d.sceneShown, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),

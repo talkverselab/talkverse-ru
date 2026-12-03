@@ -21,17 +21,39 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(const MaterialApp(home: WordFreqScreen()));
     await settle(t, find.byKey(const ValueKey('cliff-band-L0')));
-    expect(find.text('L0 · 1-87'), findsOneWidget);
-    expect(find.text('L1 · 88-466'), findsOneWidget);
+    expect(find.text('L0 · 1-86'), findsOneWidget);
+    expect(find.text('L1 · 87-460'), findsOneWidget);
     expect(find.textContaining('L0A'), findsNothing);
     await t.drag(find.byKey(const ValueKey('cliff-chip-L0')), const Offset(-800, 0));
     await t.pump();
-    expect(find.text('L4 · 1,433-1,713'), findsOneWidget);
+    expect(find.text('L4 · 1,424-1,706'), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('cliff-chip-X')));
     await t.pump();
     await t.tap(find.byKey(const ValueKey('cliff-chip-X')));
     await t.pump();
-    expect(find.textContaining('1,714~'), findsOneWidget);
+    expect(find.textContaining('1,707~'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('절벽 단어: 강세 부호 기본 표시, 단추로 숨기고 Prefs 에 남김', (t) async {
+    t.view.physicalSize = const Size(390, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    CliffStressPrefs.show.value = true;
+    await t.pumpWidget(const MaterialApp(home: WordFreqScreen()));
+    await settle(t, find.byKey(const ValueKey('cliff-band-L0')));
+    // 타일(격자 안)만 본다 — 앱바 단추 글자에도 강세 부호가 있다.
+    Finder tileStress() => find.descendant(of: find.byType(GridView), matching: find.textContaining('\u0301'));
+    expect(tileStress(), findsWidgets);
+    expect(find.descendant(of: find.byType(GridView), matching: find.text('я')), findsOneWidget); // stressed 가 빈 낱말은 그대로
+    await t.tap(find.byKey(const ValueKey('cliff-stress-toggle')));
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
+    await t.pump();
+    expect(CliffStressPrefs.show.value, isFalse);
+    expect(tileStress(), findsNothing);
+    final p = await SharedPreferences.getInstance();
+    expect(p.getBool('ru_cliff_show_stress'), isFalse);
+    CliffStressPrefs.show.value = true;
     expect(t.takeException(), isNull);
   });
 
@@ -43,7 +65,7 @@ void main() {
     await settle(t, find.byKey(const ValueKey('about-level-L0')));
     expect(find.byKey(const ValueKey('about-level-L0')), findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const ValueKey('about-cliff-table')), 300);
-    expect(find.text('1,433-1,713위'), findsOneWidget);
+    expect(find.text('1,424-1,706위'), findsOneWidget);
     expect(find.textContaining('L0A'), findsNothing);
     expect(t.takeException(), isNull);
   });

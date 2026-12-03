@@ -161,5 +161,6 @@
  ],
  "cast": {
   "B": "anya"
- }
+ },
+ "free": true
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
 import '../core/platform.dart';
+import '../core/prefs.dart';
 import '../core/theme.dart';
 import '../services/cliff_data.dart';
 import '../services/ko_reading.dart';
@@ -13,8 +14,9 @@ import '../core/pane.dart';
 import 'word_quiz_screen.dart';
 import '../services/script_sync.dart';
 
-/// 절벽 단어 — 절벽구간(사용자 12-03 확정) L0~L4 낱말 1~1,713위를 **20어 안팎 단원**으로, 낱말은 **네모 타일**로 보인다.
-/// L0 은 하나(옛 L0A·L0B 를 합침, 사용자 12-03). 1,714위부터는 「학습범위 밖」 칩에서만 보이고 지우지 않는다.
+/// 절벽 단어 — 절벽구간(사용자 12-03 확정) L0~L4 낱말(끝 = levels_ru.json `cap`)을 **20어 안팎 단원**으로, 낱말은 **네모 타일**로 보인다.
+/// L0 은 하나(옛 L0A·L0B 를 합침, 사용자 12-03). 학습 범위 뒤는 「학습범위 밖」 칩에서만 보이고 지우지 않는다.
+/// 타일 낱말은 강세 부호(U+0301)를 붙여 보이고, 앱바 단추로 끈다([CliffStressPrefs], 기본 켬).
 /// 자료 = `assets/data/cliff/words_ru.json`·`levels_ru.json`(tools/cliff_json_ru.py) — 서버 원고(ScriptSync)로도 받는다.
 /// 내부 키 R1(L0)·R3~R6(L1~L4) · X(범위 밖) · C(회화 단어) — 옛 키 그대로, 화면 이름은 [cliffLabel].
 /// 「회화 단어 포함」이면 assets/data/freq/conv_words_ru.json 의 단어가 「회화」 구간으로 뒤에 붙는다.
@@ -26,6 +28,52 @@ class WordFreqScreen extends StatefulWidget {
 }
 
 const int kUnit = 20;
+
+/// 절벽 단어 타일의 강세 부호 표시/숨김 — Prefs(ru_ 접두) 에 둔다. 기본 표시.
+class CliffStressPrefs {
+  CliffStressPrefs._();
+
+  static const _key = 'cliff_show_stress';
+  static final ValueNotifier<bool> show = ValueNotifier<bool>(true);
+
+  static Future<void> load() async {
+    final p = await Prefs.getInstance();
+    show.value = p.getBool(_key) ?? true;
+  }
+
+  static Future<void> toggle() async {
+    show.value = !show.value;
+    final p = await Prefs.getInstance();
+    await p.setBool(_key, show.value);
+  }
+}
+
+/// 앱바용 강세 부호 표시/숨김 단추 — 한글독음 단추([KoReadingToggleAction])와 같은 꼴.
+class CliffStressToggleAction extends StatelessWidget {
+  const CliffStressToggleAction({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final base = IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
+    return ValueListenableBuilder<bool>(
+      valueListenable: CliffStressPrefs.show,
+      builder: (context, on, _) {
+        final color = on ? base : base.withValues(alpha: 0.35);
+        return IconButton(
+          key: const ValueKey('cliff-stress-toggle'),
+          tooltip: on ? tr('강세 부호 표시 — 탭하면 숨김') : tr('강세 부호 숨김 — 탭하면 표시'),
+          onPressed: CliffStressPrefs.toggle,
+          icon: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(border: Border.all(color: color, width: 1.2), borderRadius: BorderRadius.circular(6)),
+            child: Text('а\u0301',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color, decoration: on ? null : TextDecoration.lineThrough)),
+          ),
+        );
+      },
+    );
+  }
+}
 
 const _regionColors = {
   'R1': AppColors.beni,
@@ -81,11 +129,12 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
   }
 
   Future<void> _load() async {
+    await CliffStressPrefs.load();
     final bands = await CliffData.bands();
     final entries = <WordEntry>[];
     try {
       for (final w in await CliffData.words()) {
-        entries.add(WordEntry(rank: w.rank, word: w.word, region: w.x != null ? kCliffOut : bands.regionOf(w.rank), ko: w.ko, reading: w.reading));
+        entries.add(WordEntry(rank: w.rank, word: w.word, region: w.x != null ? kCliffOut : bands.regionOf(w.rank), ko: w.ko, reading: w.reading, stressed: w.stressed));
       }
     } catch (_) {}
     final conv = <WordEntry>[];
@@ -143,6 +192,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
                 style: const TextStyle(color: AppColors.sumiLight, fontSize: 10, letterSpacing: 1)),
           ],
         ),
+        actions: const [CliffStressToggleAction(), KoReadingToggleAction()],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AppColors.beni))
@@ -169,8 +219,8 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          for (final st in kWordQuizStages) ...[
-                            if (st != kWordQuizStages.first) const SizedBox(width: 6),
+                          for (final st in wordQuizStages(_bands)) ...[
+                            if (st.$2 != _bands.ends.first) const SizedBox(width: 6),
                             Expanded(
                               child: OutlinedButton(
                                 key: ValueKey('wq-stage-${st.$2}'),
@@ -236,7 +286,7 @@ class _WordFreqScreenState extends State<WordFreqScreen> {
   }
 }
 
-/// 단계 머리줄 — 「L0 · 1~87위 · 87낱말」, 범위 밖은 지우지 않고 둔다는 말.
+/// 단계 머리줄 — 「L0 · 1~86위 · 86낱말」, 범위 밖은 지우지 않고 둔다는 말.
 class _BandHead extends StatelessWidget {
   final String region;
   final List<WordEntry> shown;
@@ -372,8 +422,11 @@ class _WordTile extends StatelessWidget {
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(w.word,
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: w.region == kCliffOut ? AppColors.muted : AppColors.sumi)),
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: CliffStressPrefs.show,
+                    builder: (context, stress, _) => Text(stress && w.stressed.isNotEmpty ? w.stressed : w.word,
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: w.region == kCliffOut ? AppColors.muted : AppColors.sumi)),
+                  ),
                 ),
               ),
             ),
@@ -400,5 +453,6 @@ class WordEntry {
   final String region; // R1(L0)·R3~R6(L1~L4) · X(학습범위 밖) · C(회화 단어)
   final String ko;
   final String reading; // 한글 독음(강세를 아는 낱말만, 없으면 빈 글자)
-  WordEntry({required this.rank, required this.word, required this.region, required this.ko, this.reading = ''});
+  final String stressed; // 강세 부호 붙인 꼴(한 음절·ё 낱말은 빈 글자)
+  WordEntry({required this.rank, required this.word, required this.region, required this.ko, this.reading = '', this.stressed = ''});
 }

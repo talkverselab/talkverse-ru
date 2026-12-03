@@ -10,13 +10,17 @@ class CliffBands {
   final List<int> ends;
   const CliffBands(this.ends);
 
-  /// 확정 값 — 원고를 못 읽을 때만 쓴다.
-  static const fallback = CliffBands([87, 466, 1205, 1432, 1713]);
+  /// 확정 값(사람 이름 뺀 12-03 재계산) — 원고를 못 읽을 때와 동기로 그려야 하는 메뉴 부제에만 쓴다.
+  /// test/cliff_data_test.dart 가 levels_ru.json 과 같은지 검사한다.
+  static const fallback = CliffBands([86, 460, 1195, 1423, 1706]);
 
   /// 단계 i(0 = L0) 의 내부 키. 옛 키를 그대로 쓴다: L0 = R1(옛 L0A·L0B 를 합침), L1~L3 = R3~R5, L4 = R6.
   static const keys = ['R1', 'R3', 'R4', 'R5', 'R6'];
 
   int get cap => ends.last;
+
+  /// 학습 범위 끝을 천 단위 쉼표로(「1,706」).
+  String get capLabel => cap.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
 
   /// 순위 → 내부 키(L0 = R1, L1 = R3 …), 학습 범위 밖은 X.
   String regionOf(int rank) {
@@ -44,9 +48,12 @@ class CliffWord {
   final int rank;
   final String word, reading, ko;
 
+  /// 강세 부호(U+0301)를 붙인 꼴. 한 음절이거나 ё 로 쓰는 낱말은 빈 글자.
+  final String stressed;
+
   /// 가르치지 않는 까닭(학습범위 밖). 없으면 학습 낱말.
   final String? x;
-  const CliffWord(this.rank, this.word, this.reading, this.ko, this.x);
+  const CliffWord(this.rank, this.word, this.reading, this.ko, this.x, {this.stressed = ''});
 }
 
 class CliffData {
@@ -67,7 +74,8 @@ class CliffData {
     final j = jsonDecode(await ScriptSync.instance.load('cliff/words_ru.json')) as Map<String, dynamic>;
     return [
       for (final w in (j['words'] as List).cast<Map<String, dynamic>>())
-        CliffWord(w['rank'] as int, w['word'] as String, w['reading'] as String? ?? '', w['ko'] as String? ?? '', w['x'] as String?),
+        CliffWord(w['rank'] as int, w['word'] as String, w['reading'] as String? ?? '', w['ko'] as String? ?? '', w['x'] as String?,
+            stressed: w['stressed'] as String? ?? ''),
     ];
   }
 
