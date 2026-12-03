@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_dialogues as C, rd_ru
 import pymorphy3
 ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'assets/data'
 POP = 2500
 NAMES = ['L0', 'L1', 'L2', 'L3', 'L4']
 CLS = ['c0', 'c2', 'c3', 'c5', 'c6']
@@ -250,7 +251,19 @@ def main(merged, pops, outdir):
     tf_date = f'20{last_tf[:2]}-{last_tf[2:4]}-{last_tf[4:6]}' if len(last_tf) >= 6 else ''
 
     H = []
-    H.append(f'<header><h1>러시아어 절벽구간과 진행률</h1>\n<p class="mut">{time.strftime("%Y년 %m월 %d일 %H:%M").replace(" 0", " ")} 기준입니다. 확정한 절벽구간 다섯 단계(L0 1~{b}위 · L1 ~{n0(l1)} · L2 ~{n0(l2)} · L3 ~{n0(l3)} · L4 ~{n0(l4)}위, 원형 단위)로 ① 낱말과 커버률 ② 회화 ③ 무료 범위 ④ 화면 언어 ⑤ 음성 ⑥ 낱말 그림 ⑦ 빌드와 정할 것을 차례로 정리했고, 아래쪽에 구간을 끊은 방법과 그래프, 낱말 목록을 붙였습니다. {n0(l4 + 1)}위부터 {n0(POP)}위까지는 학습범위 밖으로 목록에만 둡니다. 낱말은 원형(기본형)으로 셉니다.</p></header>')
+    def _done(name):
+        try:
+            rows = [l.rstrip('\n').split('\t') for l in open(os.path.expanduser(f'~/talkverse/{name}'), encoding='utf-8')]
+            rows = [r for r in rows if r and r[0] == 'ru']
+            return rows[-1] if rows else None
+        except OSError:
+            return None
+    n_in = len(glob.glob(str(DATA / 'dialogues/R[123]/*/n[123]_*.json')))
+    cd, bd = _done('CONV_DONE.tsv'), _done('BUILD_DONE.tsv')
+    conv_line = f'다 씀 {n_final}편(앱에 넣음 {n_in}편)' if n_final >= n_draft else f'쓰는 중 {n_final}/{n_draft}'
+    build_line = f'{bd[1]} 끝(<a href="{bd[3]}">{bd[3]}</a>)' if bd else '아직'
+    TOP = f'<p style="font-size:16px;margin:8px 0 2px"><b>회화:</b> {conv_line}</p><p style="font-size:16px;margin:2px 0 10px"><b>빌드:</b> {build_line}</p>\n'
+    H.append(f'<header><h1>러시아어 절벽구간과 진행률</h1>\n{TOP}<p class="mut">{time.strftime("%Y년 %m월 %d일 %H:%M").replace(" 0", " ")} 기준입니다. 확정한 절벽구간 다섯 단계(L0 1~{b}위 · L1 ~{n0(l1)} · L2 ~{n0(l2)} · L3 ~{n0(l3)} · L4 ~{n0(l4)}위, 원형 단위)로 ① 낱말과 커버률 ② 회화 ③ 무료 범위 ④ 화면 언어 ⑤ 음성 ⑥ 낱말 그림 ⑦ 빌드와 정할 것을 차례로 정리했고, 아래쪽에 구간을 끊은 방법과 그래프, 낱말 목록을 붙였습니다. {n0(l4 + 1)}위부터 {n0(POP)}위까지는 학습범위 밖으로 목록에만 둡니다. 낱말은 원형(기본형)으로 셉니다.</p></header>')
     # ① 구간별 낱말 수·커버률
     tr = ''
     for i, (r, c) in enumerate(zip(rows, CLS)):
@@ -258,7 +271,7 @@ def main(merged, pops, outdir):
         tr += f'<tr><th><span class="dot {c}"></span>{r[0]}</th><td>{n0(r[1])}~{n0(r[2])}위</td><td>{n0(r[3])}</td><td>{r[5]:.1f}%</td>{meter(c, app_n, len(ws))}{meter(c, with_d, len(ws))}<td>+{n0(with_d - app_n)}</td></tr>'
     allw = order[:l4]; app_all = sum(w in seen_any for w in allw); d_all = sum(w in seen_any or w in d_any for w in allw)
     tr += f'<tr><th>합계</th><td>1~{n0(l4)}위</td><td>{n0(l4)}</td><td>{rows[-1][5]:.1f}%</td>{meter("c4", app_all, l4)}{meter("c4", d_all, l4)}<td>+{n0(d_all - app_all)}</td></tr>'
-    H.append(f'<section><h2>① 구간별 낱말 수와 커버률</h2>\n<div class="tw"><table><thead><tr><th>구간</th><th>빈도 순위</th><th>낱말 수</th><th>전체 누적(대사에서 덮는 몫)</th><th style="text-align:left">앱 콘텐츠에 나오는 낱말</th><th style="text-align:left">+ 새 회화 초안까지</th><th>초안이 더한 낱말</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">「앱 콘텐츠」는 지금 앱에 든 회화 {n_ep}편과 L0 「자주 쓰는 문장」 {len(sents)}개입니다. 그 구간 낱말 가운데 한 번이라도 나오는 낱말 수를 셌습니다. 「새 회화 초안」은 새로 쓴 L1~L3 회화 {n_draft}편(아직 앱에 넣지 않음)입니다. 전체 누적은 그 구간 끝까지 다 알 때 대사 낱말의 몇 %를 아는지입니다.</p>')
+    H.append(f'<section><h2>① 구간별 낱말 수와 커버률</h2>\n<div class="tw"><table><thead><tr><th>구간</th><th>빈도 순위</th><th>낱말 수</th><th>전체 누적(대사에서 덮는 몫)</th><th style="text-align:left">앱 콘텐츠에 나오는 낱말</th><th style="text-align:left">+ 새 회화 초안까지</th><th>초안이 더한 낱말</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">「앱 콘텐츠」는 지금 앱에 든 회화 {n_ep}편과 L0 「자주 쓰는 문장」 {len(sents)}개입니다. 그 구간 낱말 가운데 한 번이라도 나오는 낱말 수를 셌습니다. 「새 회화 초안」은 새로 쓴 L1~L3 회화 {n_draft}편(12-03 밤 앱에 넣음 — 그래서 두 칸이 같아집니다)입니다. 전체 누적은 그 구간 끝까지 다 알 때 대사 낱말의 몇 %를 아는지입니다.</p>')
     tr = ''
     for lv in range(5):
         ws = lv_words[lv]; cls = CLS[lv]; goal = round(len(ws) * .95); met = sum(w in seen_upto[lv] for w in ws); metd = sum(w in seen_upto[lv] or w in d_upto[lv] for w in ws)
@@ -270,13 +283,13 @@ def main(merged, pops, outdir):
     # ② 회화 편 수
     tr = ''.join(f'<tr><th>{EP_LABEL.get(d, d)}</th><td>{ep_dir[d]}편</td><td>{n0(ep_turns[d])}</td><td>{free_by_dir.get(d, 0)}편</td></tr>' for d in sorted(ep_dir))
     tr += f'<tr><th>합계</th><td>{n_ep}편</td><td>{n0(n_turn)}</td><td>{sum(free_by_dir.values())}편</td></tr>'
-    H.append(f'<section><h2>② 회화 편 수</h2>\n<h2 style="font-size:16px">앱에 든 회화</h2><div class="tw"><table><thead><tr><th>앱 단계</th><th>편 수</th><th>대사 줄</th><th>무료 편</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">앱에 든 회화는 {n_ep}편 · {n0(n_turn)}줄이고 모두 녹음이 있습니다. 앱 단계는 문법 순서로 쓴 옛 단계(왕초보·L1~L4·최상급)입니다.</p>')
+    H.append(f'<section><h2>② 회화 편 수</h2>\n<h2 style="font-size:16px">앱에 든 회화</h2><div class="tw"><table><thead><tr><th>앱 단계</th><th>편 수</th><th>대사 줄</th><th>무료 편</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">앱에 든 회화는 {n_ep}편 · {n0(n_turn)}줄입니다. 이 가운데 새로 넣은 {n_in}편은 아직 녹음이 없어 기기 음성으로 나옵니다. 앱 단계는 문법 순서로 쓴 옛 단계(왕초보·L1~L4·최상급)입니다.</p>')
     tr = ''
     for lv, cls in ((1, 'c2'), (2, 'c3'), (3, 'c5')):
-        tr += f'<tr><th><span class="dot {cls}"></span>L{lv}</th>{meter(cls, len(drafts[lv]), GOAL[lv])}<td>{n0(d_turns[lv])}</td><td>{len(final[lv])}편</td><td>0편</td><td>0편</td></tr>'
-    tr += f'<tr><th>합계</th><td class="m"><span class="mv">{n_draft}/{sum(GOAL.values())}편</span></td><td>{n0(sum(d_turns.values()))}</td><td>{n_final}/{n_draft}편</td><td>0편</td><td>0편</td></tr>'
+        tr += f'<tr><th><span class="dot {cls}"></span>L{lv}</th>{meter(cls, len(drafts[lv]), GOAL[lv])}<td>{n0(d_turns[lv])}</td><td>{len(final[lv])}편</td><td>0편</td><td>{len(glob.glob(str(DATA / f"dialogues/R{lv}/*/n{lv}_*.json")))}편</td></tr>'
+    tr += f'<tr><th>합계</th><td class="m"><span class="mv">{n_draft}/{sum(GOAL.values())}편</span></td><td>{n0(sum(d_turns.values()))}</td><td>{n_final}/{n_draft}편</td><td>0편</td><td>{n_in}편</td></tr>'
     n_cg = sum(1 for lv in final for p in final[lv] if 'written_by: cg' in open(p, encoding='utf-8').read())
-    H.append(f'<h2 style="font-size:16px;margin-top:18px">새로 쓰는 회화(절벽구간 낱말에 맞춤)</h2><div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">쓴 편 수 / 목표</th><th>대사 줄</th><th>밑글 확정</th><th>원어민 검토</th><th>앱에 넣은 편</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">새 회화는 L1 {len(drafts[1])}편 · L2 {len(drafts[2])}편 · L3 {len(drafts[3])}편, 모두 {n_draft}편을 썼습니다. 처음에는 줄마다 바꿔쓰기 모델의 변형을 받아 고르려 했으나 그만두고, 쓴 밑글을 한 번 더 읽어 틀린 강세·문법·어색한 줄만 고쳐 그대로 본문으로 확정합니다(밑글 확정 {n_final}/{n_draft}편, 이 가운데 먼저 바꿔쓰기를 거친 {n_cg}편은 그대로 둠). 원어민 검토와 앱 넣기는 아직입니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다.</p>')
+    H.append(f'<h2 style="font-size:16px;margin-top:18px">새로 쓰는 회화(절벽구간 낱말에 맞춤)</h2><div class="tw"><table><thead><tr><th>레벨</th><th style="text-align:left">쓴 편 수 / 목표</th><th>대사 줄</th><th>밑글 확정</th><th>원어민 검토</th><th>앱에 넣은 편</th></tr></thead><tbody>{tr}</tbody></table></div>\n<p class="mut" style="margin-top:10px">새 회화는 L1 {len(drafts[1])}편 · L2 {len(drafts[2])}편 · L3 {len(drafts[3])}편, 모두 {n_draft}편을 썼습니다. 처음에는 줄마다 바꿔쓰기 모델의 변형을 받아 고르려 했으나 그만두고, 쓴 밑글을 한 번 더 읽어 틀린 강세·문법·어색한 줄만 고쳐 그대로 본문으로 확정합니다(밑글 확정 {n_final}/{n_draft}편, 이 가운데 먼저 바꿔쓰기를 거친 {n_cg}편은 그대로 둠). 확정한 편은 모두 앱과 서버 원고에 넣었고(음성은 녹음 전이라 기기 음성으로 나옴), 원어민 검토는 아직입니다. 목표 편 수(L1 40 · L2 30 · L3 40)는 기준일 뿐이라 조금 적거나 많아도 됩니다.</p>')
     mean = [('L0', 'c0', '화자들이 가장 많이 쓰는 문장', '자주 쓰는 문장', f'문장 {len(sents)}개'),
             ('L1', 'c2', '챗으로 갈 수 있는 교두보', '짧은 채팅(8줄)', 1), ('L2', 'c3', '친구를 만들 수 있는 교두보', '긴 채팅·대화(8~12줄)', 2),
             ('L3', 'c5', '일상 회화 가능', '장면 회화(12~16줄)', 3), ('L4', 'c6', '원하는 분야의 이야기 가능', '다섯 주제로 나눔', 4)]
