@@ -1,5 +1,6 @@
 === n2_30
 level: L2
+written_by: c
 register: ty
 title: 다이어트 중인 친구
 emoji: 🥟

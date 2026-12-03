@@ -1,5 +1,6 @@
 === n1_35
 level: L1
+written_by: c
 register: ty
 title: 물은 누가 챙겼어?
 emoji: 🌲

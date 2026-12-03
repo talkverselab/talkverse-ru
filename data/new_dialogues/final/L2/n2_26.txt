@@ -1,5 +1,6 @@
 === n2_26
 level: L2
+written_by: c
 register: ty
 title: 우리 둘만?
 emoji: 🎬

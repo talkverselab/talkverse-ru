@@ -1,5 +1,6 @@
 === n1_24
 level: L1
+written_by: c
 register: ty
 title: 시험 오 분 전
 emoji: 📝

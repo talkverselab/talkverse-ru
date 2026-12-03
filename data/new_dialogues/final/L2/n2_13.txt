@@ -1,5 +1,6 @@
 === n2_13
 level: L2
+written_by: c
 register: ty
 title: 한밤의 기타 연습
 emoji: 🎸

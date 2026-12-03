@@ -1,5 +1,6 @@
 === n1_40
 level: L1
+written_by: c
 register: ty
 title: 몇 년 만이야!
 emoji: 🤗

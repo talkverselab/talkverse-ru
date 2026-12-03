@@ -1,5 +1,6 @@
 === n2_04
 level: L2
+written_by: c
 register: ty
 title: 할아버지의 비밀
 emoji: 🥧

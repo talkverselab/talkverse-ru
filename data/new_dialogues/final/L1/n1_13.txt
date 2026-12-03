@@ -1,5 +1,6 @@
 === n1_13
 level: L1
+written_by: c
 register: ty
 title: 십 년 만에 만난 동창
 emoji: 🤝

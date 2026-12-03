@@ -1,5 +1,6 @@
 === n1_30
 level: L1
+written_by: c
 register: ty
 title: 답이 4야, 3이야?
 emoji: 📝

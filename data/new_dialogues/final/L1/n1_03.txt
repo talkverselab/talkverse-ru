@@ -1,5 +1,6 @@
 === n1_03
 level: L1
+written_by: cg
 register: ty
 title: 한밤중의 돈 부탁 전화
 emoji: 📞

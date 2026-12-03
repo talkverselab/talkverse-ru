@@ -1,5 +1,6 @@
 === n1_18
 level: L1
+written_by: c
 register: ty
 title: 집들이에 빈손으로
 emoji: 🏠

@@ -1,5 +1,6 @@
 === n1_29
 level: L1
+written_by: c
 register: ty
 title: 샤워실 가수
 emoji: 🎤

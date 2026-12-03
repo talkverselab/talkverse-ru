@@ -1,5 +1,6 @@
 === n2_08
 level: L2
+written_by: c
 register: ty
 title: 하늘이냐 바다냐
 emoji: 🗺️

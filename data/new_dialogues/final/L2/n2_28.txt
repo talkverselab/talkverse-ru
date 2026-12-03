@@ -1,5 +1,6 @@
 === n2_28
 level: L2
+written_by: c
 register: ty
 title: 가벼운 조깅 10킬로
 emoji: 🏃

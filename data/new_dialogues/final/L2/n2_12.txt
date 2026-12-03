@@ -1,5 +1,6 @@
 === n2_12
 level: L2
+written_by: c
 register: ty
 title: 아침부터 사만 루블
 emoji: 💍

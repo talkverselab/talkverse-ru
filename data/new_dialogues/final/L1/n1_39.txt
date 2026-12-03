@@ -1,5 +1,6 @@
 === n1_39
 level: L1
+written_by: c
 register: ty
 title: 내일이 무슨 날이더라
 emoji: 💑

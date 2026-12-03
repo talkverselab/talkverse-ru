@@ -1,5 +1,6 @@
 === n2_02
 level: L2
+written_by: c
 register: ty
 title: 두 장의 표
 emoji: 🎭

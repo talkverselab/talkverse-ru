@@ -1,5 +1,6 @@
 === n2_06
 level: L2
+written_by: c
 register: ty
 title: 오른쪽만 두 짝
 emoji: 👢

@@ -1,5 +1,6 @@
 === n1_12
 level: L1
+written_by: c
 register: ty
 title: 우릴 보는 그 남자
 emoji: 🍽️

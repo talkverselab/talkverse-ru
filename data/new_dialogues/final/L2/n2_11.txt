@@ -1,5 +1,6 @@
 === n2_11
 level: L2
+written_by: c
 register: ty
 title: 단체 모임인 줄 알았던 데이트 신청
 emoji: 🌹

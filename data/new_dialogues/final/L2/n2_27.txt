@@ -1,5 +1,6 @@
 === n2_27
 level: L2
+written_by: c
 register: ty
 title: 캐리어 속 피로시키
 emoji: 🧳

@@ -1,5 +1,6 @@
 === n1_02
 level: L1
+written_by: cg
 register: ty
 title: 이 계절에 바다 가자고?
 emoji: 🌊

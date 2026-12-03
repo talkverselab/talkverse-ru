@@ -1,5 +1,6 @@
 === n1_08
 level: L1
+written_by: c
 register: ty
 title: 폰 속의 그 사진
 emoji: 📱

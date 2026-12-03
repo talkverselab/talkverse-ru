@@ -1,5 +1,6 @@
 === n2_24
 level: L2
+written_by: c
 register: ty
 title: 형 결혼식에 입을 옷
 emoji: 🤵

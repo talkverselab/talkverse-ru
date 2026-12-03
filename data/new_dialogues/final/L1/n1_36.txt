@@ -1,5 +1,6 @@
 === n1_36
 level: L1
+written_by: c
 register: ty
 title: 월급은 적게?
 emoji: 🥂

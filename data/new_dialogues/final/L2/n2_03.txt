@@ -1,5 +1,6 @@
 === n2_03
 level: L2
+written_by: c
 register: ty
 title: 빌려 달라는 돈의 정체
 emoji: 💸

@@ -1,5 +1,6 @@
 === n2_05
 level: L2
+written_by: c
 register: ty
 title: 사장님이 부른다
 emoji: 💼

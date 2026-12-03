@@ -1,5 +1,6 @@
 === n2_23
 level: L2
+written_by: c
 register: ty
 title: 선임의 세 가지 조언
 emoji: 🏭

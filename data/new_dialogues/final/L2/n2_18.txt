@@ -1,5 +1,6 @@
 === n2_18
 level: L2
+written_by: c
 register: ty
 title: 잃어버린 폰이 데려온 사람
 emoji: 📱

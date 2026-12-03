@@ -1,5 +1,6 @@
 === n1_27
 level: L1
+written_by: c
 register: ty
 title: 세상 끝이라도
 emoji: 🌃

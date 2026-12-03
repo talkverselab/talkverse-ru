@@ -1,5 +1,6 @@
 === n2_15
 level: L2
+written_by: c
 register: ty
 title: 이모 생일 선물 고르기
 emoji: 🧣

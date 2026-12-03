@@ -1,5 +1,6 @@
 === n1_38
 level: L1
+written_by: c
 register: ty
 title: 바로 등 뒤에
 emoji: 🗺️

@@ -1,5 +1,6 @@
 === n2_10
 level: L2
+written_by: c
 register: ty
 title: 나의 첫 그림
 emoji: 🎨

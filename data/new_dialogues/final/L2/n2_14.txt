@@ -1,5 +1,6 @@
 === n2_14
 level: L2
+written_by: c
 register: ty
 title: 시험 날 아침의 반전
 emoji: 📝

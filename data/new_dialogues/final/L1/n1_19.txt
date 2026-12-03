@@ -1,5 +1,6 @@
 === n1_19
 level: L1
+written_by: c
 register: ty
 title: 빨간 재킷 어때?
 emoji: 🧥

@@ -1,5 +1,6 @@
 === n1_17
 level: L1
+written_by: c
 register: ty
 title: 산은 처음이야
 emoji: ⛰️

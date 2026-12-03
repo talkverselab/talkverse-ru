@@ -1,5 +1,6 @@
 === n2_29
 level: L2
+written_by: c
 register: ty
 title: 밤새 공부했는데
 emoji: 📝

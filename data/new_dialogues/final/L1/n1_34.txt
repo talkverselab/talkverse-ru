@@ -1,5 +1,6 @@
 === n1_34
 level: L1
+written_by: c
 register: ty
 title: 누가 누구한테 빚졌더라
 emoji: 💸

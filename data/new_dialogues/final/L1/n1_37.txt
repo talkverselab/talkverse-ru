@@ -1,5 +1,6 @@
 === n1_37
 level: L1
+written_by: c
 register: ty
 title: 수프 없는 수프 가게
 emoji: 🍲

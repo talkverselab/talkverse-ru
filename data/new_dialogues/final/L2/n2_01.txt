@@ -1,5 +1,6 @@
 === n2_01
 level: L2
+written_by: cg
 register: ty
 title: 새 이웃과 열쇠
 emoji: 🔑

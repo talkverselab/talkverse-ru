@@ -1,5 +1,6 @@
 === n1_21
 level: L1
+written_by: c
 register: ty
 title: 한 시간 늦은 이유
 emoji: 🌹

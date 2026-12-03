@@ -1,5 +1,6 @@
 === n1_33
 level: L1
+written_by: c
 register: ty
 title: 나도 물어보려 했는데
 emoji: 💌

@@ -1,5 +1,6 @@
 === n2_22
 level: L2
+written_by: c
 register: ty
 title: 첫 블린은 고양이 몫
 emoji: 🥞

@@ -1,5 +1,6 @@
 === n2_07
 level: L2
+written_by: c
 register: ty
 title: 기차에서 만난 어린 시절
 emoji: 🚆

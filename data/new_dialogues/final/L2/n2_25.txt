@@ -1,5 +1,6 @@
 === n2_25
 level: L2
+written_by: c
 register: ty
 title: 십 년 만의 동창
 emoji: 🚇

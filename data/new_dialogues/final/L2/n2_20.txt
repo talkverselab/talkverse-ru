@@ -1,5 +1,6 @@
 === n2_20
 level: L2
+written_by: c
 register: ty
 title: 팀장님이 급히 찾는다
 emoji: 🎂

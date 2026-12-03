@@ -1,5 +1,6 @@
 === n1_06
 level: L1
+written_by: c
 register: ty
 title: 비싼 옷 앞에서
 emoji: 🛍️

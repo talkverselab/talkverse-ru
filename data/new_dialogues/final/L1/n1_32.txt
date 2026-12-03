@@ -1,5 +1,6 @@
 === n1_32
 level: L1
+written_by: c
 register: ty
 title: 어제 그 사람
 emoji: 🚪
