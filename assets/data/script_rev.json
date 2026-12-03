@@ -75,13 +75,13 @@
 "grammar/sense_course.json": "5e2535d83cee",
 "i18n/de.json": "a8e5039b9f34",
 "i18n/en.json": "4b4a3f33adc0",
-"i18n/es.json": "2ac606ce1486",
+"i18n/es.json": "af9cba1d62ea",
 "i18n/fil.json": "444b82ec2961",
-"i18n/fr.json": "ab3f93b8540d",
+"i18n/fr.json": "8ab75148f27c",
 "i18n/hi.json": "3838f96f9cef",
 "i18n/id.json": "202c5013fc6f",
 "i18n/it.json": "341c614e4411",
-"i18n/ja.json": "29f7d986fe1e",
+"i18n/ja.json": "00a6f12171bd",
 "i18n/kk.json": "f79ef8fcbe0b",
 "i18n/km.json": "0943d8ab383c",
 "i18n/lo.json": "650fad0a922c",
@@ -93,7 +93,7 @@
 "i18n/th.json": "9be4012d5170",
 "i18n/uz.json": "40f494a841f2",
 "i18n/vi.json": "3f3f958deee4",
-"i18n/zh-Hant.json": "498962baf862",
+"i18n/zh-Hant.json": "9e6e9d1fd61a",
 "map_places.json": "2a81a7c34e8f",
 "opi/practice_ru.json": "9b4745ed3571",
 "opi/words_ru.json": "89ad62fc408b",
@@ -103,5 +103,5 @@
 "vocab/travel_words.json": "98c2856f2fd5",
 "wordsets/picture_ru.json": "2b93ecb05b91"
 },
-"rev": 22
+"rev": 23
 }
