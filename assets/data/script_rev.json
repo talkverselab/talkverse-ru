@@ -1,6 +1,7 @@
 {
 "files": {
 "cliff/curve_ru.json": "4c698e10bd0a",
+"cliff/episode_words_ru.json": "61eb77c432b6",
 "cliff/levels_ru.json": "4d98d93c566d",
 "cliff/words_ru.json": "f809b2e6883b",
 "dialogue_topics.json": "6e83eec69c87",
@@ -78,5 +79,5 @@
 "vocab/travel_expressions.json": "eb0b0ef8aac1",
 "vocab/travel_words.json": "98c2856f2fd5"
 },
-"rev": 13
+"rev": 14
 }

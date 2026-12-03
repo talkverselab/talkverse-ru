@@ -1,3 +1,4 @@
+import '../services/achievements.dart';
 import '../services/entitlement.dart';
 import '../services/usage.dart';
 import 'dart:convert';
@@ -39,6 +40,7 @@ class SenseCourse {
     final p = await Prefs.getInstance();
     final s = (p.getStringList(_kDoneKey) ?? <String>[]).toSet()..add(id);
     await p.setStringList(_kDoneKey, s.toList());
+    Achieve.touch(); // 공부한 날(달성률)
   }
 
   /// 회차가 든 급의 번호(1부터, 데이터 순서) — 이용권 잠금(PAYWALL_SPEC: 언어감각 1급 무료).

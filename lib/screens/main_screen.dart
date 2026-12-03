@@ -1,3 +1,4 @@
+import 'achievement_screen.dart';
 import 'curriculum_screen.dart';
 import 'l0_course_screen.dart';
 import 'custom_script_screen.dart';
@@ -29,12 +30,33 @@ import '../services/cliff_data.dart';
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
+  /// 아래 탭(0 홈 · 1 학습 · 2 달성률 · 3 프로필) — 홈 요약 띠가 달성률 탭으로 넘길 때 쓴다.
+  static final ValueNotifier<int> tab = ValueNotifier<int>(0);
+  static const achTab = 2;
+
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _index = 0;
+  int get _index => MainScreen.tab.value;
+  set _index(int i) => MainScreen.tab.value = i;
+
+  @override
+  void initState() {
+    super.initState();
+    MainScreen.tab.addListener(_onTab);
+  }
+
+  void _onTab() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    MainScreen.tab.removeListener(_onTab);
+    super.dispose();
+  }
 
   static const List<Widget> _screens = [
     HomeScreen(),
@@ -46,7 +68,7 @@ class _MainScreenState extends State<MainScreen> {
   static List<NavigationDestination> get _tabs => [
     NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('홈')),
     NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: tr('학습')),
-    NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: tr('진행')),
+    NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: tr('달성률')),
     NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tr('프로필')),
   ];
 
@@ -212,7 +234,7 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const StreakChip(days: 1),
+                    AchBuilder(builder: (context, s) => StreakChip(days: s?.streak ?? 0)),
                     const SizedBox(width: 8),
                     Container(
                       width: 36,
@@ -226,7 +248,10 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
+                // 달성률 요약(VI_STANDARD 2-8) — 누르면 달성률 탭
+                AchSummaryCard(onTap: () => MainScreen.tab.value = MainScreen.achTab),
+                const SizedBox(height: 14),
                 Text(
                   tr('오늘의 학습'),
                   style: TextStyle(
@@ -399,17 +424,17 @@ class _MenuGrid extends StatelessWidget {
     // 메뉴 순서(일본어앱 2026-11-07): 기초 → 문법 → 회화 → 단어 → 참고.
     final sections = <(String, List<_MenuItem>)>[
       (tr('기초'), [
-        _MenuItem(label: tr('키릴 문자와 발음'), sub: 'Алфави́т', badge: 'Ё', color: AppColors.er,
+        _MenuItem(label: tr('키릴 문자와 발음'), sub: 'Алфави́т', badge: 'Ё', color: AppColors.er, ach: 'alpha',
           builder: (_) => const AlphabetScreen()),
       ]),
       (tr('문법'), [
         _MenuItem(label: tr('문법'), sub: 'Грамматика', badge: 'G', color: AppColors.rojoDeep,
           builder: (_) => const GrammarHubScreen()),
-        _MenuItem(label: tr('언어감각 익히기'), sub: tr('통째로 외워 격 감각 익히기'), badge: '感', color: AppColors.ai,
+        _MenuItem(label: tr('언어감각 익히기'), sub: tr('통째로 외워 격 감각 익히기'), badge: '感', color: AppColors.ai, ach: 'sense',
           builder: (_) => const SenseCourseScreen()),
       ]),
       (tr('회화'), [
-        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('상황 묶음 · 동네 지도'), badge: 'L0', color: AppColors.matcha,
+        _MenuItem(label: tr('L0 자주 쓰는 문장'), sub: tr('상황 묶음 · 동네 지도'), badge: 'L0', color: AppColors.matcha, ach: 'l0',
           builder: (_) => const L0CourseScreen()),
         _MenuItem(label: tr('회화'), sub: 'Разговор', badge: 'Ch', color: AppColors.beni,
           builder: (_) => const DialogueHomeScreen()),
@@ -472,7 +497,11 @@ class _MenuItem {
   final String badge;
   final Color color;
   final WidgetBuilder builder;
+
+  /// 달성률 갈래 — 있으면 칸 오른쪽 위에 동그란 달성률.
+  final String? ach;
   _MenuItem({
+    this.ach,
     required this.label,
     required this.sub,
     required this.badge,
@@ -500,7 +529,8 @@ class _MenuTile extends StatelessWidget {
             BoxShadow(color: Color(0x14000000), blurRadius: 3, offset: Offset(0, 1), spreadRadius: -1),
           ],
         ),
-        child: Padding(
+        child: Stack(children: [
+          Positioned.fill(child: Padding(
           padding: const EdgeInsets.all(10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -523,9 +553,10 @@ class _MenuTile extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        )),
+          if (item.ach != null) Positioned(top: 6, right: 6, child: AchBuilder(builder: (context, s) => AchRing(s?.area(item.ach!), size: 24))),
+        ]),
       ),
     );
   }
 }
-

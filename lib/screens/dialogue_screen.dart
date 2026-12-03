@@ -11,7 +11,13 @@ import '../services/dialogue_audio.dart';
 import '../services/dialogue_service.dart';
 import '../services/ko_reading.dart';
 import '../services/learner_prefs.dart';
+import '../services/episode_words.dart';
+import '../services/tts_service.dart';
+import '../widgets/cum_word_text.dart';
+import '../widgets/episode_grammar_intro.dart';
 import '../widgets/episode_lock.dart';
+import '../widgets/episode_word_intro.dart';
+import 'speaking_practice_screen.dart';
 import '../widgets/episode_play_pane.dart';
 import '../widgets/spanish_decor.dart';
 import 'dialogue_card_screen.dart';
@@ -224,6 +230,9 @@ class _DialogueScreenState extends State<DialogueScreen> {
   bool get _locked => Entitlement.dialogueLocked(d);
   bool _logged = false;
 
+  /// 0 새 단어 → 1 문법 한 장 → 2 회화(VI_STANDARD 2-4·2-5, 베트남어앱처럼 편을 열 때마다). 잠긴 편은 안내만 보인다.
+  int _stage = 0;
+
   @override
   void initState() {
     super.initState();
@@ -245,6 +254,36 @@ class _DialogueScreenState extends State<DialogueScreen> {
 
   void _openPlay({int at = 0}) => openFull(context, (_) => _PlayFull(dialogue: d, at: at));
 
+  /// 이 편 대사로 문장 말하기(건너뛰기 단추 포함, VI_STANDARD 2-7). 기록 이름 = speak_best_dlg_<편 id>_<턴 번호>.
+  void _openSpeak() => openFull(
+        context,
+        (_) => SpeakingTestScreen.lines(
+          title: d.title,
+          keyId: 'dlg_${d.id}',
+          lines: [
+            for (final t in d.turns)
+              SpeakLine('${t.num}', LearnerPrefs.fill(t.tl), LearnerPrefs.fill(t.ko, ko: true), LearnerPrefs.fill(t.rd, ko: true), say: () => speakTurn(d, t)),
+          ],
+        ),
+      );
+
+  Widget _intro() => _stage == 0
+      ? EpisodeWordIntro(
+          key: ValueKey('dlg-words-${d.id}'),
+          words: () => EpisodeWords.newWordsOf(d),
+          nextLabel: '문법 보기',
+          onDone: () => setState(() => _stage = 1))
+      : EpisodeGrammarIntro(
+          key: ValueKey('dlg-grammar-${d.id}'),
+          title: '이 편의 문법',
+          nextLabel: '회화 시작',
+          lines: [for (final t in d.turns) GrammarLine(LearnerPrefs.fill(t.tl), LearnerPrefs.fill(t.ko, ko: true))],
+          speak: (l) {
+            final t = d.turns.where((t) => LearnerPrefs.fill(t.tl) == l.text).firstOrNull;
+            t != null ? speakTurn(d, t) : TtsService.instance.speak(l.text.replaceAll('\u0301', ''));
+          },
+          onDone: () => setState(() => _stage = 2));
+
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
@@ -258,8 +297,23 @@ class _DialogueScreenState extends State<DialogueScreen> {
               style: const TextStyle(color: AppColors.muted, fontSize: 10, letterSpacing: 1)),
         ]),
         actions: [
-          if (!_locked) ...[
+          if (!_locked && _stage < 2)
+            TextButton(
+              key: const ValueKey('dlg-intro-skip-all'),
+              onPressed: () {
+                TtsService.instance.stop();
+                setState(() => _stage = 2);
+              },
+              child: Text(tr('바로 회화'), style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700)),
+            ),
+          if (!_locked && _stage >= 2) ...[
             const KoReadingToggleAction(),
+            IconButton(
+              key: const ValueKey('dlg-speak'),
+              tooltip: tr('문장 말하기'),
+              icon: const Icon(Icons.mic_none_rounded, color: AppColors.rojo),
+              onPressed: _openSpeak,
+            ),
             IconButton(
               tooltip: tr('그림 카드(글자 없이)'),
               icon: const Icon(Icons.style_outlined, color: AppColors.ai),
@@ -274,6 +328,8 @@ class _DialogueScreenState extends State<DialogueScreen> {
               setState(() {});
               _logView();
             })
+          : _stage < 2
+          ? _intro()
           : wide
           ? EpisodePlayPane(key: ValueKey(d.id), dialogue: d, autoPlay: false)
           : Column(children: [
@@ -288,6 +344,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
                       label: Text(tr('모든 문장 듣기'), style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),
+                  const CumWordChip(),
                 ]),
               ),
               Padding(
@@ -361,7 +418,7 @@ class _Bubble extends StatelessWidget {
                   InkWell(onTap: onPlayFrom, child: const Icon(Icons.play_circle_outline, size: 16, color: AppColors.ai)),
                 ]),
                 const SizedBox(height: 4),
-                Text(LearnerPrefs.fill(t.tl), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.4)),
+                CumWordText(LearnerPrefs.fill(t.tl), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.sumi, height: 1.4)),
                 if (t.gloss.isNotEmpty) Text(t.gloss, style: const TextStyle(fontSize: 11.5, color: AppColors.ai, fontWeight: FontWeight.w600)),
                 if (t.rd.isNotEmpty) KoReadingText(LearnerPrefs.fill(t.rd, ko: true), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 3),

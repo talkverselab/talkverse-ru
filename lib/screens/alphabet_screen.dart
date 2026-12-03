@@ -1,3 +1,4 @@
+import '../services/achievements.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n.dart';
@@ -121,7 +122,10 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
   Widget _cell(CyrLetter l, bool isRule) {
     final color = _color(l);
     return InkWell(
-      onTap: () => showCyrillicSoundSheet(context, l, color),
+      onTap: () {
+        Achieve.mark('alpha', l.upper); // 열어 본 칸 — 달성률
+        showCyrillicSoundSheet(context, l, color);
+      },
       borderRadius: BorderRadius.circular(10),
       child: Container(
         decoration: BoxDecoration(

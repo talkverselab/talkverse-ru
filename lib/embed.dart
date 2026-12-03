@@ -1,3 +1,4 @@
+import 'widgets/cum_word_text.dart';
 import 'package:flutter/material.dart';
 
 import 'services/usage.dart';
@@ -38,6 +39,7 @@ Future<void> embedInit({bool standalone = false}) async {
   await KoReadingPrefs.load();
   await AppLangPrefs.load();
   await LearnerPrefs.load();
+  await CumWordPrefs.load(); // 회화 「누적 단어 포함」(VI_STANDARD 2-6)
   await AchievementService.instance.load();
   // 회화 원고 서버 판 — 켤 때마다 무조건 확인(일본어앱 빌드 114). 15초 넘으면 앱을 열고 뒤에서 마저 받는다.
   try {

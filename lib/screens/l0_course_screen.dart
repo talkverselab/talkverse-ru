@@ -1,3 +1,4 @@
+import '../services/achievements.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -224,6 +225,7 @@ class L0Progress {
   static Future<void> _addAll(String k, Iterable<String> v) async {
     final p = await Prefs.getInstance();
     await p.setStringList(k, {...?p.getStringList(k), ...v}.toList());
+    Achieve.touch(); // 공부한 날(달성률)
   }
 
   static Future<void> setKnown(String id, bool ok) async {
@@ -231,6 +233,7 @@ class L0Progress {
     final s = (p.getStringList(knownKey) ?? <String>[]).toSet();
     ok ? s.add(id) : s.remove(id);
     await p.setStringList(knownKey, s.toList());
+    Achieve.touch();
   }
 
   static Future<void> markSeen(Iterable<String> ids) => _addAll(seenKey, ids);

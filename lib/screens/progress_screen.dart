@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../widgets/achievement_desk.dart';
+import 'achievement_screen.dart';
 import '../embed.dart';
 import '../widgets/spanish_decor.dart';
 import '../core/l10n.dart';
@@ -51,16 +52,16 @@ class _ProgressScreenState extends State<ProgressScreen> {
     return Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
-        title: Text(tr('진행 · Прогресс')),
+        title: Text(tr('달성률')),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
         ],
       ),
+      // 달성률 탭(VI_STANDARD 2-8, 베트남어앱 방식): 전체 % · 갈래별 막대 · 배지 20개 · 연속 일수. 그 아래에 예전 성과 데스크·집계.
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+          : AchievementPane(
+              extra: [
                 // 성과 데스크(일본어앱 시안 02 §5) — 편 완주·그림 카드. 큰 숫자 대신 문장.
                 const AchievementDesk(),
                 const SizedBox(height: 16),

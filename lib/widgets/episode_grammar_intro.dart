@@ -38,7 +38,11 @@ class EpisodeGrammarIntro extends StatefulWidget {
   final VoidCallback onDone;
   final void Function(GrammarLine line) speak;
   final String nextLabel;
-  const EpisodeGrammarIntro({super.key, required this.lines, required this.onDone, required this.speak, this.nextLabel = '문장 보기'});
+
+  /// 머리 글자 — L0 묶음은 「이 묶음의 문법」, 회화 편은 「이 편의 문법」.
+  final String title;
+  const EpisodeGrammarIntro(
+      {super.key, required this.lines, required this.onDone, required this.speak, this.nextLabel = '문장 보기', this.title = '이 묶음의 문법'});
 
   static const max = 5;
   static const asset = 'grammar/points_ru.json';
@@ -135,7 +139,7 @@ class _EpisodeGrammarIntroState extends State<EpisodeGrammarIntro> {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 8), children: [
-          Text(tr('이 묶음의 문법'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.sumi)),
+          Text(tr(widget.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.sumi)),
           const SizedBox(height: 10),
           for (final h in hits)
             Container(

@@ -1,3 +1,4 @@
+import 'achievements.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -53,6 +54,7 @@ class AchievementService {
   /// 편을 끝까지 들었다. 처음 완주한 날만 기록(반복 횟수는 세지 않는다).
   Future<bool> markEpisodeDone(String id) async {
     await load();
+    Achieve.touch(); // 공부한 날(달성률 연속 일수)
     final first = !_episodes.containsKey(id);
     if (first) {
       _episodes[id] = today;
@@ -66,6 +68,7 @@ class AchievementService {
   Future<void> markCards(String episodeId, int right, int total) async {
     await load();
     _cards[episodeId] = [right, total];
+    Achieve.touch();
     _bump('cards', right);
     await _save();
   }
