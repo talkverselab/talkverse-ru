@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""뜻풀이 번역 원고 → 서버 묶음(베트남어앱 도구를 옮김, 2026-12-03).
+
+  python3 tools/i18n/pack_content.py            # 묶음만 만들어 수를 본다(build/i18n_content/<코드>.json)
+  python3 tools/i18n/pack_content.py --upload   # 서버 script/ru/i18n_content/<코드>.json 에 올린다
+
+원고 = data/i18n/content_tr/<코드>/*.json {한국어: 번역}. 앱(lib/core/ui_lang.dart)은 고른 언어의 묶음만
+`https://auth.talkverse.uk/art/script/ru/i18n_content/<코드>.json` 에서 받아(ETag) 화면 문구 묶음 뒤에 얹는다 — 빌드·script_publish 없이 반영.
+화면 문구와 같은 키는 뺀다(화면 문구가 이긴다). 검사(tools/i18n/content_check.py)에 걸린 줄은 빼고 센다(앱에서는 한국어로 나온다).
+`{name}` 이 든 문장은 앱이 이름을 넣은 뒤에 그리므로 틀(t, `{0}`)로 보낸다. 틀은 고정 글자가 긴 것부터(먼저 맞는 것을 쓴다).
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from content_check import HAN, problems  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+PREFIX = 'talkverse-art/script/ru/i18n_content'
+
+
+def pack(code_dir, ui):
+    s, t, empty, bad = {}, [], 0, 0
+    for p in sorted(code_dir.glob('*.json')):
+        for ko, tr in json.loads(p.read_text(encoding='utf-8')).items():
+            if ko in ui: continue
+            if not tr: empty += 1; continue
+            if problems(ko, tr): bad += 1; continue
+            if '{name}' in ko:
+                k = ko.replace('{name}', '{0}')
+                if not HAN.search(re.sub(r'\{0\}', '', k)): bad += 1; continue  # 「{name}」 뿐인 틀은 모든 문장에 맞아 버린다
+                t.append([k, tr.replace('{name}', '{0}')])
+            else:
+                s[ko] = tr
+    t.sort(key=lambda x: -len(x[0].replace('{0}', '')))
+    return {'s': s, 't': t}, empty, bad
+
+
+def main():
+    ui = set(json.loads((ROOT / 'data/i18n/ui_src.json').read_text(encoding='utf-8'))['s'])
+    out_dir = ROOT / 'build/i18n_content'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = ROOT / 'data/i18n/content_tr'
+    for d in sorted(src.iterdir()) if src.exists() else []:
+        if not d.is_dir(): continue
+        b, empty, bad = pack(d, ui)
+        f = out_dir / f'{d.name}.json'
+        f.write_text(json.dumps(b, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        print(f'{d.name}: 문장 {len(b["s"])} · 이름 틀 {len(b["t"])} · 빈 값 {empty} · 검사에 걸려 뺌 {bad} · {f.stat().st_size // 1024}KB')
+        if '--upload' in sys.argv:
+            r = subprocess.run(['npx', '-y', 'wrangler@4', 'r2', 'object', 'put', f'{PREFIX}/{d.name}.json', '--file', str(f),
+                                '--content-type', 'application/json; charset=utf-8', '--remote'], cwd=ROOT, capture_output=True, text=True)
+            if r.returncode != 0: sys.exit(f'올리기 실패 {d.name}\n{r.stdout[-300:]}{r.stderr[-300:]}')
+            print('  올림')
+
+
+if __name__ == '__main__':
+    main()

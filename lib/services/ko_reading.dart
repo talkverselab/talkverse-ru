@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart' as m show Text;
 import '../core/tr_text.dart';
 import '../core/prefs.dart';
 import '../core/l10n.dart';
@@ -91,7 +92,8 @@ class KoReadingText extends StatelessWidget {
       valueListenable: KoReadingPrefs.show,
       builder: (context, on, _) {
         if (!on) return const SizedBox.shrink();
-        return Text(reading, textAlign: textAlign, style: style);
+        // 독음은 소리 표기라 화면 언어로 옮기지 않는다(뜻풀이 묶음에 같은 글자의 뜻이 있어도) — material Text 로 그대로.
+        return m.Text(reading, textAlign: textAlign, style: style);
       },
     );
   }

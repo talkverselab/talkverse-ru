@@ -50,3 +50,5 @@ android/app/signing-key.jks
 .wrangler/
 data/custom_scripts/
 data/i18n/todo_out/
+data/i18n/content_todo/
+data/i18n/content_todo_out/

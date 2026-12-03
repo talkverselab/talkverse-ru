@@ -106,6 +106,10 @@ adb -s R3CY20HDN2K install --user 0 -r <apk>
   새 문구: `python3 tools/i18n/extract_ui.py` → `python3 tools/i18n/todo_ui.py`(남은 것 `data/i18n/todo/<코드>.json`) →
   번역(지침 `data/i18n/TRANSLATE_BRIEF.md`, 결과 `data/i18n/todo_out/<코드>.json`) → `todo_ui.py --merge <코드>` → `tools/i18n/pack_ui.py`.
   번역 원고 = `data/i18n/tr/<코드>.json`. 옛 `l10n_dict.dart`(en·ja·zh 사전)는 지우고 그 번역을 원고에 옮겼다.
+- **학습 자료 뜻풀이**(회화 뜻·낱말 뜻·문법·언어감각 설명, 2026-12-03 vi 방식): `python3 tools/i18n/extract_content.py`(원본 `data/i18n/content_src/<갈래>.json`, 독음·_meta 제외) →
+  `tools/i18n/todo_content.py [코드]`(할 일 `data/i18n/content_todo/<코드>/cN.json`) → 번역(지침 `data/i18n/TRANSLATE_CONTENT_BRIEF.md`, 결과 `content_todo_out/<코드>/cN.json`) →
+  `todo_content.py --merge <코드>`(원고 `data/i18n/content_tr/<코드>/<갈래>.json`) → `tools/i18n/pack_content.py --upload`(R2 `script/ru/i18n_content/<코드>.json`, 앱이 고른 언어만 ETag 로 받음 — script_publish 불필요).
+  독음 줄은 옮기지 않는다(`KoReadingText` = material Text). 언어감각 색칠 문장은 `markedSpans(UiLang.tr(ko))`.
 - `tr()` 은 const 가 아니다 — `const Text(tr(...))` 는 컴파일 오류. 한국어를 그대로 `const Text('…')` 로 쓰면 그림자 Text 가 옮겨 준다.
 
 ## 6. 갤럭시·아이폰 공용 인터페이스 — 2026-09-12

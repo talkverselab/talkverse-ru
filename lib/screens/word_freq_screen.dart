@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../core/level_label.dart';
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/material.dart' as m show Text;
 import '../core/tr_text.dart';
 
 import '../core/l10n.dart';
@@ -435,7 +436,7 @@ class _WordTile extends StatelessWidget {
               ValueListenableBuilder<bool>(
                 valueListenable: KoReadingPrefs.show,
                 builder: (context, on, _) => on
-                    ? Text(w.reading, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.beniDeep))
+                    ? m.Text(w.reading, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.beniDeep))
                     : const SizedBox.shrink(),
               ),
             if (w.ko.isNotEmpty)

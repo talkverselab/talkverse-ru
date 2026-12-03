@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../core/prefs.dart';
+import '../core/ui_lang.dart';
 
 /// 학습자 프로필(「나」) — 2026-11-02 사용자 지시 "성별이 정해지면 나가 나오는 거니까".
 /// 회화의 화자 A = 학습자. 성별 → A 의 목소리(나중엔 장면 그림의 A 도), 이름 → `{name}` 자리.
@@ -36,9 +37,14 @@ class LearnerPrefs {
   static String defaultName({bool ko = false}) => isFemale ? (ko ? '스텔라' : 'Сте́лла') : (ko ? '알렉스' : 'А́лекс');
 
   /// 본문의 `{name}` 치환. 이름이 없으면 Alex·Stella.
+  /// [ko] = 한국어 뜻풀이·독음 칸. 화면 언어가 한국어가 아니면 뜻풀이가 번역돼 나오므로 기본 이름을 한글로 쓰지 않고 Alex·Stella(라틴 문자)로.
   static String fill(String text, {bool ko = false}) {
     if (!text.contains('{')) return text;
-    final n = name.value.isNotEmpty ? name.value : defaultName(ko: ko);
+    final n = name.value.isNotEmpty
+        ? name.value
+        : ko && UiLang.code != 'ko'
+            ? (isFemale ? 'Stella' : 'Alex')
+            : defaultName(ko: ko);
     return text.replaceAll('{name}', n).replaceAll(RegExp(r'\{(country|city|lang)\}'), '○○');
   }
 }

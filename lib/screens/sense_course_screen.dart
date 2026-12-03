@@ -316,7 +316,7 @@ class _Point extends StatelessWidget {
                       children: markedSpans(s['ru'] as String, const TextStyle()))),
                   Text.rich(TextSpan(
                       style: const TextStyle(fontSize: 13, color: AppColors.ai, fontWeight: FontWeight.w600),
-                      children: markedSpans(s['ko'] as String, const TextStyle()))),
+                      children: markedSpans(UiLang.tr(s['ko'] as String), const TextStyle()))),
                 ]),
               ),
               IconButton(
@@ -343,6 +343,7 @@ final _kMark = RegExp(r'\{([^|}]+)\|(\d+)\}');
 /// 표시 없앤 본문(듣기용).
 String plainMarked(String s) => s.replaceAllMapped(_kMark, (m) => m.group(1)!);
 
+/// 한국어 뜻에 쓸 때는 색칠 표시를 나누기 전에 문장 통째로 화면 언어로 옮겨 넘긴다(`UiLang.tr`) — 번역에도 같은 번호의 표시가 들어 있다.
 List<InlineSpan> markedSpans(String s, TextStyle base) {
   final out = <InlineSpan>[];
   var i = 0;
@@ -391,7 +392,7 @@ class _Memorize extends StatelessWidget {
                 if (sentences[i]['who'] != null) Text(sentences[i]['who'] as String, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
                 Text.rich(TextSpan(style: ruStyle, children: markedSpans(sentences[i]['ru'] as String, ruStyle))),
                 const SizedBox(height: 4),
-                Text.rich(TextSpan(style: koStyle, children: markedSpans(sentences[i]['ko'] as String, koStyle))),
+                Text.rich(TextSpan(style: koStyle, children: markedSpans(UiLang.tr(sentences[i]['ko'] as String), koStyle))),
               ]),
             ),
             IconButton(
