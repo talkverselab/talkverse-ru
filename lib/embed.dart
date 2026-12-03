@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'services/usage.dart';
 import 'core/embed_env.dart';
 import 'core/l10n.dart';
+import 'screens/ui_lang_select_screen.dart';
 import 'core/theme.dart';
 import 'data/db/app_database.dart';
 import 'data/db/seed_loader.dart';
@@ -37,7 +38,6 @@ Future<void> embedInit({bool standalone = false}) async {
   appDb = AppDatabase();
   await SeedLoader(appDb).seedIfNeeded();
   await KoReadingPrefs.load();
-  await AppLangPrefs.load();
   await LearnerPrefs.load();
   await CumWordPrefs.load(); // 회화 「누적 단어 포함」(VI_STANDARD 2-6)
   await AchievementService.instance.load();
@@ -45,6 +45,7 @@ Future<void> embedInit({bool standalone = false}) async {
   try {
     await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
   } catch (_) {}
+  await UiLang.init(); // 화면 언어(설명 언어) — 번역 묶음은 서버 원고로도 받는다(2026-12-03)
   // Talkverse ID 로그인(선택) + 스토어 결제 — 통합 앱이면 결제 스트림은 공용 결제가 넘겨준다(Purchase.ownStream)
   Account.load();
   await Entitlement.load();
@@ -72,11 +73,11 @@ class RussianUniverseApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 표시 언어가 바뀌면 key 가 바뀌어 앱 전체가 새로 그려진다 (홈으로 돌아감).
-    return ValueListenableBuilder<AppLang>(
-      valueListenable: AppLangPrefs.lang,
+    // 화면 언어가 바뀌면 key 가 바뀌어 앱 전체가 새로 그려진다 (홈으로 돌아감) — const 화면까지 새 언어로 나오게.
+    return ValueListenableBuilder<String>(
+      valueListenable: UiLang.notifier,
       builder: (context, lang, _) => MaterialApp(
-        key: ValueKey(lang),
+        key: ValueKey('app-$lang'),
         title: tr('러시아어유니버스'),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
@@ -87,8 +88,25 @@ class RussianUniverseApp extends StatelessWidget {
           final mq = MediaQuery.of(context);
           return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: child ?? const SizedBox.shrink());
         },
-        home: const MainScreen(),
+        // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
+        home: UiLang.chosen ? const MainScreen() : const _FirstLang(),
       ),
     );
   }
+}
+
+/// 첫 실행 — 화면 언어를 고르면 홈으로. 한국어가 아닌 말을 고르면 앱 전체가 새 key 로 다시 그려져 바로 홈이 된다.
+class _FirstLang extends StatefulWidget {
+  const _FirstLang();
+
+  @override
+  State<_FirstLang> createState() => _FirstLangState();
+}
+
+class _FirstLangState extends State<_FirstLang> {
+  bool _done = false;
+
+  @override
+  Widget build(BuildContext context) =>
+      _done ? const MainScreen() : UiLangSelectScreen(onDone: () => setState(() => _done = true));
 }

@@ -93,6 +93,7 @@ flutter:
     - assets/data/cliff/
     - assets/data/sentences/
     - assets/data/grammar/
+    - assets/data/i18n/
     - assets/data/vocab/
 
 flutter_launcher_icons:

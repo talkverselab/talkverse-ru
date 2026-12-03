@@ -10,6 +10,7 @@
   - 절벽 단어 `cliff/**.json` · 빈도·회화 단어 `freq/**.json` · 주제 단어 `vocab/**.json`
   - OPI·OPIc 실전연습 `opi/**.json` · 종결사·기능어 `particles/**`·`functionwords/**`
   - 회화 주제 묶음 표 `dialogue_topics.json` · 지도 장소 `map_places.json`
+  - 화면 언어 번역 묶음 `i18n/<코드>.json`(tools/i18n/pack_ui.py 가 만든다, 2026-12-03)
   (빈도표 `freq/*.csv` 는 서버 원고가 JSON 만 받으므로 대상이 아니다 — 앱 안 것을 쓴다.)
 앱 안 기준표 `assets/data/script_rev.json`(rev·파일별 sha1 앞 12자리)과 지금 파일을 견주어 바뀐 것만 올린다.
 
@@ -35,7 +36,7 @@ DATA = ROOT / 'assets/data'
 BASE = DATA / 'script_rev.json'
 BUCKET = 'talkverse-art'
 PREFIX = 'script/ru'
-FOLDERS = ('grammar', 'particles', 'functionwords', 'cliff', 'sentences', 'opi', 'freq', 'vocab')  # 없는 폴더는 glob 이 비어 건너뜀
+FOLDERS = ('grammar', 'particles', 'functionwords', 'cliff', 'sentences', 'opi', 'freq', 'vocab', 'i18n')  # 없는 폴더는 glob 이 비어 건너뜀
 SINGLE = ('dialogue_topics.json', 'map_places.json')
 
 

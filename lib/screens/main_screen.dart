@@ -3,7 +3,8 @@ import 'curriculum_screen.dart';
 import 'l0_course_screen.dart';
 import 'custom_script_screen.dart';
 import 'alphabet_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/tr_text.dart';
 
 import '../core/pane.dart';
 import '../core/platform.dart';

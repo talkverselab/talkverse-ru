@@ -95,18 +95,18 @@ adb -s R3CY20HDN2K install --user 0 -r <apk>
 - 대상어 문장 칸 이름은 템플릿 그대로 `es` 다. 언어와 무관하게 "대상어"로 읽는다.
 - 화면 코드는 8개 앱 공용 키트(`_update_kit/port6/`)에서 왔다. 고칠 일이 있으면 키트를 고쳐 다시 배포한다.
 
-## 5. 표시 언어 (한국어 / English / 日本語 / 中文) — 2026-09-12
+## 5. 화면 언어 (22개 언어) — 2026-12-03 베트남어앱 방식으로 바꿈
 
-- 프로필 · 설정 → 「언어 / Language」 를 탭할 때마다 한국어 → English → 日本語 → 中文 순으로 바뀐다.
-  `AppLangPrefs`(`lib/core/l10n.dart`)가 값을 들고 있고, 바뀌면 `main.dart` 의 `MaterialApp` key 가 바뀌어
-  앱 전체가 새로 그려진다(홈으로 돌아감).
-- **UI 문구는 `tr('한국어')` / `trf('{0}개', [n])` 로 감싼다.** 번역은 `lib/core/l10n_dict.dart` 의
-  `kDictEn` / `kDictJa` / `kDictZh` 에서 찾고, 없으면 한국어가 그대로 나온다.
-  새 문구를 추가하면 세 사전에 한 줄씩 넣을 것. 키는 코드의 한국어 문자열 그대로(보간은 `{0},{1}` 템플릿).
-- `tr()` 은 const 가 아니다 — `const Text(tr(...))` 처럼 쓰면 컴파일 오류. 그 위젯의 `const` 를 뺀다.
-  enum 생성자·`static const`·`case` 패턴에는 못 쓴다(한국어를 두고 getter 에서 `tr()`).
-- **회화·단어·문법 콘텐츠(뜻·번역·설명)는 번역 대상이 아니다** — 화면 문구(메뉴·버튼·안내)만 바뀐다.
-- 사전은 12개 언어 앱이 공용(`_update_kit/l10n/l10n_dict.dart` 원본). 다른 앱에서 고친 번역이 있으면 원본도 같이 고칠 것.
+- 처음 켤 때 언어를 고르고(`UiLangSelectScreen`, `embed.dart` 의 `_FirstLang`), 프로필 · 설정 → 「화면 언어」에서 바꾼다.
+  값은 `UiLang`(`lib/core/ui_lang.dart`, 설정 키 `ru_ui_lang`). 옛 `app_lang`(ko/en/ja/zh 순환)은 처음 한 번 옮긴다(zh → zh-Hant).
+  바뀌면 `MaterialApp` key 가 바뀌어 앱 전체가 새로 그려진다.
+- **UI 문구는 그대로 `tr('한국어')` / `trf('{0}개', [n])`**(`lib/core/l10n.dart`, 이제 UiLang 을 부름). 거의 모든 화면이
+  `import 'package:flutter/material.dart' hide Text;` + `core/tr_text.dart` 의 `Text` 를 써서 감싸지 않은 한국어 문장도 묶음에 있으면 옮긴다.
+- 번역 = 서버 원고 묶음 `assets/data/i18n/<코드>.json`(빌드 없이 `tools/script_publish.py --publish` 로 고칠 수 있음).
+  새 문구: `python3 tools/i18n/extract_ui.py` → `python3 tools/i18n/todo_ui.py`(남은 것 `data/i18n/todo/<코드>.json`) →
+  번역(지침 `data/i18n/TRANSLATE_BRIEF.md`, 결과 `data/i18n/todo_out/<코드>.json`) → `todo_ui.py --merge <코드>` → `tools/i18n/pack_ui.py`.
+  번역 원고 = `data/i18n/tr/<코드>.json`. 옛 `l10n_dict.dart`(en·ja·zh 사전)는 지우고 그 번역을 원고에 옮겼다.
+- `tr()` 은 const 가 아니다 — `const Text(tr(...))` 는 컴파일 오류. 한국어를 그대로 `const Text('…')` 로 쓰면 그림자 Text 가 옮겨 준다.
 
 ## 6. 갤럭시·아이폰 공용 인터페이스 — 2026-09-12
 
