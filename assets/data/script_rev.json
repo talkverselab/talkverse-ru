@@ -73,13 +73,13 @@
 "grammar/lesson1.json": "b8b2d357158a",
 "grammar/points_ru.json": "8211cb8d5be4",
 "grammar/sense_course.json": "5e2535d83cee",
-"i18n/de.json": "cfc91d2b16a9",
+"i18n/de.json": "a8e5039b9f34",
 "i18n/en.json": "4b4a3f33adc0",
 "i18n/es.json": "2ac606ce1486",
 "i18n/fil.json": "444b82ec2961",
 "i18n/fr.json": "ab3f93b8540d",
 "i18n/hi.json": "3838f96f9cef",
-"i18n/id.json": "1a23934b34d3",
+"i18n/id.json": "202c5013fc6f",
 "i18n/it.json": "341c614e4411",
 "i18n/ja.json": "29f7d986fe1e",
 "i18n/kk.json": "f79ef8fcbe0b",
@@ -89,10 +89,10 @@
 "i18n/ms.json": "be4cbad040f5",
 "i18n/my.json": "ed809afeeab6",
 "i18n/nl.json": "629d42b34ee3",
-"i18n/pt.json": "fa6661de985b",
-"i18n/th.json": "41521d1bd673",
+"i18n/pt.json": "d90202b1ff4d",
+"i18n/th.json": "9be4012d5170",
 "i18n/uz.json": "40f494a841f2",
-"i18n/vi.json": "e98e5fb49043",
+"i18n/vi.json": "3f3f958deee4",
 "i18n/zh-Hant.json": "498962baf862",
 "map_places.json": "2a81a7c34e8f",
 "opi/practice_ru.json": "9b4745ed3571",
@@ -103,5 +103,5 @@
 "vocab/travel_words.json": "98c2856f2fd5",
 "wordsets/picture_ru.json": "2b93ecb05b91"
 },
-"rev": 21
+"rev": 22
 }
