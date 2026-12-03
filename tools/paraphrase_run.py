@@ -3,7 +3,7 @@
   PARA_URL=<chat 주소> PARA_MODEL=<모델> python3 tools/paraphrase_run.py [--wait N]
 data/new_dialogues/L*/<id>.txt 중 data/new_dialogues/para/<id>.json 이 없는 편을 **한 번에 한 편씩** 보낸다(서버를 여러 세션이 줄 서서 쓰므로 동시 요청 금지).
 한 편 제한 30분, 실패하면 5분 뒤 다시(세 번까지). --wait N = 새 편이 N 편이 될 때까지 기다리며 돈다.
-결과: {"id", "lines": [{"n", "speaker", "ru", "ko", "para": [변형1, 변형2]}]} — 검토 전 원본 답. 검토는 Claude 가 따로 하고 review 칸에 적는다.
+결과: {"id", "lines": [{"n", "speaker", "ru", "ko", "para": [변형1, 변형2]}]} — 검토 전 원본 답. 검토는 따로 하고 review 칸에 적는다.
 주소·모델 이름은 저장소에 적지 않는다(인계 문서에 있음)."""
 import glob, json, os, re, sys, time, urllib.request
 from pathlib import Path
