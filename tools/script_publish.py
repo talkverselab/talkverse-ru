@@ -8,7 +8,7 @@
   - 문법·언어감각 `grammar/**.json`(sense_course·lessonN …)
   - 자주 쓰는 문장(L0) `sentences/**.json`
   - 절벽 단어 `cliff/**.json` · 빈도·회화 단어 `freq/**.json` · 주제 단어 `vocab/**.json`
-  - OPI·OPIc 실전연습 `opi/**.json` · 종결사·기능어 `particles/**`·`functionwords/**`
+  - OPI·OPIc 실전연습·주제별 낱말 `opi/**.json` · 종결사·기능어 `particles/**`·`functionwords/**`
   - 회화 주제 묶음 표 `dialogue_topics.json` · 지도 장소 `map_places.json`
   - 화면 언어 번역 묶음 `i18n/<코드>.json`(tools/i18n/pack_ui.py 가 만든다, 2026-12-03)
   (빈도표 `freq/*.csv` 는 서버 원고가 JSON 만 받으므로 대상이 아니다 — 앱 안 것을 쓴다.)
