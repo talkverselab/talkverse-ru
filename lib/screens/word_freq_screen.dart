@@ -435,7 +435,7 @@ class _WordTile extends StatelessWidget {
             if (w.reading.isNotEmpty)
               ValueListenableBuilder<bool>(
                 valueListenable: KoReadingPrefs.show,
-                builder: (context, on, _) => on
+                builder: (context, on, _) => on && KoReadingPrefs.available
                     ? m.Text(w.reading, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.beniDeep))
                     : const SizedBox.shrink(),
               ),

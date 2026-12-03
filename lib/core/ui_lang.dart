@@ -112,12 +112,30 @@ class UiLang {
     try {
       texts.add(await ScriptSync.instance.load('i18n/$code.json'));
     } catch (_) {}
-    try {
-      final f = await _contentFile(code);
-      if (f.existsSync()) texts.add(await f.readAsString());
-    } catch (_) {}
+    // 고른 언어의 뜻풀이 묶음이 아직 없으면 영어 뜻풀이라도 — 그 위에 고른 언어 것을 얹는다(베트남어앱과 같게)
+    for (final c in contentOrder(code)) {
+      try {
+        final f = await _contentFile(c);
+        if (f.existsSync()) texts.add(await f.readAsString());
+      } catch (_) {}
+    }
     _apply(texts);
-    if (fetch) _fetchContent(code).ignore();
+    if (fetch) {
+      for (final c in contentOrder(code)) {
+        _fetchContent(c).ignore();
+      }
+    }
+  }
+
+  /// 뜻풀이 묶음을 읽는 차례 — 영어(대신 쓰는 것) 먼저, 고른 언어가 그 위에. 한국어는 묶음이 없다.
+  @visibleForTesting
+  static List<String> contentOrder(String c) => c == 'ko' ? const [] : {'en', c}.toList();
+
+  /// 시험용 — 여러 묶음을 읽는 차례대로 얹는다(뒤의 것이 이긴다).
+  @visibleForTesting
+  static void debugUseLayers(String c, List<Map<String, dynamic>> bundles) {
+    code = c;
+    _apply([for (final b in bundles) json.encode(b)]);
   }
 
   static void _apply(List<String> texts) {
@@ -153,7 +171,7 @@ class UiLang {
   }
 
   /// 학습 자료 뜻풀이 묶음 — 언어마다 크므로 고른 언어 것만, 서버 자리
-  /// `script/ru/i18n_content/<코드>.json` 에서 받는다(아직 없으면 받지 않고 넘어간다). 서버 파일이 바뀌면(ETag) 다시 받아 다음 화면부터 쓴다.
+  /// `script/ru/i18n_content/<코드>.json` 에서 받는다(아직 없으면 영어 묶음 `en.json` 을 대신 쓴다). 서버 파일이 바뀌면(ETag) 다시 받아 다음 화면부터 쓴다.
   static Future<File> _contentFile(String c) async => File('${await dataDir()}/i18n_content_$c.json');
 
   static Future<void> _fetchContent(String c) async {
@@ -170,7 +188,7 @@ class UiLang {
       await f.writeAsBytes(r.bodyBytes, flush: true);
       final tag = r.headers['etag'];
       if (tag != null) await p.setString(tagKey, tag);
-      if (c == code) await _load(fetch: false);
+      if (contentOrder(code).contains(c)) await _load(fetch: false);
     } catch (_) {/* 없거나 끊기면 다음에 */}
   }
 

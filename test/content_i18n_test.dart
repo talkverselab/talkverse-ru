@@ -51,12 +51,26 @@ void main() {
     expect(spans.whereType<TextSpan>().where((s) => s.style?.decoration == TextDecoration.underline).map((s) => s.text), ['at', 'had no']);
   });
 
-  testWidgets('독음 줄은 번역하지 않는다(독음 「나」 = на 가 뜻 「나」로 바뀌지 않게)', (t) async {
+  testWidgets('화면 언어가 한국어가 아니면 한글 독음 줄·단추를 그리지 않는다(설정이 켜져 있어도)', (t) async {
     UiLang.debugUse('en', bundle);
     KoReadingPrefs.show.value = true;
     addTearDown(() => KoReadingPrefs.show.value = false);
-    await t.pumpWidget(const MaterialApp(home: Column(children: [KoReadingText('나'), Text('나')])));
-    expect(find.text('나'), findsOneWidget); // 독음
+    expect(KoReadingPrefs.visible, isFalse);
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(appBar: AppBar(actions: const [KoReadingToggleAction()]), body: const Column(children: [KoReadingText('나'), Text('나')]))));
+    expect(find.text('나'), findsNothing); // 독음은 숨김
     expect(find.text('I, me'), findsOneWidget); // 뜻풀이(그림자 Text)
+    expect(find.byType(IconButton), findsNothing); // 「한」 단추도 없음
+  });
+
+  testWidgets('한국어 화면에서는 독음 줄이 설정대로 나온다', (t) async {
+    UiLang.debugUse('ko', const {});
+    KoReadingPrefs.show.value = true;
+    addTearDown(() => KoReadingPrefs.show.value = false);
+    expect(KoReadingPrefs.visible, isTrue);
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(appBar: AppBar(actions: const [KoReadingToggleAction()]), body: const Column(children: [KoReadingText('시스뜨라')]))));
+    expect(find.text('시스뜨라'), findsOneWidget);
+    expect(find.byType(IconButton), findsOneWidget);
   });
 }

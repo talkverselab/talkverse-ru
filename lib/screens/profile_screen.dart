@@ -131,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute<void>(builder: (_) => const UiLangSelectScreen()),
                     )),
-            _SettingItem(
+            if (KoReadingPrefs.available) _SettingItem(
                 icon: Icons.translate,
                 title: tr('한글 독음'),
                 subtitle: KoReadingPrefs.show.value ? tr('표시 — 탭하면 숨김') : tr('숨김 — 탭하면 표시'),

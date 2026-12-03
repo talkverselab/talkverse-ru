@@ -115,7 +115,7 @@ class _EpisodePlayPaneState extends State<EpisodePlayPane> {
   @override
   Widget build(BuildContext context) {
     final wide = isWide(context);
-    final showRd = KoReadingPrefs.show.value;
+    final showRd = KoReadingPrefs.visible;
     final script = _Script(
       d: d,
       current: _i,
@@ -408,7 +408,7 @@ class _ControlBar extends StatelessWidget {
       Text(tr('자막'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.sumi)),
       const SizedBox(width: 4),
       chip('Русский', true, null, fixed: true),
-      if (hasRd) chip('독음', showRd, onRd),
+      if (hasRd && KoReadingPrefs.available) chip('독음', showRd, onRd),
       chip('한국어', showKo, onKo),
       const CumWordChip(), // 「누적 단어 포함」(VI_STANDARD 2-6)
     ]);

@@ -14,6 +14,12 @@ class KoReadingPrefs {
   static const _key = 'show_ko_reading';
   static final ValueNotifier<bool> show = ValueNotifier<bool>(false);
 
+  /// 한글 독음은 한국어 화자용 — 화면 언어가 한국어가 아니면 설정과 상관없이 보이지 않는다(베트남어앱과 같게, 2026-12-03).
+  static bool get available => UiLang.code == 'ko';
+
+  /// 지금 독음을 그릴지 — 설정이 켜져 있고 화면 언어가 한국어일 때만.
+  static bool get visible => show.value && available;
+
   static Future<void> load() async {
     final p = await Prefs.getInstance();
     show.value = p.getBool(_key) ?? false;
@@ -42,6 +48,7 @@ class KoReadingToggleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!KoReadingPrefs.available) return const SizedBox.shrink();
     final base = IconTheme.of(context).color ??
         Theme.of(context).colorScheme.onSurface;
     return ValueListenableBuilder<bool>(
@@ -91,7 +98,7 @@ class KoReadingText extends StatelessWidget {
     return ValueListenableBuilder<bool>(
       valueListenable: KoReadingPrefs.show,
       builder: (context, on, _) {
-        if (!on) return const SizedBox.shrink();
+        if (!on || !KoReadingPrefs.available) return const SizedBox.shrink();
         // 독음은 소리 표기라 화면 언어로 옮기지 않는다(뜻풀이 묶음에 같은 글자의 뜻이 있어도) — material Text 로 그대로.
         return m.Text(reading, textAlign: textAlign, style: style);
       },
