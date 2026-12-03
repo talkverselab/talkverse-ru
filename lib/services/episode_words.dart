@@ -85,12 +85,19 @@ class EpisodeWords {
     return out;
   }
 
-  /// 편의 「새 단어」 — 편의 절벽 낱말 가운데 L0(자주 쓰는 문장으로 이미 배우는 낱말)가 아닌 것, 나오는 차례로(베트남어앱과 같은 기준).
+  /// 편의 「새 단어」 — 편의 절벽 낱말 가운데 L0(자주 쓰는 문장으로 이미 배우는 낱말)가 아닌 것, 나오는 차례로(베트남어앱과 같은 기준), 편마다 12개까지.
+  static const maxNew = 12;
+
   static Future<List<WordArt>> newWordsOf(Dialogue dlg) async {
     final l0End = (await CliffData.bands()).ends.first;
     final out = <WordArt>[];
-    for (final w in await lemmasOf(dlg)) {
-      if (w.rank <= l0End) continue;
+    final ws = (await lemmasOf(dlg)).where((w) => w.rank > l0End).toList();
+    // 편마다 12개까지(사용자 12-03) — 넘치면 드문 낱말(순위가 뒤)을 남기고, 보이는 차례는 나오는 차례 그대로.
+    if (ws.length > maxNew) {
+      final keep = ([...ws]..sort((a, b) => b.rank.compareTo(a.rank))).take(maxNew).toSet();
+      ws.retainWhere(keep.contains);
+    }
+    for (final w in ws) {
       out.add(await art(w));
     }
     return out;

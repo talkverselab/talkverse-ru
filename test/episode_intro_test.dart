@@ -66,6 +66,14 @@ void main() {
     expect(find('Аня'), isNull);
   });
 
+  test('새 단어: 편마다 12개까지(사용자 12-03), 넘치면 드문 낱말을 남김', () async {
+    for (final d in DialogueService.instance.all.where((d) => d.id.startsWith('r4_') || d.id.startsWith('r5_'))) {
+      final all = (await EpisodeWords.lemmasOf(d)).where((w) => w.rank > (CliffBands.fallback.ends.first)).toList();
+      final got = await EpisodeWords.newWordsOf(d);
+      expect(got.length, all.length > EpisodeWords.maxNew ? EpisodeWords.maxNew : all.length, reason: d.id);
+    }
+  });
+
   testWidgets('무료 편: 새 단어 → 문법 한 장(외우지 마세요) → 회화, 말하기 단추', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
