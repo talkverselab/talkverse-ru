@@ -70,10 +70,14 @@ class CliffData {
     }
   }
 
+  /// 12+ 심사 기준으로 화면에서 숨기는 낱말(uk 12-08 공통 판정 10: 취함·클럽·비속어 뜻풀이) — 순위는 그대로 두고 목록에서만 뺀다.
+  static const hidden = {'пьяный', 'клуб', 'сука'};
+
   static Future<List<CliffWord>> words() async {
     final j = jsonDecode(await ScriptSync.instance.load('cliff/words_ru.json')) as Map<String, dynamic>;
     return [
       for (final w in (j['words'] as List).cast<Map<String, dynamic>>())
+        if (!hidden.contains(w['word']))
         CliffWord(w['rank'] as int, w['word'] as String, w['reading'] as String? ?? '', w['ko'] as String? ?? '', w['x'] as String?,
             stressed: w['stressed'] as String? ?? ''),
     ];

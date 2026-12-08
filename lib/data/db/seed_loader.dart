@@ -7,6 +7,7 @@ import '../../core/embed_env.dart';
 import '../../core/prefs.dart';
 
 import 'app_database.dart';
+import '../../services/cliff_data.dart';
 
 class SeedLoader {
   // v1: 초기 시드 (L1 샘플 대화 + 빈도 단어 + 핵심 동사)
@@ -43,7 +44,7 @@ class SeedLoader {
     // header: rank,word,pos,gender,ko,freq,cum_pct,region,cefr
     for (var i = 1; i < rows.length; i++) {
       final row = rows[i];
-      if (row.length < 9) continue;
+      if (row.length < 9 || CliffData.hidden.contains('${row[1]}')) continue;
       batch.add(WordsCompanion.insert(
         rank: Value(int.tryParse('${row[0]}') ?? 0),
         word: '${row[1]}',
