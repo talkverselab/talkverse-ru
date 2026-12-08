@@ -100,7 +100,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 10),
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
                   _row(Icons.check_circle, tr('커리큘럼 2단계부터 · 회화 전체')),
-                  _row(Icons.check_circle, tr('문법 3단계부터 · 언어감각 6단계부터')),
+                  _row(Icons.check_circle, tr('문법 3단계부터 · 언어감각 S6 부터')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화')),
                   _row(Icons.check_circle, tr('OPI·OPIc 실전연습 — 「프로+OPI」·평생·종합 이용권')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 다른 기기에서도')),
