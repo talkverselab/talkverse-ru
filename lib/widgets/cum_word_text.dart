@@ -126,7 +126,7 @@ Future<void> showCliffWordSheet(BuildContext context, WordArt w) {
         ]),
         if (w.reading.isNotEmpty) KoReadingText(w.reading, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.gualdaDeep)),
         const SizedBox(height: 8),
-        Text(w.ko, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.sumiLight, height: 1.35)),
+        Text(UiLang.trWord(w.ko), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.sumiLight, height: 1.35)),
       ]),
     ),
   );

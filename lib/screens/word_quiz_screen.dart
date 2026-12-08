@@ -157,7 +157,7 @@ class _WordQuizScreenState extends State<WordQuizScreen> {
               for (final w in _missed)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text('${w.ru}  ·  ${UiLang.tr(w.ko)}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.sumi)),
+                  child: Text('${w.ru}  ·  ${UiLang.trWord(w.ko)}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.sumi)),
                 ),
             ],
             const SizedBox(height: 16),
@@ -180,7 +180,7 @@ class _WordQuizScreenState extends State<WordQuizScreen> {
         const SizedBox(height: 10),
         _Picture(word: w.ru),
         Text(
-          q.spelling ? w.ko : w.ru,
+          q.spelling ? UiLang.trWord(w.ko) : w.ru,
           key: const ValueKey('wq-stem'),
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.sumi),
         ),
@@ -211,7 +211,7 @@ class _WordQuizScreenState extends State<WordQuizScreen> {
                     },
               child: Row(children: [
                 SizedBox(width: 26, child: Text('${k + 1}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.sumiLight))),
-                Expanded(child: Text(q.options[k], style: TextStyle(fontSize: q.spelling ? 20 : 16, fontWeight: FontWeight.w800, color: AppColors.sumi))),
+                Expanded(child: Text(q.spelling ? q.options[k] : UiLang.trWord(q.options[k]), style: TextStyle(fontSize: q.spelling ? 20 : 16, fontWeight: FontWeight.w800, color: AppColors.sumi))),
               ]),
             ),
           ),

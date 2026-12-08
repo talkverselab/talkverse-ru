@@ -141,7 +141,7 @@ class L0Data {
       try {
         url = await ArtService.instance.urlFor(cw.word, rank: cw.rank);
       } catch (_) {}
-      out.add(WordArt(cw.word, cw.stressed.isNotEmpty ? cw.stressed : cw.word, cw.reading, cw.ko, url));
+      out.add(WordArt(cw.word, cw.stressed.isNotEmpty ? cw.stressed : cw.word, cw.reading, UiLang.trWord(cw.ko), url));
     }
     return out;
   }

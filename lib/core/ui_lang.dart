@@ -50,6 +50,7 @@ class UiLang {
   static const _key = 'ui_lang';
   static const _oldKey = 'app_lang'; // 옛 표시 언어(한국어/English/日本語/中文 순환, 2026-12-03 이전)
   static Map<String, String> _s = const {};
+  static Map<String, String> _c = const {}; // 낱말 전용 뜻(화면 문구와 글자가 같은 낱말)
   static Map<String, String> _f = const {}; // 틀 원문 → 번역 틀 (trf 용)
   static List<(RegExp, String)> _t = const [];
   static final Map<String, String> _memo = {};
@@ -105,6 +106,7 @@ class UiLang {
     _memo.clear();
     _s = const {};
     _f = const {};
+    _c = const {};
     _t = const [];
     if (code == 'ko') return;
     // 화면 문구 묶음(앱 안 + 서버 원고) → 학습 자료 뜻풀이 묶음(기기에 받아 둔 것, 고른 언어 것만)
@@ -142,12 +144,16 @@ class UiLang {
     _memo.clear();
     final s = <String, String>{};
     final f = <String, String>{};
+    final c = <String, String>{};
     final t = <(RegExp, String)>[];
     for (final text in texts) {
       try {
         final j = json.decode(text) as Map<String, dynamic>;
         (j['s'] as Map<String, dynamic>? ?? const {}).forEach((k, v) {
           if (v is String && v.isNotEmpty) s[k] = v;
+        });
+        (j['c'] as Map<String, dynamic>? ?? const {}).forEach((k, v) {
+          if (v is String && v.isNotEmpty) c[k] = v;
         });
         for (final e in (j['t'] as List? ?? const [])) {
           final ko = e[0] as String, tr = e[1] as String;
@@ -167,6 +173,7 @@ class UiLang {
     }
     _s = s;
     _f = f;
+    _c = c;
     _t = t;
   }
 
@@ -191,6 +198,9 @@ class UiLang {
       if (contentOrder(code).contains(c)) await _load(fetch: false);
     } catch (_) {/* 없거나 끊기면 다음에 */}
   }
+
+  /// 낱말 뜻 — 화면 문구와 글자가 같은 낱말(「끝」= 낱말로는 end, 단추로는 Done)은 낱말 전용 번역(묶음 `c`)을 먼저 쓴다.
+  static String trWord(String ko) => code == 'ko' ? ko : (_c[ko] ?? tr(ko));
 
   /// 한국어 문장을 고른 화면 언어로. 표에 없으면 그대로.
   static String tr(String ko) {

@@ -23,10 +23,12 @@ PREFIX = 'talkverse-art/script/ru/i18n_content'
 
 
 def pack(code_dir, ui):
-    s, t, empty, bad = {}, [], 0, 0
+    s, t, c, empty, bad = {}, [], {}, 0, 0
     for p in sorted(code_dir.glob('*.json')):
         for ko, tr in json.loads(p.read_text(encoding='utf-8')).items():
-            if ko in ui: continue
+            if ko in ui:
+                if tr and not problems(ko, tr): c[ko] = tr  # 화면 문구와 글자가 같은 낱말 — 낱말 전용 칸(UiLang.trWord)
+                continue
             if not tr: empty += 1; continue
             if problems(ko, tr): bad += 1; continue
             if '{name}' in ko:
@@ -36,7 +38,7 @@ def pack(code_dir, ui):
             else:
                 s[ko] = tr
     t.sort(key=lambda x: -len(x[0].replace('{0}', '')))
-    return {'s': s, 't': t}, empty, bad
+    return {'s': s, 't': t, 'c': c}, empty, bad
 
 
 def main():

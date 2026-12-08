@@ -393,7 +393,7 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
         if (ex.isEmpty)
           for (final w in own) _chip(w, w == own.first ? l.exampleKo : '', key: ValueKey('alpha-ex-$w'))
         else
-          for (final w in ex) _chip(w.stressed.isNotEmpty ? w.stressed : w.word, w.ko, key: ValueKey('alpha-ex-${w.word}')),
+          for (final w in ex) _chip(w.stressed.isNotEmpty ? w.stressed : w.word, UiLang.trWord(w.ko), key: ValueKey('alpha-ex-${w.word}')),
       ]),
     ]);
   }

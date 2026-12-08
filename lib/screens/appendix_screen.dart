@@ -92,7 +92,7 @@ class PictureWords {
       for (final u in ((jsonDecode(raw) as Map<String, dynamic>)['units'] as List).cast<Map<String, dynamic>>())
         PicUnit(u['id'] as String, u['emoji'] as String? ?? '', [
           for (final w in (u['words'] as List).cast<String>())
-            if (by[w] case final c? when c.ko.isNotEmpty) PicWord(c.rank, c.word, c.stressed, c.reading, c.ko),
+            if (by[w] case final c? when c.ko.isNotEmpty) PicWord(c.rank, c.word, c.stressed, c.reading, UiLang.trWord(c.ko)),
         ]),
     ];
   }
@@ -257,7 +257,7 @@ class _PicTile extends StatelessWidget {
     final reading = w.reading.isEmpty
         ? const SizedBox.shrink()
         : KoReadingText(w.reading, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.beniDeep));
-    final gloss = Text(w.ko, maxLines: url == null ? 1 : 2, overflow: TextOverflow.ellipsis,
+    final gloss = Text(UiLang.trWord(w.ko), maxLines: url == null ? 1 : 2, overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.sumiLight, height: 1.3));
     return Container(
       key: ValueKey('pic-card-${w.word}'),
