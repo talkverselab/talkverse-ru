@@ -549,8 +549,10 @@ class _MenuTile extends StatelessWidget {
         child: Stack(children: [
           Positioned.fill(child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Column(
+          // 좁은 화면·큰 글자에서 타일 높이를 넘치지 않게 줄여 그린다(아이폰 컷에서 16px 넘침)
+          child: LayoutBuilder(builder: (context, box) => FittedBox(fit: BoxFit.scaleDown, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth), child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               TileBadge(text: item.badge, size: 44, color: item.color),
               const SizedBox(height: 8),
@@ -569,7 +571,7 @@ class _MenuTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ],
-          ),
+          )))),
         )),
           if (item.ach != null) Positioned(top: 6, right: 6, child: AchBuilder(builder: (context, s) => AchRing(s?.area(item.ach!), size: 24))),
         ]),
