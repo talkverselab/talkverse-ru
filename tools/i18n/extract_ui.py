@@ -78,7 +78,7 @@ def literals(src):
     return out
 
 
-SKIP_FILES = {'ui_lang.dart', 'cyrillic_hangul.dart'}  # 언어 표 · 글자 소리 표기(옮기지 않음)
+SKIP_FILES = {'ui_lang.dart', 'cyrillic_hangul.dart', 'ko_particle.dart'}  # 언어 표 · 글자 소리 표기(옮기지 않음)
 DEVLOG = re.compile(r'^[A-Za-z][A-Za-z0-9_]*: ')
 REGEXY = re.compile(r'\[가-힣\]|\(\?[<=!]')
 PH = re.compile(r'\{\d+\}')

@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import '../core/ui_lang.dart';
 import '../core/embed_env.dart';
 import '../core/prefs.dart';
 
+import 'ko_particle.dart';
 import 'learner_prefs.dart';
 import 'script_sync.dart';
 
@@ -116,7 +118,17 @@ class Dialogue {
   }
 
   /// 화면에 보일 장면 설명 — 원고의 「A」(학습자)를 이름(없으면 「나」)으로(일본어앱 빌드 111).
-  String get sceneShown => scene.replaceAllMapped(RegExp(r'(?<![A-Za-z])A(?![A-Za-z]) ?(?=[가-힣])'), (_) => speakerName('A'));
+  /// 뜻풀이 번역(화면 언어)을 먼저 찾고, 그 뒤에 「A」·`{name}` 을 이름으로 바꾼다 — 먼저 바꾸면 번역을 못 찾는다(2026-12-08).
+  /// 한국어는 이름 받침에 맞춰 바로 뒤 조사(을/를·은/는·이/가·과/와)를 고친다.
+  String get sceneShown {
+    final t = UiLang.tr(scene);
+    if (UiLang.code != 'ko' && t != scene) {
+      final n = LearnerPrefs.name.value.isNotEmpty ? LearnerPrefs.name.value : (LearnerPrefs.isFemale ? 'Stella' : 'Alex');
+      return t.replaceAll('{name}', n).replaceAllMapped(RegExp(r'(?<![A-Za-z])A(?![A-Za-z])'), (_) => n);
+    }
+    final n = speakerName('A');
+    return fillKoName(scene, n);
+  }
 
   /// 편 순서 키: survival → a → b → c, 번호 순.
   String get orderKey {
