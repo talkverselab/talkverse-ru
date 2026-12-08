@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../core/l10n.dart';
 import '../core/platform.dart';
 
 /// flutter_tts 기반 — 시스템 ru-RU voice 사용.
@@ -14,6 +16,40 @@ class TtsService {
   final FlutterTts _tts = FlutterTts();
   bool _initialized = false;
   String? _speaking;
+
+  /// 앱 전체 알림줄 — 기기에 러시아어 음성이 없을 때 한 번 안내(uk 12-08 판정).
+  static final messenger = GlobalKey<ScaffoldMessengerState>();
+  bool? _ruAvailable;
+  bool _warned = false;
+
+  /// 기기에 러시아어 음성이 있는가. 안드로이드만 물어볼 수 있고(iOS 는 기본으로 들어 있음), 물어보지 못하면 있다고 본다.
+  Future<bool> _checkRu() async {
+    if (_ruAvailable != null) return _ruAvailable!;
+    var ok = true;
+    if (!isIOS) {
+      try {
+        final r = await _tts.isLanguageAvailable(locale);
+        if (r is bool) ok = r;
+      } catch (_) {}
+      if (ok) {
+        await _scanVoices();
+        try {
+          final v = await _tts.getVoices;
+          if (v is List && v.isNotEmpty && !v.any((e) => e is Map && (e['locale'] ?? '').toString().toLowerCase().startsWith('ru'))) ok = false;
+        } catch (_) {}
+      }
+    }
+    return _ruAvailable = ok;
+  }
+
+  void _warnNoVoice() {
+    if (_warned) return;
+    _warned = true;
+    messenger.currentState?.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 8),
+      content: Text(tr('이 기기에 러시아어 음성이 없어 소리가 나지 않아요. 휴대폰 설정 → 텍스트 음성 변환(TTS)에서 러시아어 음성을 내려받아 주세요.')),
+    ));
+  }
 
   Map<String, String>? _maleVoice;
   Map<String, String>? _femaleVoice;
@@ -88,6 +124,7 @@ class TtsService {
       String text, Map<String, String>? voice, double pitch, {double? rate}) async {
     await _ensureInit();
     await _tts.stop();
+    if (!await _checkRu()) _warnNoVoice();
     if (voice != null) {
       await _tts.setVoice(voice);
     } else {

@@ -1,5 +1,6 @@
 import 'widgets/cum_word_text.dart';
 import 'package:flutter/material.dart';
+import 'services/tts_service.dart';
 
 import 'services/usage.dart';
 import 'core/embed_env.dart';
@@ -84,6 +85,7 @@ class RussianUniverseApp extends StatelessWidget {
         key: ValueKey('app-$lang'),
         title: tr('러시아어유니버스'),
         debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: TtsService.messenger,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: ThemeMode.light,

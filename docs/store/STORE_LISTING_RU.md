@@ -9,13 +9,16 @@
 | 러시아어 1개월(자동 갱신) | `lang_ru_1m` | 5,500 | 3,900 |
 | 러시아어 3개월(자동 갱신) | `lang_ru_3m` | 12,900 | 9,000 |
 | 러시아어 1년(자동 갱신) | `lang_ru_1y` | 28,500 | 19,900 |
-| 러시아어 평생(서비스 운영 기간 동안) | `lang_ru_life` | 69,900 | 49,000 |
+| 러시아어 평생(서비스 운영 기간 동안, OPI 포함) | `lang_ru_life` | 92,900 | 65,000 |
+| 프로+OPI 1개월(자동 갱신) | `lang_ru_exam_1m` | 8,400 | 5,900 |
+| 프로+OPI 3개월(자동 갱신) | `lang_ru_exam_3m` | 19,300 | 13,500 |
+| 프로+OPI 1년(자동 갱신) | `lang_ru_exam_1y` | 42,700 | 29,900 |
 | 종합 1년(전 언어) | `all_1y` | 112,900 | 79,000 |
 | 종합 평생 | `all_life` | 469,000 | 329,000(할인 없음) |
 
 - 결제 화면 필수: 기간·자동 갱신과 해지 방법(스토어 구독 설정), 「평생 이용권(서비스 운영 기간 동안)」, 구매 복원, 약관·개인정보처리방침 링크. **앱 안에서 사이트 가격을 안내하지 않는다.**
-- **현재 상태: 이 앱에는 로그인·결제 코드가 아직 없다**(Talkverse ID 로그인·결제는 공통 프롬프터 §11 "사용자가 「착수」라고 한 뒤"). 착수 때 일본어앱 `lib/screens/paywall_screen.dart`·`lib/services/purchase.dart`·`account.dart`·`widgets/legal_links.dart`(커밋 6ed3774, 새 가격표 반영본)를 옮기고 상품 ID 를 `lang_ru_*` 로. App Store Connect·Play 상품 등록은 사용자, Talkverse ID client_id `ru` 등록은 uk 세션.
-- 출시 첫 판은 잠금 없이 전부 무료(PRICING.md).
+- **현재 상태(12-08)**: 로그인·결제 코드 들어 있음(`lib/services/purchase.dart`·`entitlement.dart`·`screens/paywall_screen.dart`, 상품 목록은 서버에서 받음). 가격 기준 = `~/talkverse/PRICING.md`(12-08 맞춤). App Store Connect·Play 상품 등록(특히 `lang_ru_exam_*`)은 사용자.
+- 무료 범위: R0 회화 전부 · L1 8편 · L2~L4·R5 각 5편 · L0 자주 쓰는 문장 전부 · 커리큘럼 1단계 · 문법 1~2스텝 · 언어감각 S5 까지 · OPI 첫 주제.
 
 ## 2. 스토어 설명(한국어 초안)
 
