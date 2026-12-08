@@ -95,7 +95,10 @@ class RussianUniverseApp extends StatelessWidget {
           return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: child ?? const SizedBox.shrink());
         },
         // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
-        home: UiLang.chosen ? const MainScreen() : const _FirstLang(),
+        home: ValueListenableBuilder<int>(
+          valueListenable: UiLang.contentRev,
+          builder: (_, rev, _) => KeyedSubtree(key: ValueKey('home-$rev'), child: UiLang.chosen ? const MainScreen() : const _FirstLang()),
+        ),
       ),
     );
   }

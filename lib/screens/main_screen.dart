@@ -378,7 +378,7 @@ class _TodayMissionState extends State<_TodayMission> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              meta.level == 'L1' ? 'НАЧАЛО · L1' : meta.level,
+              meta.level == 'L1' && UiLang.code == 'ko' ? 'НАЧАЛО · L1' : meta.level,
               style: const TextStyle(
                 color: AppColors.gualdaBright,
                 fontSize: 11,

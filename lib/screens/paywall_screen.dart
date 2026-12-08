@@ -72,7 +72,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   String _terms(Plan p) => p.lifetime
       ? tr('한 번 결제 · 자동 갱신 없음')
-      : trf('{0}마다 자동 갱신 · 언제든 해지', [p.months == 12 ? tr('1년') : trf('{0}개월', [p.months])]);
+      : trf('{0}마다 자동 갱신 · 언제든 해지', [switch (p.months) { 12 => tr('1년'), 1 => tr('1개월'), 3 => tr('3개월'), _ => trf('{0}개월', [p.months]) }]);
 
   @override
   Widget build(BuildContext context) {
@@ -100,15 +100,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 10),
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
                   _row(Icons.check_circle, tr('커리큘럼 2단계부터 · 회화 전체')),
-                  _row(Icons.check_circle, tr('문법 3단계부터 · 언어감각 S6 부터')),
+                  _row(Icons.check_circle, tr('문법 3단계부터 · 언어감각 6단계부터')),
                   if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화')),
-                  _row(Icons.check_circle, tr('OPI·OPIc 실전연습 전체 — 「프로+OPI」·평생·종합 이용권(첫 주제는 무료)')),
+                  _row(Icons.check_circle, tr('OPI·OPIc 실전연습 — 「프로+OPI」·평생·종합 이용권')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 다른 기기에서도')),
                   Padding(padding: const EdgeInsets.only(left: 28, top: 2), child: Text(tr('무료는 왕초보 전부 · L1 절반 · L2~L4 다섯 편씩이에요'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
                   const SizedBox(height: 10),
                   Text(tr('러시아어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
                   const SizedBox(height: 6),
-                  if (Purchase.loadTried.value && Purchase.products.value.isEmpty) ...[
+                  if (Purchase.plans.isEmpty || (Purchase.loadTried.value && Purchase.products.value.isEmpty)) ...[
                     // 상품을 못 받음(스토어 연결 실패) — 끝없이 돌지 않고 다시 시도·닫기
                     const SizedBox(height: 8),
                     Text(tr('스토어에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.sumi)),
@@ -124,7 +124,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 8),
                   Text(tr('종합 패키지 — Talkverse 모든 언어 앱'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
                   const SizedBox(height: 6),
-                  if (Purchase.products.value.isNotEmpty || !Purchase.loadTried.value)
+                  if (Purchase.plans.isNotEmpty && (Purchase.products.value.isNotEmpty || !Purchase.loadTried.value))
                     for (final p in Purchase.plans.where((x) => x.bundle)) _planTile(p, busy),
                   const SizedBox(height: 10),
                   if (st == 'error') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('결제를 마치지 못했습니다. 다시 시도해 주세요.'), style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700))),

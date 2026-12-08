@@ -3,15 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:russian_universe/core/l10n.dart';
-import 'package:russian_universe/data/db/app_database.dart';
-import 'package:russian_universe/data/db/seed_loader.dart';
 import 'package:russian_universe/embed.dart';
-import 'package:russian_universe/services/achievement_service.dart';
-import 'package:russian_universe/services/ko_reading.dart';
 import 'package:russian_universe/screens/paywall_screen.dart';
 import 'package:russian_universe/screens/main_screen.dart';
-import 'package:russian_universe/screens/word_freq_screen.dart';
-import 'package:russian_universe/services/learner_prefs.dart';
 import 'package:integration_test/integration_test.dart';
 
 void main() {
@@ -33,29 +27,34 @@ void main() {
     await wait(t, 3000);
   }
 
-  Finder rail(String label) => find.descendant(of: find.byType(NavigationRail), matching: find.text(label));
 
-  testWidgets('dialogue pane', timeout: const Timeout(Duration(minutes: 10)), (t) async {
-    appDb = AppDatabase();
-    await SeedLoader(appDb).seedIfNeeded();
-    await KoReadingPrefs.load();
-    await UiLang.set('en');
-    await LearnerPrefs.load();
-    await AchievementService.instance.load();
+  testWidgets('review shots', timeout: const Timeout(Duration(minutes: 10)), (t) async {
+    // 새 설치(앱을 지우고 돌린다) — 앱과 같은 초기화, 영어를 고른 뒤 홈이 뜻풀이를 받아 다시 그려지는지 본다
+    await embedInit(standalone: true);
     await t.pumpWidget(const RussianUniverseApp());
-    await wait(t, 9000);
-    await shot(t, 'ios_home_en');
-    final ctx = t.element(find.byType(MainScreen, skipOffstage: false).first);
-    PaywallScreen.show(ctx);
-    await wait(t, 4000);
-    await shot(t, 'ios_pass_top_en');
-    await t.drag(find.byType(PaywallScreen), const Offset(0, -900), warnIfMissed: false);
     await wait(t, 1500);
-    await shot(t, 'ios_pass_bottom_en');
-    Navigator.of(t.element(find.byType(PaywallScreen))).pop();
-    await wait(t, 1200);
-    Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const WordFreqScreen()));
-    await wait(t, 5000);
-    await shot(t, 'ios_words_en');
+    await shot(t, 'first_run');
+    await UiLang.set('en');
+    await wait(t, 12000);
+    await shot(t, 'home_en');
+    await t.tap(find.text('Study').last);
+    await wait(t, 2500);
+    await shot(t, 'study_en');
+    await t.tap(find.text('Home').last);
+    await wait(t, 1000);
+    for (final c in ['en', 'ko']) {
+      if (c == 'ko') {
+        await UiLang.set('ko');
+        await wait(t, 2500);
+      }
+      PaywallScreen.show(t.element(find.byType(MainScreen, skipOffstage: false).first));
+      await wait(t, 17000); // 상품 받기 15초 제한 뒤 실패 안내
+      await shot(t, 'pass_top_$c');
+      await t.drag(find.byType(PaywallScreen), const Offset(0, -900), warnIfMissed: false);
+      await wait(t, 1200);
+      await shot(t, 'pass_bottom_$c');
+      Navigator.of(t.element(find.byType(PaywallScreen))).pop();
+      await wait(t, 1200);
+    }
   });
 }

@@ -47,6 +47,9 @@ class UiLang {
   /// 바뀌면 앱 전체를 다시 그린다(embed.dart 가 듣는다).
   static final ValueNotifier<String> notifier = ValueNotifier<String>('ko');
 
+  /// 뜻풀이 묶음을 새로 받아 얹을 때마다 오른다 — 떠 있는 홈이 듣고 다시 그린다(새 설치에서 편 제목이 한국어로 남던 것).
+  static final ValueNotifier<int> contentRev = ValueNotifier<int>(0);
+
   static const _key = 'ui_lang';
   static const _oldKey = 'app_lang'; // 옛 표시 언어(한국어/English/日本語/中文 순환, 2026-12-03 이전)
   static Map<String, String> _s = const {};
@@ -195,7 +198,10 @@ class UiLang {
       await f.writeAsBytes(r.bodyBytes, flush: true);
       final tag = r.headers['etag'];
       if (tag != null) await p.setString(tagKey, tag);
-      if (contentOrder(code).contains(c)) await _load(fetch: false);
+      if (contentOrder(code).contains(c)) {
+        await _load(fetch: false);
+        contentRev.value++;
+      }
     } catch (_) {/* 없거나 끊기면 다음에 */}
   }
 
