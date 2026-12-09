@@ -556,14 +556,7 @@ class _MenuTile extends StatelessWidget {
             children: [
               TileBadge(text: item.badge, size: 44, color: item.color),
               const SizedBox(height: 8),
-              Text(
-                item.label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.tinta,
-                ),
-              ),
+              _WordSafeLabel(item.label, box.maxWidth),
               const SizedBox(height: 2),
               Text(
                 item.sub,
@@ -579,3 +572,27 @@ class _MenuTile extends StatelessWidget {
     );
   }
 }
+
+/// 타일 제목 — 줄바꿈은 낱말 사이에서만. 가장 긴 낱말이 타일 폭보다 길면(독일어 합성어·「pronunciation」 등) 글자를 줄여 한 낱말이 끊기지 않게 한다.
+class _WordSafeLabel extends StatelessWidget {
+  final String ko;
+  final double width;
+  const _WordSafeLabel(this.ko, this.width);
+
+  static const _base = TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.tinta);
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = UiLang.tr(ko);
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final w in shown.split(RegExp(r'\s+'))) {
+      if (w.isEmpty) continue;
+      final tp = TextPainter(text: TextSpan(text: w, style: _base), textDirection: TextDirection.ltr, textScaler: scaler, maxLines: 1)..layout();
+      if (tp.width > widest) widest = tp.width;
+    }
+    final size = widest > width && width > 0 ? (13 * width / widest).clamp(8.0, 13.0) : 13.0;
+    return Text(ko, textAlign: TextAlign.center, style: _base.copyWith(fontSize: size - (widest > width ? 0.2 : 0)));
+  }
+}
+
