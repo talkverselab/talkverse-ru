@@ -13,5 +13,9 @@ String trf(String template, List<Object?> args) {
   for (var i = 0; i < args.length; i++) {
     s = s.replaceAll('{$i}', '${args[i]}');
   }
+  // 영어 단수 — 「1 episodes」→「1 episode」(번역 틀은 복수 하나뿐)
+  if (UiLang.code == 'en') s = s.replaceAllMapped(_enOne, (m) => '${m[1]}${m[2]}');
   return s;
 }
+
+final _enOne = RegExp(r'(\b1 )(episode|turn|lesson|word|sentence|day|question|topic|card|session|example|pattern|unit|step|letter|badge|minute|time)s\b');

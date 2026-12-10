@@ -200,3 +200,6 @@ const kRules = <CyrLetter>[
     placeText: 'ё 가 있는 낱말은 거기에 강세. 강세 위치는 낱말마다 외운다(규칙 없음 — 이 앱은 강세 부호를 단다).', example: 'всё', exampleKo: '모든 것 → 프쇼',
     korSim: '없음', korDiff: 'рука́(손이) / ру́ку(손을)처럼 같은 낱말도 격에 따라 강세가 옮는다.'),
 ];
+
+/// 한글(자모·완성 글자)과 기호뿐인 표기 — 「비슷한 소리: ㅏ」처럼 한국어 화면 밖에서는 뜻이 없어 숨긴다.
+bool onlyHangul(String s) => RegExp('[\\uAC00-\\uD7A3\\u3131-\\u3163]').hasMatch(s) && !RegExp('[A-Za-z]').hasMatch(s);

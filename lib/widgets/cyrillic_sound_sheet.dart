@@ -118,7 +118,7 @@ class _SheetState extends State<_Sheet> {
               ],
             ),
             const SizedBox(height: 16),
-            _section(tr('🔤 예시 낱말'), '${l.example}\n${l.exampleKo}', color),
+            _section(tr('🔤 예시 낱말'), '${l.example}\n${tr(l.exampleKo)}', color),
             const SizedBox(height: 12),
             _section(tr('👄 소리 나는 곳 · 입 모양'), l.placeText, color),
             if (l.place != Place.none && !l.isVowel) ...[
@@ -127,7 +127,7 @@ class _SheetState extends State<_Sheet> {
             ],
             if (l.ru != null) ...[const SizedBox(height: 12), _box(color, tr('📍 모음 위치 — 러시아어 vs 한국어'), VowelCompareChart(ru: l.ru!, ko: l.ko))],
             const SizedBox(height: 12),
-            _section(tr('🇰🇷 한국어와 비교'), trf('비슷한 소리: {0}\n\n{1}', [l.korSim, l.korDiff]), color),
+            _section(tr('🇰🇷 한국어와 비교'), UiLang.code == 'ko' || !onlyHangul(l.korSim) ? trf('비슷한 소리: {0}\n\n{1}', [tr(l.korSim), tr(l.korDiff)]) : tr(l.korDiff), color),
           ],
         ),
       ),

@@ -253,8 +253,11 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
       Expanded(child: _cell(tr('큰 글자'), l.upper, h)),
       const SizedBox(width: 8),
       Expanded(child: _cell(tr('작은 글자'), l.lower, h)),
-      const SizedBox(width: 8),
-      Expanded(child: _cell(tr('한글로'), ko, h, small: ko.length > 2, raw: true)),
+      // 한글 독음 칸은 한국어 화면에서만(NOTICES 12-10 10:45)
+      if (UiLang.code == 'ko') ...[
+        const SizedBox(width: 8),
+        Expanded(child: _cell(tr('한글로'), ko, h, small: ko.length > 2, raw: true)),
+      ],
     ]);
   }
 
@@ -281,7 +284,7 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
 
   /// 「이렇게 읽어요」 — 입 모양 · 한국어와 비교(설명은 학습 내용, 앱이 자체 작성).
   Widget _usage(CyrLetter l) {
-    final lines = [l.placeText, if (l.korSim.isNotEmpty && l.korSim != '없음') trf('비슷한 소리: {0}', [l.korSim]), l.korDiff];
+    final lines = [l.placeText, if (l.korSim.isNotEmpty && l.korSim != '없음' && (UiLang.code == 'ko' || !onlyHangul(l.korSim))) trf('비슷한 소리: {0}', [tr(l.korSim)]), l.korDiff];
     return _box(Icons.lightbulb_outline, tr('이렇게 읽어요'), [
       for (final s in lines)
         Padding(
