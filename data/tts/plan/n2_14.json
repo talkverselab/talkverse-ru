@@ -1,0 +1,59 @@
+{
+ "ep": "n2_14",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "worried"
+  ],
+  "2": [
+   "sad"
+  ],
+  "3": [
+   "amused"
+  ],
+  "4": [
+   "worried"
+  ],
+  "5": [
+   "worried"
+  ],
+  "6": [
+   "worried"
+  ],
+  "7": [
+   "flustered"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "shout"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "annoyed"
+  ],
+  "13": [
+   "cheerful"
+  ],
+  "14": [
+   "cheerful"
+  ],
+  "15": [
+   "annoyed"
+  ],
+  "16": [
+   "teasing"
+  ],
+  "17": [
+   "amused"
+  ]
+ }
+}

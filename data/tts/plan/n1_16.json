@@ -1,0 +1,47 @@
+{
+ "ep": "n1_16",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "shy"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "flustered"
+  ],
+  "4": [
+   "teasing"
+  ],
+  "5": [
+   "cheerful"
+  ],
+  "6": [
+   "annoyed"
+  ],
+  "7": [
+   "tsukkomi"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "sad"
+  ],
+  "10": [
+   "gentle"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "teasing"
+  ],
+  "13": [
+   "cheerful"
+  ]
+ }
+}

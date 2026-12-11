@@ -1,0 +1,62 @@
+{
+ "ep": "n3_09",
+ "cast": {
+  "B": "katya"
+ },
+ "turns": {
+  "1": [
+   "excited"
+  ],
+  "2": [
+   "excited"
+  ],
+  "3": [
+   "cheerful"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "amused"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "neutral"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "annoyed"
+  ],
+  "10": [
+   "amused"
+  ],
+  "11": [
+   "neutral"
+  ],
+  "12": [
+   "surprised"
+  ],
+  "13": [
+   "surprised"
+  ],
+  "14": [
+   "amused"
+  ],
+  "15": [
+   "gentle"
+  ],
+  "16": [
+   "neutral"
+  ],
+  "17": [
+   "teasing"
+  ],
+  "18": [
+   "teasing"
+  ]
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "ep": "n1_28",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "annoyed"
+  ],
+  "2": [
+   "flustered"
+  ],
+  "3": [
+   "teasing"
+  ],
+  "4": [
+   "flustered"
+  ],
+  "5": [
+   "annoyed"
+  ],
+  "6": [
+   "cheerful"
+  ],
+  "7": [
+   "worried"
+  ],
+  "8": [
+   "worried"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "flustered"
+  ],
+  "11": [
+   "surprised"
+  ],
+  "12": [
+   "flustered"
+  ],
+  "13": [
+   "amused"
+  ]
+ }
+}

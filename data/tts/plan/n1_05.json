@@ -1,0 +1,50 @@
+{
+ "ep": "n1_05",
+ "cast": {
+  "B": "woman_y"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "worried"
+  ],
+  "3": [
+   "surprised"
+  ],
+  "4": [
+   "sad"
+  ],
+  "5": [
+   "gentle"
+  ],
+  "6": [
+   "excited"
+  ],
+  "7": [
+   "neutral"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "amused"
+  ],
+  "10": [
+   "excited"
+  ],
+  "11": [
+   "teasing"
+  ],
+  "12": [
+   "flustered"
+  ],
+  "13": [
+   "cheerful"
+  ],
+  "14": [
+   "cheerful"
+  ]
+ }
+}

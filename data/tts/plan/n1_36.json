@@ -1,0 +1,50 @@
+{
+ "ep": "n1_36",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "teasing"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "neutral"
+  ],
+  "4": [
+   "worried"
+  ],
+  "5": [
+   "gentle"
+  ],
+  "6": [
+   "worried"
+  ],
+  "7": [
+   "amused"
+  ],
+  "8": [
+   "excited"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "flustered"
+  ],
+  "11": [
+   "amused"
+  ],
+  "12": [
+   "worried"
+  ],
+  "13": [
+   "amused"
+  ],
+  "14": [
+   "cheerful"
+  ]
+ }
+}

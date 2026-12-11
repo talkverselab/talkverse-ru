@@ -1,0 +1,56 @@
+{
+ "ep": "n3_35",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "neutral"
+  ],
+  "2": [
+   "excited"
+  ],
+  "3": [
+   "surprised"
+  ],
+  "4": [
+   "shy"
+  ],
+  "5": [
+   "teasing"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "neutral"
+  ],
+  "8": [
+   "cheerful"
+  ],
+  "9": [
+   "neutral"
+  ],
+  "10": [
+   "neutral"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "excited"
+  ],
+  "13": [
+   "worried"
+  ],
+  "14": [
+   "teasing"
+  ],
+  "15": [
+   "amused"
+  ],
+  "16": [
+   "cheerful"
+  ]
+ }
+}

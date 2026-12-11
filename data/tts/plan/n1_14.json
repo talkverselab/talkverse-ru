@@ -1,0 +1,50 @@
+{
+ "ep": "n1_14",
+ "cast": {
+  "B": "woman_y"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "flustered"
+  ],
+  "3": [
+   "neutral"
+  ],
+  "4": [
+   "amused"
+  ],
+  "5": [
+   "shy"
+  ],
+  "6": [
+   "teasing"
+  ],
+  "7": [
+   "shy"
+  ],
+  "8": [
+   "stiff"
+  ],
+  "9": [
+   "teasing"
+  ],
+  "10": [
+   "flustered"
+  ],
+  "11": [
+   "amused"
+  ],
+  "12": [
+   "shy"
+  ],
+  "13": [
+   "gentle"
+  ],
+  "14": [
+   "teasing"
+  ]
+ }
+}

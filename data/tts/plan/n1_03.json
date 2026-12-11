@@ -1,0 +1,50 @@
+{
+ "ep": "n1_03",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "polite"
+  ],
+  "2": [
+   "annoyed"
+  ],
+  "3": [
+   "worried"
+  ],
+  "4": [
+   "tsukkomi"
+  ],
+  "5": [
+   "sad"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "gentle"
+  ],
+  "8": [
+   "teasing"
+  ],
+  "9": [
+   "flustered"
+  ],
+  "10": [
+   "gentle"
+  ],
+  "11": [
+   "shy"
+  ],
+  "12": [
+   "stiff"
+  ],
+  "13": [
+   "cheerful"
+  ],
+  "14": [
+   "teasing"
+  ]
+ }
+}

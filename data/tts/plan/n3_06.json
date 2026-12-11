@@ -1,0 +1,56 @@
+{
+ "ep": "n3_06",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "annoyed"
+  ],
+  "2": [
+   "polite"
+  ],
+  "3": [
+   "annoyed"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "annoyed"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "worried"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "cheerful"
+  ],
+  "11": [
+   "flustered"
+  ],
+  "12": [
+   "gentle"
+  ],
+  "13": [
+   "teasing"
+  ],
+  "14": [
+   "amused"
+  ],
+  "15": [
+   "cheerful"
+  ],
+  "16": [
+   "cheerful"
+  ]
+ }
+}

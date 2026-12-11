@@ -1,0 +1,59 @@
+{
+ "ep": "n3_37",
+ "cast": {
+  "B": "man_m"
+ },
+ "turns": {
+  "1": [
+   "polite"
+  ],
+  "2": [
+   "polite"
+  ],
+  "3": [
+   "cheerful"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "neutral"
+  ],
+  "6": [
+   "flustered"
+  ],
+  "7": [
+   "annoyed"
+  ],
+  "8": [
+   "shy"
+  ],
+  "9": [
+   "neutral"
+  ],
+  "10": [
+   "neutral"
+  ],
+  "11": [
+   "surprised"
+  ],
+  "12": [
+   "surprised"
+  ],
+  "13": [
+   "gentle"
+  ],
+  "14": [
+   "cheerful"
+  ],
+  "15": [
+   "excited"
+  ],
+  "16": [
+   "gentle"
+  ],
+  "17": [
+   "cheerful"
+  ]
+ }
+}

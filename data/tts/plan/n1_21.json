@@ -1,0 +1,47 @@
+{
+ "ep": "n1_21",
+ "cast": {
+  "B": "woman_y"
+ },
+ "turns": {
+  "1": [
+   "annoyed"
+  ],
+  "2": [
+   "sad"
+  ],
+  "3": [
+   "annoyed"
+  ],
+  "4": [
+   "flustered"
+  ],
+  "5": [
+   "sad"
+  ],
+  "6": [
+   "annoyed"
+  ],
+  "7": [
+   "surprised"
+  ],
+  "8": [
+   "flustered"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "shy"
+  ],
+  "11": [
+   "surprised"
+  ],
+  "12": [
+   "teasing"
+  ],
+  "13": [
+   "amused"
+  ]
+ }
+}

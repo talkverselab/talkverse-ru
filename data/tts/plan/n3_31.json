@@ -1,0 +1,56 @@
+{
+ "ep": "n3_31",
+ "cast": {
+  "B": "dima"
+ },
+ "turns": {
+  "1": [
+   "polite"
+  ],
+  "2": [
+   "polite"
+  ],
+  "3": [
+   "worried"
+  ],
+  "4": [
+   "polite"
+  ],
+  "5": [
+   "polite"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "surprised"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "cheerful"
+  ],
+  "10": [
+   "polite"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "gentle"
+  ],
+  "13": [
+   "surprised"
+  ],
+  "14": [
+   "cheerful"
+  ],
+  "15": [
+   "gentle"
+  ],
+  "16": [
+   "teasing"
+  ]
+ }
+}

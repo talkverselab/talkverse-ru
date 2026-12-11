@@ -1,0 +1,50 @@
+{
+ "ep": "n1_25",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "excited"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "sad"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "sad"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "surprised"
+  ],
+  "8": [
+   "teasing"
+  ],
+  "9": [
+   "tsukkomi"
+  ],
+  "10": [
+   "surprised"
+  ],
+  "11": [
+   "sad"
+  ],
+  "12": [
+   "tsukkomi"
+  ],
+  "13": [
+   "amused"
+  ],
+  "14": [
+   "excited"
+  ]
+ }
+}

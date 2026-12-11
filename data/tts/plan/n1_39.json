@@ -1,0 +1,50 @@
+{
+ "ep": "n1_39",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "gentle"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "neutral"
+  ],
+  "4": [
+   "annoyed"
+  ],
+  "5": [
+   "worried"
+  ],
+  "6": [
+   "annoyed"
+  ],
+  "7": [
+   "flustered"
+  ],
+  "8": [
+   "annoyed"
+  ],
+  "9": [
+   "flustered"
+  ],
+  "10": [
+   "annoyed"
+  ],
+  "11": [
+   "flustered"
+  ],
+  "12": [
+   "shout"
+  ],
+  "13": [
+   "gentle"
+  ],
+  "14": [
+   "amused"
+  ]
+ }
+}

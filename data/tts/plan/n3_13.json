@@ -1,0 +1,62 @@
+{
+ "ep": "n3_13",
+ "cast": {
+  "B": "woman_y"
+ },
+ "turns": {
+  "1": [
+   "excited"
+  ],
+  "2": [
+   "excited"
+  ],
+  "3": [
+   "shy"
+  ],
+  "4": [
+   "excited"
+  ],
+  "5": [
+   "cheerful"
+  ],
+  "6": [
+   "surprised"
+  ],
+  "7": [
+   "amused"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "teasing"
+  ],
+  "10": [
+   "surprised"
+  ],
+  "11": [
+   "amused"
+  ],
+  "12": [
+   "teasing"
+  ],
+  "13": [
+   "amused"
+  ],
+  "14": [
+   "surprised"
+  ],
+  "15": [
+   "shy"
+  ],
+  "16": [
+   "excited"
+  ],
+  "17": [
+   "teasing"
+  ],
+  "18": [
+   "tsukkomi"
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "ep": "n1_08",
+ "cast": {
+  "B": "katya"
+ },
+ "turns": {
+  "1": [
+   "annoyed"
+  ],
+  "2": [
+   "neutral"
+  ],
+  "3": [
+   "annoyed"
+  ],
+  "4": [
+   "gentle"
+  ],
+  "5": [
+   "tsukkomi"
+  ],
+  "6": [
+   "flustered"
+  ],
+  "7": [
+   "teasing"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "amused"
+  ],
+  "11": [
+   "shout"
+  ],
+  "12": [
+   "teasing"
+  ],
+  "13": [
+   "flustered"
+  ],
+  "14": [
+   "teasing"
+  ]
+ }
+}

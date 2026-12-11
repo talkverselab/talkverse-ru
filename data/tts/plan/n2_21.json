@@ -1,0 +1,59 @@
+{
+ "ep": "n2_21",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "shy"
+  ],
+  "2": [
+   "worried"
+  ],
+  "3": [
+   "shy"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "sad"
+  ],
+  "6": [
+   "teasing"
+  ],
+  "7": [
+   "shy"
+  ],
+  "8": [
+   "teasing"
+  ],
+  "9": [
+   "gentle"
+  ],
+  "10": [
+   "neutral"
+  ],
+  "11": [
+   "worried"
+  ],
+  "12": [
+   "amused"
+  ],
+  "13": [
+   "annoyed"
+  ],
+  "14": [
+   "teasing"
+  ],
+  "15": [
+   "tsukkomi"
+  ],
+  "16": [
+   "amused"
+  ],
+  "17": [
+   "cheerful"
+  ]
+ }
+}

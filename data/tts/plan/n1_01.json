@@ -1,0 +1,50 @@
+{
+ "ep": "n1_01",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "flustered"
+  ],
+  "2": [
+   "gentle"
+  ],
+  "3": [
+   "cheerful"
+  ],
+  "4": [
+   "cheerful"
+  ],
+  "5": [
+   "polite"
+  ],
+  "6": [
+   "cheerful"
+  ],
+  "7": [
+   "worried"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "gentle"
+  ],
+  "10": [
+   "surprised"
+  ],
+  "11": [
+   "gentle"
+  ],
+  "12": [
+   "surprised"
+  ],
+  "13": [
+   "amused"
+  ],
+  "14": [
+   "cheerful"
+  ]
+ }
+}

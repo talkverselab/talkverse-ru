@@ -3,6 +3,7 @@
   <venv>/bin/python tools/tts/run_all.py <작업폴더> [묶음 크기=12] [편id...]   끝난 편은 <작업폴더>/done.txt 에 적히고 다시 돌리면 건너뛴다.
   <venv>/bin/python tools/tts/run_all.py <작업폴더> --refs [편id...]            참고 음성만 만든다.
 작업폴더 = ~/tts_work/ru.
+TTS_ENGINE=vox = 문장도 2060 VoxCPM2(참고 음성 복제)로 — 3090 안 씀(de 369aed4 와 같음, 12-11 사용자 문법 창 「VoxCPM 회화 음성 맡아서」). <작업폴더>/PAUSE 면 묶음 경계에서 멈춤.
 PC 쪽은 작업 스케줄러 'TTS job 2060'(run_job.sh)이 돈다 — 참고 음성 2060, 문장 3090. 중간에 멈춰도 있는 파일은 건너뛰고 이어서 한다."""
 import glob, json, os, subprocess, sys, time
 import ttslib as L
@@ -11,6 +12,7 @@ G = []; work = sys.argv[1]; REFS = sys.argv[2:3] == ['--refs']
 A = sys.argv[3:] if REFS else sys.argv[2:]
 N = int(A.pop(0)) if A and A[0].isdigit() else 12
 os.makedirs(f'{work}/job', exist_ok=True); os.makedirs(f'{work}/wav', exist_ok=True)
+ENGINE = os.environ.get('TTS_ENGINE', 'moss')
 TRIES = int(os.environ.get('TTS_TRIES', 3))   # 재생성 횟수(L0 는 2)
 log = lambda *a: print(time.strftime('%H:%M:%S'), *a, flush=True)
 
@@ -23,6 +25,8 @@ def pc_run(name='moss_jobs.json'):
     """작업 스케줄러를 돌리고 끝날 때까지 기다린다. name = 이번에 보낼 작업 파일(다른 쪽 작업 파일은 PC 에서 지운다)."""
     while 'Ready' not in sh('ssh', PC, "(Get-ScheduledTask -TaskName 'TTS job 2060').State", check=False).stdout:
         time.sleep(30)                     # 앞선 작업(참고 음성 등)이 끝날 때까지
+    if ENGINE == 'vox' and name == 'moss_jobs.json':   # 같은 목록(out·text·reference)을 VoxCPM2 가 읽는다
+        os.replace(f'{work}/job/moss_jobs.json', f'{work}/job/vox_jobs.json'); name = 'vox_jobs.json'
     other = 'vox_jobs.json' if name == 'moss_jobs.json' else 'moss_jobs.json'
     sh('scp', '-q', f'{work}/job/{name}', f'{PC}:D:/tts_test/job/')
     sh('ssh', PC, f"Remove-Item D:\\tts_test\\job\\{other} -ErrorAction SilentlyContinue; Start-ScheduledTask -TaskName 'TTS job 2060'")
@@ -65,7 +69,11 @@ log('남은 편', len(ids))
 if ids:
     make_refs(ids)                         # 빠진 참고 음성이 있으면 문장 생성이 첫 조각에서 멈춘다
 for i in range(0, len(ids), N):
+    while os.path.exists(f'{work}/PAUSE'):
+        time.sleep(30)
     eps = ids[i:i + N]
+    if ENGINE == 'vox' and os.path.exists(f'{work}/job/vox_jobs.json'):
+        os.remove(f'{work}/job/vox_jobs.json')
     if os.path.exists(f'{work}/job/moss_jobs.json'):
         os.remove(f'{work}/job/moss_jobs.json')
     sh(sys.executable, f'{HERE}/make_jobs.py', *G, f'{work}/job', *eps); pc_run()

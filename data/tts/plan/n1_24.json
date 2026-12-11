@@ -1,0 +1,47 @@
+{
+ "ep": "n1_24",
+ "cast": {
+  "B": "woman_y"
+ },
+ "turns": {
+  "1": [
+   "worried"
+  ],
+  "2": [
+   "gentle"
+  ],
+  "3": [
+   "sad"
+  ],
+  "4": [
+   "teasing"
+  ],
+  "5": [
+   "worried"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "shout"
+  ],
+  "8": [
+   "gentle"
+  ],
+  "9": [
+   "shy"
+  ],
+  "10": [
+   "amused"
+  ],
+  "11": [
+   "worried"
+  ],
+  "12": [
+   "cheerful"
+  ],
+  "13": [
+   "cheerful"
+  ]
+ }
+}

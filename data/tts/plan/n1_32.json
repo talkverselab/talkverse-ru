@@ -1,0 +1,47 @@
+{
+ "ep": "n1_32",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "polite"
+  ],
+  "3": [
+   "cheerful"
+  ],
+  "4": [
+   "polite"
+  ],
+  "5": [
+   "shy"
+  ],
+  "6": [
+   "amused"
+  ],
+  "7": [
+   "surprised"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "excited"
+  ],
+  "10": [
+   "excited"
+  ],
+  "11": [
+   "cheerful"
+  ],
+  "12": [
+   "polite"
+  ],
+  "13": [
+   "amused"
+  ]
+ }
+}

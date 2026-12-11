@@ -1,0 +1,62 @@
+{
+ "ep": "n2_02",
+ "cast": {
+  "B": "katya"
+ },
+ "turns": {
+  "1": [
+   "shy"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "shy"
+  ],
+  "4": [
+   "teasing"
+  ],
+  "5": [
+   "flustered"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "shy"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "sad"
+  ],
+  "10": [
+   "gentle"
+  ],
+  "11": [
+   "surprised"
+  ],
+  "12": [
+   "shy"
+  ],
+  "13": [
+   "surprised"
+  ],
+  "14": [
+   "teasing"
+  ],
+  "15": [
+   "excited"
+  ],
+  "16": [
+   "amused"
+  ],
+  "17": [
+   "cheerful"
+  ],
+  "18": [
+   "gentle"
+  ]
+ }
+}

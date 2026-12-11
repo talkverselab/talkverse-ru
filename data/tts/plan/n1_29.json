@@ -1,0 +1,50 @@
+{
+ "ep": "n1_29",
+ "cast": {
+  "B": "katya"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "flustered"
+  ],
+  "3": [
+   "teasing"
+  ],
+  "4": [
+   "teasing"
+  ],
+  "5": [
+   "amused"
+  ],
+  "6": [
+   "shy"
+  ],
+  "7": [
+   "excited"
+  ],
+  "8": [
+   "shy"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "shy"
+  ],
+  "11": [
+   "amused"
+  ],
+  "12": [
+   "teasing"
+  ],
+  "13": [
+   "flustered"
+  ],
+  "14": [
+   "teasing"
+  ]
+ }
+}

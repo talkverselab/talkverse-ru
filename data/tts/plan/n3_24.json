@@ -1,0 +1,56 @@
+{
+ "ep": "n3_24",
+ "cast": {
+  "B": "woman_m"
+ },
+ "turns": {
+  "1": [
+   "worried"
+  ],
+  "2": [
+   "annoyed"
+  ],
+  "3": [
+   "flustered"
+  ],
+  "4": [
+   "gentle"
+  ],
+  "5": [
+   "surprised"
+  ],
+  "6": [
+   "worried"
+  ],
+  "7": [
+   "shy"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "tsukkomi"
+  ],
+  "10": [
+   "gentle"
+  ],
+  "11": [
+   "polite"
+  ],
+  "12": [
+   "neutral"
+  ],
+  "13": [
+   "cheerful"
+  ],
+  "14": [
+   "teasing"
+  ],
+  "15": [
+   "worried"
+  ],
+  "16": [
+   "amused"
+  ]
+ }
+}

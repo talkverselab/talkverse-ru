@@ -1,0 +1,62 @@
+{
+ "ep": "n3_15",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "worried"
+  ],
+  "2": [
+   "neutral"
+  ],
+  "3": [
+   "sad"
+  ],
+  "4": [
+   "amused"
+  ],
+  "5": [
+   "annoyed"
+  ],
+  "6": [
+   "tsukkomi"
+  ],
+  "7": [
+   "shy"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "excited"
+  ],
+  "10": [
+   "teasing"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "neutral"
+  ],
+  "13": [
+   "neutral"
+  ],
+  "14": [
+   "surprised"
+  ],
+  "15": [
+   "flustered"
+  ],
+  "16": [
+   "annoyed"
+  ],
+  "17": [
+   "shy"
+  ],
+  "18": [
+   "amused"
+  ]
+ }
+}

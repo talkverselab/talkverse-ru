@@ -1,0 +1,59 @@
+{
+ "ep": "n2_05",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "worried"
+  ],
+  "3": [
+   "neutral"
+  ],
+  "4": [
+   "worried"
+  ],
+  "5": [
+   "gentle"
+  ],
+  "6": [
+   "sad"
+  ],
+  "7": [
+   "teasing"
+  ],
+  "8": [
+   "annoyed"
+  ],
+  "9": [
+   "amused"
+  ],
+  "10": [
+   "worried"
+  ],
+  "11": [
+   "worried"
+  ],
+  "12": [
+   "excited"
+  ],
+  "13": [
+   "surprised"
+  ],
+  "14": [
+   "surprised"
+  ],
+  "15": [
+   "teasing"
+  ],
+  "16": [
+   "excited"
+  ],
+  "17": [
+   "teasing"
+  ]
+ }
+}

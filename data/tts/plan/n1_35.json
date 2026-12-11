@@ -1,0 +1,44 @@
+{
+ "ep": "n1_35",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "annoyed"
+  ],
+  "3": [
+   "gentle"
+  ],
+  "4": [
+   "neutral"
+  ],
+  "5": [
+   "neutral"
+  ],
+  "6": [
+   "surprised"
+  ],
+  "7": [
+   "annoyed"
+  ],
+  "8": [
+   "cheerful"
+  ],
+  "9": [
+   "cheerful"
+  ],
+  "10": [
+   "annoyed"
+  ],
+  "11": [
+   "teasing"
+  ],
+  "12": [
+   "teasing"
+  ]
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "ep": "n1_22",
+ "cast": {
+  "B": "anya"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "cheerful"
+  ],
+  "3": [
+   "teasing"
+  ],
+  "4": [
+   "amused"
+  ],
+  "5": [
+   "annoyed"
+  ],
+  "6": [
+   "shy"
+  ],
+  "7": [
+   "worried"
+  ],
+  "8": [
+   "excited"
+  ],
+  "9": [
+   "surprised"
+  ],
+  "10": [
+   "cheerful"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "flustered"
+  ],
+  "13": [
+   "amused"
+  ]
+ }
+}

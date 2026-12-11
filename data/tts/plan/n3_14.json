@@ -1,0 +1,65 @@
+{
+ "ep": "n3_14",
+ "cast": {
+  "B": "anya"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "gentle"
+  ],
+  "3": [
+   "teasing"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "excited"
+  ],
+  "6": [
+   "teasing"
+  ],
+  "7": [
+   "teasing"
+  ],
+  "8": [
+   "annoyed"
+  ],
+  "9": [
+   "amused"
+  ],
+  "10": [
+   "teasing"
+  ],
+  "11": [
+   "neutral"
+  ],
+  "12": [
+   "worried"
+  ],
+  "13": [
+   "shout"
+  ],
+  "14": [
+   "amused"
+  ],
+  "15": [
+   "flustered"
+  ],
+  "16": [
+   "teasing"
+  ],
+  "17": [
+   "shy"
+  ],
+  "18": [
+   "gentle"
+  ],
+  "19": [
+   "shy"
+  ]
+ }
+}

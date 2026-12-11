@@ -1,0 +1,62 @@
+{
+ "ep": "n3_12",
+ "cast": {
+  "B": "man_y"
+ },
+ "turns": {
+  "1": [
+   "polite"
+  ],
+  "2": [
+   "cheerful"
+  ],
+  "3": [
+   "polite"
+  ],
+  "4": [
+   "surprised"
+  ],
+  "5": [
+   "polite"
+  ],
+  "6": [
+   "annoyed"
+  ],
+  "7": [
+   "gentle"
+  ],
+  "8": [
+   "cheerful"
+  ],
+  "9": [
+   "polite"
+  ],
+  "10": [
+   "shy"
+  ],
+  "11": [
+   "gentle"
+  ],
+  "12": [
+   "polite"
+  ],
+  "13": [
+   "cheerful"
+  ],
+  "14": [
+   "surprised"
+  ],
+  "15": [
+   "amused"
+  ],
+  "16": [
+   "tsukkomi"
+  ],
+  "17": [
+   "teasing"
+  ],
+  "18": [
+   "amused"
+  ]
+ }
+}

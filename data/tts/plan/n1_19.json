@@ -1,0 +1,50 @@
+{
+ "ep": "n1_19",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "excited"
+  ],
+  "2": [
+   "surprised"
+  ],
+  "3": [
+   "worried"
+  ],
+  "4": [
+   "gentle"
+  ],
+  "5": [
+   "amused"
+  ],
+  "6": [
+   "neutral"
+  ],
+  "7": [
+   "neutral"
+  ],
+  "8": [
+   "surprised"
+  ],
+  "9": [
+   "gentle"
+  ],
+  "10": [
+   "annoyed"
+  ],
+  "11": [
+   "excited"
+  ],
+  "12": [
+   "excited"
+  ],
+  "13": [
+   "teasing"
+  ],
+  "14": [
+   "amused"
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "ep": "n2_28",
+ "cast": {
+  "B": "misha"
+ },
+ "turns": {
+  "1": [
+   "cheerful"
+  ],
+  "2": [
+   "worried"
+  ],
+  "3": [
+   "neutral"
+  ],
+  "4": [
+   "tsukkomi"
+  ],
+  "5": [
+   "excited"
+  ],
+  "6": [
+   "shout"
+  ],
+  "7": [
+   "teasing"
+  ],
+  "8": [
+   "worried"
+  ],
+  "9": [
+   "teasing"
+  ],
+  "10": [
+   "annoyed"
+  ],
+  "11": [
+   "cheerful"
+  ],
+  "12": [
+   "sad"
+  ],
+  "13": [
+   "gentle"
+  ],
+  "14": [
+   "amused"
+  ],
+  "15": [
+   "surprised"
+  ],
+  "16": [
+   "teasing"
+  ],
+  "17": [
+   "amused"
+  ]
+ }
+}

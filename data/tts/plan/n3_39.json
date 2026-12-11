@@ -1,0 +1,56 @@
+{
+ "ep": "n3_39",
+ "cast": {
+  "B": "anya"
+ },
+ "turns": {
+  "1": [
+   "surprised"
+  ],
+  "2": [
+   "excited"
+  ],
+  "3": [
+   "amused"
+  ],
+  "4": [
+   "teasing"
+  ],
+  "5": [
+   "shout"
+  ],
+  "6": [
+   "worried"
+  ],
+  "7": [
+   "flustered"
+  ],
+  "8": [
+   "amused"
+  ],
+  "9": [
+   "tsukkomi"
+  ],
+  "10": [
+   "teasing"
+  ],
+  "11": [
+   "surprised"
+  ],
+  "12": [
+   "gentle"
+  ],
+  "13": [
+   "flustered"
+  ],
+  "14": [
+   "annoyed"
+  ],
+  "15": [
+   "teasing"
+  ],
+  "16": [
+   "amused"
+  ]
+ }
+}
