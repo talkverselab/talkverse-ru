@@ -67,7 +67,9 @@ void main() {
     final svc = DialogueService.instance;
     int free(String r) => svc.list(region: r).where(Entitlement.dialogueFree).length;
     expect(free('R0'), svc.count('R0'));
-    expect(free('R1'), 8); // 처음 15편의 절반(사용자 12-03) — 뒤에 더한 새 편은 무료가 아님
+    // 처음 15편의 절반(사용자 12-03) — 뒤에 더한 새 편은 무료가 아님. 토크버스 필수 회화(series)는 따로 전부 무료(12-14)
+    expect(svc.list(region: 'R1').where((d) => !d.essential).where(Entitlement.dialogueFree).length, 8);
+    expect(svc.essentials.every(Entitlement.dialogueFree), isTrue);
     for (final r in ['R2', 'R3', 'R4']) {
       expect(free(r), 5, reason: r);
     }

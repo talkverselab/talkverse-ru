@@ -96,7 +96,16 @@ class Dialogue {
     required this.turns,
     this.art,
     this.free = false,
+    this.series = '',
   });
+
+  /// 묶음 이름(편 파일의 `series`, 서버 원고) — 「토크버스 필수 회화」 편은 회화 목록 맨 위 줄에 「★ 필수」 뱃지와 함께 보인다.
+  /// 편 id 를 코드에 두지 않는다: 서버 원고에서 series 를 붙이거나 빼면 빌드 없이 목록이 바뀐다(2026-12-14).
+  final String series;
+  bool get essential => series.isNotEmpty;
+
+  /// 지금 쓰는 묶음 이름 — 화면 문구 번역 묶음에 넣으려고 적어 둔다(extract_ui 가 뽑음). 목록은 편 파일의 series 를 그대로 보인다.
+  static const kEssentialSeries = '토크버스 필수 회화';
 
   /// 새 회화 편 파일(`assets/data/dialogues/R<급>/<주제>/<편id>.json`, 2026-11-18).
   factory Dialogue.fromJson(Map<String, dynamic> j) {
@@ -114,6 +123,7 @@ class Dialogue {
       turns: ((j['turns'] as List?) ?? const []).map((t) => DialogueTurn.fromL1(t as Map<String, dynamic>)).toList(),
       art: j['art'] as String?,
       free: j['free'] == true || j['kind'] == 'custom', // 맞춤 회화는 만든 사람 것 — 한도는 맞춤 회화 쪽에서 센다
+      series: j['series'] as String? ?? '',
     );
   }
 
@@ -248,6 +258,9 @@ class DialogueService {
   }
 
   Dialogue? byId(String id) => _all.where((d) => d.id == id).firstOrNull;
+
+  /// 「토크버스 필수 회화」 편(서버 원고의 series 가 붙은 편) — 편 id 순.
+  List<Dialogue> get essentials => _all.where((d) => d.essential).toList()..sort((a, b) => a.id.compareTo(b.id));
   List<Dialogue> get all => List.unmodifiable(_all);
   List<String> get regions => _all.map((d) => d.region).toSet().toList()..sort();
 

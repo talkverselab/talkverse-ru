@@ -68,6 +68,12 @@ class _DialogueHomeScreenState extends State<DialogueHomeScreen> {
           : ListView(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset(context)),
               children: [
+                // 토크버스 필수 회화 — 목록 맨 위 줄(서버 원고의 series 로 정해짐)
+                if (svc.essentials.isNotEmpty) ...[
+                  _EssentialHeader(series: svc.essentials.first.series),
+                  for (final d in svc.essentials) _EssentialRow(d: d),
+                  const SizedBox(height: 10),
+                ],
                 const _TodayCut(),
                 const SizedBox(height: 10),
                 for (final lv in svc.regions)
@@ -127,6 +133,56 @@ class _TodayCut extends StatelessWidget {
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cut, const SizedBox(height: 10), info]),
     );
   }
+}
+
+class _EssentialHeader extends StatelessWidget {
+  final String series;
+  const _EssentialHeader({required this.series});
+  @override
+  Widget build(BuildContext context) => Padding(
+        key: const ValueKey('essential-header'),
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+        child: Row(children: [
+          const _EssentialBadge(),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr(series), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppColors.sumi))),
+        ]),
+      );
+}
+
+class _EssentialBadge extends StatelessWidget {
+  const _EssentialBadge();
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: AppColors.beni, borderRadius: BorderRadius.circular(10)),
+        child: Text('★ ${tr('필수')}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white)),
+      );
+}
+
+class _EssentialRow extends StatelessWidget {
+  final Dialogue d;
+  const _EssentialRow({required this.d});
+  @override
+  Widget build(BuildContext context) => Container(
+        key: ValueKey('essential-${d.id}'),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(color: AppColors.washi, border: Border.all(color: AppColors.beni.withValues(alpha: 0.45)), borderRadius: BorderRadius.circular(14), boxShadow: kCardShadow),
+        child: Material(
+          color: Colors.transparent,
+          child: ListTile(
+            onTap: () async {
+              if (await Entitlement.unlock(context, Entitlement.dialogueFree(d)) && context.mounted) openPane(context, (_) => DialogueScreen(dialogue: d));
+            },
+            leading: Text(d.emoji, style: const TextStyle(fontSize: 24)),
+            title: Text(tr(d.title), maxLines: 2, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.sumi)),
+            subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Row(children: [const _EssentialBadge(), const SizedBox(width: 6), Text(trf('{0}턴', [d.turns.length]), style: const TextStyle(fontSize: 11, color: AppColors.muted))])),
+            trailing: !Entitlement.dialogueFree(d) && !Entitlement.premium
+                ? const Icon(Icons.lock_outline, size: 18, color: AppColors.muted)
+                : const Icon(Icons.chevron_right, color: AppColors.muted),
+          ),
+        ),
+      );
 }
 
 class _LevelHeader extends StatelessWidget {

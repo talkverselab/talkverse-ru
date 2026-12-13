@@ -877,6 +877,31 @@
    "title": "첫 출근"
   },
   {
+   "page": "tv_01",
+   "tier": "free",
+   "title": "숫자 외우기 · 번호 좀 알려 줘"
+  },
+  {
+   "page": "tv_02",
+   "tier": "free",
+   "title": "시간 읽기 · 지금 몇 시야?"
+  },
+  {
+   "page": "tv_03",
+   "tier": "free",
+   "title": "요일 · 언제 시간 돼?"
+  },
+  {
+   "page": "tv_04",
+   "tier": "free",
+   "title": "돈 · 얼마예요?"
+  },
+  {
+   "page": "tv_05",
+   "tier": "free",
+   "title": "큰 숫자 · 집세가 얼마예요?"
+  },
+  {
    "page": "grammar/lesson1",
    "tier": "free",
    "title": "러시아어 단계별 예문"
