@@ -54,20 +54,11 @@ adb -s R3CY20HDN2K install --user 0 -r <apk>
 
 ## 2. 배포 흐름
 
-- `master`(또는 기본 브랜치) 푸시 → GitHub Actions(`.github/workflows/release.yml`)가
-  서명된 APK와 `latest.json`을 `latest` 릴리스에 올린다.
-- **빌드 번호 = 워크플로 실행 번호**(`--build-number=${{ github.run_number }}`).
-  앱은 자기 빌드 번호와 `latest.json`의 `build`를 견주어 새 빌드를 판단한다.
-  로컬 `flutter build apk`로 만든 APK는 pubspec의 작은 번호를 써서 앱이 늘 "새 빌드 있음"으로 보인다 — 정상.
-- `**.md`만 고친 푸시는 빌드하지 않는다(`paths-ignore`). 헛된 업데이트 알림 방지.
-- **폰 업데이트**: 앱 → 설정(프로필) 화면 → **「앱 업데이트」** → 내려받아 설치. 케이블·adb 불필요.
-  첫 설치 때 「출처를 알 수 없는 앱 설치」 허용이 한 번 필요하다(안드로이드 강제).
-
-관련 파일: `lib/services/update_service.dart`, `lib/screens/update_screen.dart`,
-`android/app/src/main/kotlin/**/MainActivity.kt`(설치 메서드 채널),
-`android/app/src/main/res/xml/file_paths.xml`, `.github/workflows/release.yml`
-
-구현 안내서: https://github.com/talkverselab/talkverse-th/blob/master/docs/in-app-update-via-github.md
+- **2026-12-13 앱 안 자체 업데이트를 뺐다**(외부 리뷰 · Play 정책): `REQUEST_INSTALL_PACKAGES` 권한(`tools:node="remove"`), FileProvider·`file_paths.xml`,
+  `update_service.dart`·`update_screen.dart`, MainActivity 설치 채널. MainActivity 에는 마이크 권한 「설정 열기」 채널(`talkverse/settings`)만 남았다.
+  폰 설치·업데이트 = Zealot(§8) · 스토어. 다시 넣지 말 것.
+- `master` 푸시 → GitHub Actions(`.github/workflows/release.yml`)가 서명된 APK 를 `latest` 릴리스에 올리는 흐름은 남아 있다(앱이 읽지는 않음).
+- 출시 빌드는 `android/key.properties` 가 없으면 멈춘다(디버그 키 폴백 없음, 2026-12-13). Gradle 9.3.1 · AGP 9.1.1 · Kotlin 2.4.0.
 
 ## 3. 리포
 
@@ -120,7 +111,6 @@ adb -s R3CY20HDN2K install --user 0 -r <apk>
   새 화면을 만들 때도 같은 규칙.
 - 글자 확대 상한 1.2배(`main.dart` builder) — 아이폰 Dynamic Type 로 타일이 깨지는 것 방지.
 - iOS 오디오: `TtsService` 와 `AudioService` 가 iOS 에서 재생 카테고리(playback)를 잡는다 — 무음 스위치에서도 소리가 난다. 지우지 말 것.
-- 「앱 업데이트」 타일은 Android 전용(APK 설치 채널). iOS 는 TestFlight 안내 타일이 대신 나온다. `UpdateService.install` 은 Android 에서만 호출.
 
 ## 7. iOS 빌드 — 초안 (2026-09-12)
 

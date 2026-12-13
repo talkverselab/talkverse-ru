@@ -43,6 +43,10 @@ class MapPlace {
   }
 }
 
+/// 지도 장소 이름(map_places.json 의 name) — 화면 문구 묶음에 장소 이름표로 넣으려고 여기 적는다(extract_ui 가 뽑음).
+/// 낱말 뜻풀이(「company, firm」)가 아니라 지도 이름표 번역이 쓰이게 한다(외부 리뷰 12-13). map_places.json 이름을 바꾸면 같이 바꿀 것.
+const kMapPlaceNames = ['아파트', '가게', '카페', '회사', '어학원', '지하철역', '식당', '병원', '공원', '버스 정류장'];
+
 const double _mapAspect = 3 / 2;
 
 /// 동네 지도 — 그린 동네(길·블록·강) 위에 장소 핀을 얹는다. 핀 위 숫자 = 그 장소에서 끝낸 묶음 수.
@@ -53,8 +57,36 @@ class PlaceMap extends StatelessWidget {
   final void Function(MapPlace) onTap;
   const PlaceMap({super.key, required this.places, required this.done, this.total = const {}, required this.onTap});
 
+  /// 이보다 좁으면(폰 세로) 지도를 이 폭으로 그리고 옆으로 민다 — 핀 44pt·이름표가 서로 가리지 않게(de 본보기, 외부 리뷰 12-13).
+  static const _minW = 520.0;
+
   @override
-  Widget build(BuildContext context) => AspectRatio(
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        if (c.maxWidth >= _minW) return _map(context);
+        return Stack(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SizedBox(width: _minW, child: _map(context))),
+          ),
+          // 옆으로 밀면 나머지 장소가 보인다는 표시(글자 없이)
+          Positioned(
+            right: 6,
+            top: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle),
+                  child: const Icon(Icons.chevron_right_rounded, color: AppColors.tinta, size: 22),
+                ),
+              ),
+            ),
+          ),
+        ]);
+      });
+
+  Widget _map(BuildContext context) => AspectRatio(
         aspectRatio: _mapAspect,
         child: Container(
           clipBehavior: Clip.antiAlias,

@@ -25,7 +25,8 @@ void main() {
     await wait(t, 2000);
     // ignore: avoid_print
     print('SHOT:$name');
-    await wait(t, 3000);
+    await binding.takeScreenshot(name);
+    await wait(t, 1000);
   }
 
   testWidgets('review 12-13 shots', timeout: const Timeout(Duration(minutes: 8)), (t) async {
@@ -38,10 +39,15 @@ void main() {
     Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const L0CourseScreen()));
     await wait(t, 4000);
     await shot(t, 'l0_map_en');
+    await t.drag(find.byKey(const ValueKey('l0-map')), const Offset(-300, 0), warnIfMissed: false);
+    await wait(t, 800);
+    await shot(t, 'l0_map_en_right');
     Navigator.of(t.element(find.byType(L0CourseScreen))).pop();
     await wait(t, 1200);
-    PaywallScreen.show(t.element(find.byType(MainScreen, skipOffstage: false).first), examOnly: true);
-    await wait(t, 17000);
-    await shot(t, 'pass_opi_en');
+    if (const bool.fromEnvironment('PAYWALL_SHOT', defaultValue: true)) {
+      PaywallScreen.show(t.element(find.byType(MainScreen, skipOffstage: false).first), examOnly: true);
+      await wait(t, 17000);
+      await shot(t, 'pass_opi_en');
+    }
   });
 }
