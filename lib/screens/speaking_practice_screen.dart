@@ -12,6 +12,10 @@ import '../embed.dart';
 import '../services/ko_reading.dart';
 import '../services/speak_match.dart';
 import '../services/speech_service.dart';
+import '../services/dialogue_service.dart';
+import '../services/dialogue_audio.dart';
+import '../services/entitlement.dart';
+import '../services/learner_prefs.dart';
 import '../services/tts_service.dart';
 import '../widgets/spanish_decor.dart';
 import 'episode_screen.dart';
@@ -43,6 +47,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
   bool _loading = true;
   bool _onlyLearned = false;
   List<_EpItem> _items = [];
+  List<Dialogue> _dlg = []; // 회화 메뉴의 새 회화(열린 편만, 외부 리뷰 12-13)
 
   @override
   void initState() {
@@ -67,8 +72,14 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
       items.add(_EpItem(meta, ep.length, learned, passed3));
     }
     final anyLearned = items.any((e) => e.learned > 0);
+    var dlg = <Dialogue>[];
+    try {
+      await DialogueService.instance.ensureLoaded();
+      dlg = DialogueService.instance.all.where((d) => d.turns.isNotEmpty && !Entitlement.dialogueLocked(d)).toList();
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
+      _dlg = dlg;
       _onlyLearned = anyLearned;
       _items = anyLearned ? items.where((e) => e.learned > 0).toList() : items;
       _loading = false;
@@ -148,6 +159,41 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
                       },
                     ),
                   ),
+                // 회화 메뉴의 새 회화(열린 편) — 옛 묶음만 읽던 것을 넓힘(외부 리뷰 12-13)
+                if (_dlg.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(tr('회화 메뉴의 회화'), style: const TextStyle(fontSize: 12, color: AppColors.tintaLight)),
+                  const SizedBox(height: 8),
+                  for (final d in _dlg)
+                    Card(
+                      color: Colors.white,
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: Text(d.emoji, style: const TextStyle(fontSize: 26)),
+                        title: Text(tr(d.title), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        subtitle: Text(trf('{0}문장', [d.turns.length]), style: const TextStyle(fontSize: 12)),
+                        trailing: const Icon(Icons.mic, color: AppColors.rojo),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SpeakingTestScreen.lines(
+                                title: tr(d.title),
+                                keyId: 'dlg_${d.id}',
+                                stage: _stage,
+                                lines: [
+                                  for (final t in d.turns)
+                                    if (t.tl.isNotEmpty)
+                                      SpeakLine('${t.num}', LearnerPrefs.fill(t.tl), LearnerPrefs.fill(t.ko, ko: true), LearnerPrefs.fill(t.rd, ko: true), say: () => speakTurn(d, t)),
+                                ],
+                              ),
+                            ),
+                          );
+                          _load();
+                        },
+                      ),
+                    ),
+                ],
               ],
             ),
     );
@@ -283,7 +329,28 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
     if (!mounted) return;
     setState(() {});
     if (_turns.isEmpty) return;
+    // 마이크 권한 창 전에 왜 필요한지 한 번 알린다(외부 리뷰 12-13)
+    if (!(prefs.getBool('mic_explained') ?? false)) {
+      if (!mounted) return;
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(tr('마이크를 써요')),
+          content: Text(tr('말한 문장을 듣고 맞았는지 알려 주려면 마이크와 음성 인식 권한이 필요해요. 녹음은 저장하거나 보내지 않아요.')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('나중에'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('계속'))),
+          ],
+        ),
+      );
+      if (go != true) {
+        if (mounted) Navigator.maybePop(context);
+        return;
+      }
+      await prefs.setBool('mic_explained', true);
+    }
     final ok = await SpeechService.instance.init();
+    if (!mounted) return;
     if (!ok) {
       setState(() {
         _phase = _Phase.error;
@@ -423,7 +490,7 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
       body: _turns.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : switch (_phase) {
-              _Phase.error => _message(_error ?? tr('오류')),
+              _Phase.error => _message(_error ?? tr('오류'), retry: true),
               _Phase.batchResult => _resultView(
                   _results.sublist(_results.length - _batch.clamp(0, _results.length)),
                   button: tr('계속'),
@@ -435,10 +502,22 @@ class _SpeakingTestScreenState extends State<SpeakingTestScreen> {
     );
   }
 
-  Widget _message(String text) => Center(
+  Widget _message(String text, {bool retry = false}) => Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Text(text, textAlign: TextAlign.center, style: const TextStyle(height: 1.6)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(height: 1.6)),
+            if (retry) ...[
+              const SizedBox(height: 16),
+              Wrap(spacing: 10, alignment: WrapAlignment.center, children: [
+                OutlinedButton(onPressed: () => SpeechService.openSettings(), child: Text(tr('설정 열기'))),
+                FilledButton(onPressed: () {
+                  setState(() => _phase = _Phase.ready);
+                  _load();
+                }, child: Text(tr('다시 시도'))),
+              ]),
+            ],
+          ]),
         ),
       );
 

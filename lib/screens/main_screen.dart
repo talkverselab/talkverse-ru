@@ -25,7 +25,6 @@ import 'sentence_flashcard_screen.dart';
 import 'speaking_practice_screen.dart';
 import 'progress_screen.dart';
 import 'opi_practice_screen.dart';
-import 'topic_vocab_screen.dart';
 import 'word_flashcard_screen.dart';
 import 'word_freq_screen.dart';
 import '../core/l10n.dart';
@@ -466,10 +465,7 @@ class _MenuGrid extends StatelessWidget {
           builder: (_) => const OpiScreen()),
       ]),
       (tr('참고'), [
-        _MenuItem(label: tr('표현'), sub: 'Выражения', badge: 'E', color: AppColors.rojoLight,
-          builder: (_) => TopicVocabScreen(
-              title: tr('주제별 표현'),
-              asset: 'assets/data/vocab/travel_expressions.json')),
+        // 「표현」은 자료(travel_expressions.json)가 비어 있어 메뉴에서 뺐다 — 채우면 되살린다(외부 리뷰 12-13)
         _MenuItem(label: tr('청크 검색'), sub: 'Поиск', badge: '🔍', color: AppColors.gualdaDeep,
           builder: (_) => const ChunkSearchScreen()),
       ]),

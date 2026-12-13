@@ -10,7 +10,7 @@ import 'purchase.dart';
 /// 무료/유료 구분(일본어앱 방식, 2026-11-09).
 /// `premium` = 기기 제작용 스위치 OR Talkverse 계정 이용권(lang 'ru') OR 이 기기에서 산·복원한 이용권(스토어).
 /// 잠금 범위 = ~/talkverse/PAYWALL_SPEC.md §2(2026-11-23, 회화는 2026-12-03 개정 — 전 언어 베트남어 방식):
-/// 무료 = L0 자주 쓰는 문장 전부 · 회화 편 파일에 `free` 가 붙은 편(왕초보 R0 전부 · L1 절반 · L2~L4 다섯 편씩) · 커리큘럼 1단계 · 문법 1~2스텝 · 언어감각 S5 까지,
+/// 무료 = L0 자주 쓰는 문장 전부 · 회화 편 파일에 `free` 가 붙은 편(왕초보 R0 전부 · L1 8편 · L2~L4 다섯 편씩) · 커리큘럼 1단계 · 문법 1~2스텝 · 언어감각 S5 까지,
 /// 그 밖은 이용권. 회화 편은 편 파일(서버 원고)의 `free`, 커리큘럼·문법·언어감각 한도는 커리큘럼 JSON(서버)의 단계 `free`·`freeSteps`·`freeSenseLevels`, 없으면 기본값.
 /// 잠긴 곳은 숨기지 않고 자물쇠 → 결제 화면.
 class Entitlement {
@@ -32,7 +32,7 @@ class Entitlement {
     (await Prefs.getInstance()).setBool('premium', v);
   }
 
-  static Future<void> showPaywall(BuildContext context) => PaywallScreen.show(context);
+  static Future<void> showPaywall(BuildContext context, {bool examOnly = false}) => PaywallScreen.show(context, examOnly: examOnly);
 
   static CurriculumPlan? get _plan => CurriculumService.instance.plan;
 

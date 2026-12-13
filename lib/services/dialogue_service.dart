@@ -80,7 +80,7 @@ class Dialogue {
   final List<DialogueTurn> turns;
   final String? art;
 
-  /// 이용권 없이 열리는 편(편 파일의 `free`, 2026-12-03 전 언어 베트남어 방식). 왕초보(R0) 전부 · L1 절반 · L2~L4 다섯 편씩 —
+  /// 이용권 없이 열리는 편(편 파일의 `free`, 2026-12-03 전 언어 베트남어 방식). 왕초보(R0) 전부 · L1 8편 · L2~L4 다섯 편씩 —
   /// 편 파일이 서버 원고라 새 빌드 없이 바꿀 수 있다. 목록은 `data/review/free_episodes_ru.json`.
   final bool free;
   const Dialogue({

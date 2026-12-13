@@ -50,7 +50,7 @@ void main() {
       Purchase.plans = const [Plan('lang_ru_1m', 1, 3900, listKrw: 5500), Plan('lang_ru_life', 0, 65000, listKrw: 92900)];
       await t.pumpWidget(const MaterialApp(home: Scaffold(body: PaywallScreen())));
       await t.pump();
-      expect(find.text('환불 심사 때 이용 기록이 스토어에 제공될 수 있습니다.'), findsOneWidget);
+      expect(find.text('환불은 구입한 스토어의 정책에 따릅니다.'), findsOneWidget);
       expect(find.text('평생 이용권(서비스 운영 기간 동안)'), findsOneWidget);
     });
   });

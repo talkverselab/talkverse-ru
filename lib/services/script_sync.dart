@@ -32,7 +32,7 @@ class ScriptSync {
 
   static const root = 'https://auth.talkverse.uk/art/script/ru';
   static const _kBaseline = 'assets/data/script_rev.json';
-  static const startupWait = Duration(seconds: 15);
+  static const startupWait = Duration(seconds: 4); // 외부 리뷰 12-13: 15초 → 4초, 나머지는 뒤에서
 
   Directory? _testDir;
   Map<String, dynamic>? _testBaseline;

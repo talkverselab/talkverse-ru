@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
+import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../services/script_sync.dart';
 
@@ -19,8 +20,9 @@ class MapPlace {
         name: j['name'] as String,
         topic: j['topic'] as String? ?? '',
         emoji: j['emoji'] as String,
-        x: (j['x'] as num).toDouble(),
-        y: (j['y'] as num).toDouble(),
+        // 그림 지도 자리(ix·iy, 모든 언어 공통 배치)가 있으면 그것, 없으면 옛 코드 지도 자리
+        x: ((j['ix'] ?? j['x']) as num).toDouble(),
+        y: ((j['iy'] ?? j['y']) as num).toDouble(),
         episodes: ((j['episodes'] as List?) ?? const []).cast<String>(),
       );
 
@@ -47,8 +49,9 @@ const double _mapAspect = 3 / 2;
 class PlaceMap extends StatelessWidget {
   final List<MapPlace> places;
   final Map<String, int> done;
+  final Map<String, int> total; // 장소별 묶음 수 — 핀에 「끝낸/전체」
   final void Function(MapPlace) onTap;
-  const PlaceMap({super.key, required this.places, required this.done, required this.onTap});
+  const PlaceMap({super.key, required this.places, required this.done, this.total = const {}, required this.onTap});
 
   @override
   Widget build(BuildContext context) => AspectRatio(
@@ -61,14 +64,20 @@ class PlaceMap extends StatelessWidget {
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 10, offset: const Offset(0, 3))],
           ),
           child: LayoutBuilder(builder: (context, c) {
-            final pin = (c.maxWidth / 10).clamp(34.0, 60.0);
-            return Stack(children: [
-              const Positioned.fill(child: CustomPaint(painter: _TownPainter())),
+            // 핀은 44pt 이상(외부 리뷰 12-13 — 작은 핀·가려진 이름표), 이름표 폭은 핀 간격 안으로
+            final pin = (c.maxWidth / 10).clamp(44.0, 60.0);
+            final label = (c.maxWidth * 0.19).clamp(pin, 140.0);
+            return Stack(clipBehavior: Clip.none, children: [
+              // 그림 지도(서버의 러시아 동네 그림, L0_MAP_GUIDE 12-13). 못 읽으면 코드로 그린 동네.
+              Positioned.fill(
+                child: Image.asset('assets/images/map/l0_town.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => const CustomPaint(painter: _TownPainter())),
+              ),
               for (final p in places)
                 Positioned(
-                  left: p.x * c.maxWidth - pin / 2,
-                  top: p.y * c.maxHeight - pin * 0.75,
-                  child: _Pin(place: p, size: pin, done: done[p.id] ?? 0, onTap: () => onTap(p)),
+                  left: (p.x * c.maxWidth - label / 2).clamp(0.0, c.maxWidth - label),
+                  top: (p.y * c.maxHeight - pin * 0.9).clamp(0.0, c.maxHeight - pin - 18),
+                  width: label,
+                  child: _Pin(place: p, size: pin, done: done[p.id] ?? 0, total: total[p.id] ?? 0, onTap: () => onTap(p)),
                 ),
             ]);
           }),
@@ -135,14 +144,14 @@ class _TownPainter extends CustomPainter {
 class _Pin extends StatelessWidget {
   final MapPlace place;
   final double size;
-  final int done;
+  final int done, total;
   final VoidCallback onTap;
-  const _Pin({required this.place, required this.size, required this.done, required this.onTap});
+  const _Pin({required this.place, required this.size, required this.done, this.total = 0, required this.onTap});
 
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: place.name,
+        label: tr(place.name),
         child: GestureDetector(
           key: ValueKey('map-pin-${place.id}'),
           onTap: onTap,
@@ -160,14 +169,14 @@ class _Pin extends StatelessWidget {
                 ),
                 child: Text(place.emoji, style: TextStyle(fontSize: size * 0.46)),
               ),
-              if (done > 0)
+              if (total > 0 || done > 0)
                 Positioned(
-                  right: -4,
+                  right: -8,
                   top: -4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: AppColors.matcha, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 1.5)),
-                    child: Text('$done', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white)),
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(color: done > 0 ? AppColors.matcha : AppColors.muted, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 1.5)),
+                    child: Text(total > 0 ? '$done/$total' : '$done', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white)),
                   ),
                 ),
             ]),
@@ -175,7 +184,10 @@ class _Pin extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(10)),
-              child: Text(place.name, style: TextStyle(fontSize: (size * 0.24).clamp(10.0, 13.0), fontWeight: FontWeight.w800, color: AppColors.tinta)),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(tr(place.name), maxLines: 1, softWrap: false, style: TextStyle(fontSize: (size * 0.24).clamp(10.0, 13.0), fontWeight: FontWeight.w800, color: AppColors.tinta)),
+              ),
             ),
           ]),
         ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
+import 'package:url_launcher/url_launcher.dart';
 import '../core/tr_text.dart';
 
 import '../core/l10n.dart';
@@ -168,7 +169,7 @@ class _Form extends StatelessWidget {
           const Text('✨', style: TextStyle(fontSize: 22)),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(tr('주제·상황·레벨을 고르면 나만의 회화 1편을 만들어 드려요. 완성까지 몇 분 걸리고, 첫 1편은 무료예요.'),
+            child: Text('${tr('주제·상황·레벨을 고르면 나만의 회화 1편을 만들어 드려요. 완성까지 몇 분 걸리고, 첫 1편은 무료예요.')}\n${tr('입력한 상황과 이름은 회화를 만들려고 서버(talkverse.uk)로 보냅니다. 두 번째 편부터는 이용권과 로그인이 필요해요.')}',
                 style: const TextStyle(fontSize: 12.5, color: AppColors.sumi, height: 1.45)),
           ),
         ]),
@@ -353,7 +354,18 @@ class _Row extends StatelessWidget {
           ]),
         ),
         trailing: item.isReady
-            ? const Icon(Icons.chevron_right, color: AppColors.muted)
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                // AI 가 쓴 회화에 문제가 있으면 알리기(외부 리뷰 12-13) — 방침 페이지의 연락처로 메일
+                IconButton(
+                  tooltip: tr('문제 신고'),
+                  icon: const Icon(Icons.flag_outlined, size: 18, color: AppColors.muted),
+                  onPressed: () => launchUrl(Uri(scheme: 'mailto', path: 'talkverse.lab@gmail.com', queryParameters: {
+                    'subject': '[ru] custom script report ${item.id}',
+                    'body': tr('어떤 점이 문제인지 적어 주세요.'),
+                  })),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.muted),
+              ])
             : item.isWorking
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ai))
                 : IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close, size: 18, color: AppColors.muted), onPressed: onRemove),

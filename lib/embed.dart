@@ -1,6 +1,10 @@
 import 'widgets/cum_word_text.dart';
 import 'package:flutter/material.dart';
 import 'services/tts_service.dart';
+import 'services/audio_service.dart';
+import 'services/dialogue_audio.dart';
+import 'services/speech_service.dart';
+import 'core/display_feature_inset.dart';
 
 import 'services/usage.dart';
 import 'core/embed_env.dart';
@@ -37,12 +41,17 @@ Future<void> embedInit({bool standalone = false}) async {
   embedded = !standalone;
   WidgetsFlutterBinding.ensureInitialized();
   appDb = AppDatabase();
-  await SeedLoader(appDb).seedIfNeeded();
+  try {
+    await SeedLoader(appDb).seedIfNeeded();
+  } catch (e) {
+    debugPrint('seed failed $e'); // 기본 자료 넣기 실패로 첫 화면에서 멈추지 않게(외부 리뷰 12-13) — 다음 실행 때 다시 넣는다
+  }
+  WidgetsBinding.instance.addObserver(_PauseMedia()); // 앱이 뒤로 가면 소리·마이크 멈춤(외부 리뷰 12-13)
   await KoReadingPrefs.load();
   await LearnerPrefs.load();
   await CumWordPrefs.load(); // 회화 「누적 단어 포함」(VI_STANDARD 2-6)
   await AchievementService.instance.load();
-  // 회화 원고 서버 판 — 켤 때마다 무조건 확인(일본어앱 빌드 114). 15초 넘으면 앱을 열고 뒤에서 마저 받는다.
+  // 회화 원고 서버 판 — 켤 때마다 무조건 확인(일본어앱 빌드 114). 4초 넘으면 앱을 열고 뒤에서 마저 받는다(외부 리뷰 12-13: 첫 화면을 오래 막지 않음).
   try {
     await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
   } catch (_) {}
@@ -92,7 +101,8 @@ class RussianUniverseApp extends StatelessWidget {
         // 아이폰 Dynamic Type·갤럭시 글자 크기 설정이 커도 타일이 깨지지 않게 1.2배까지만
         builder: (context, child) {
           final mq = MediaQuery.of(context);
-          return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: child ?? const SizedBox.shrink());
+          // 두 화면 기기(듀오)·좌우 시스템 여백 — 모든 화면 공통(외부 리뷰 12-13, vi 판)
+          return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: DisplayFeatureInset(child: child ?? const SizedBox.shrink()));
         },
         // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
         home: ValueListenableBuilder<int>(
@@ -118,4 +128,16 @@ class _FirstLangState extends State<_FirstLang> {
   @override
   Widget build(BuildContext context) =>
       _done ? const MainScreen() : UiLangSelectScreen(onDone: () => setState(() => _done = true));
+}
+
+/// 앱이 뒤로 갈 때(전화·홈 단추) 재생 중인 소리와 듣고 있는 마이크를 멈춘다(외부 리뷰 12-13).
+class _PauseMedia with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused && state != AppLifecycleState.hidden) return;
+    TtsService.instance.stop().ignore();
+    AudioService.instance.stop().ignore();
+    DialogueAudio.instance.stop().ignore();
+    SpeechService.instance.cancel().ignore();
+  }
 }

@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/platform.dart';
 import 'tts_service.dart';
 
 /// speech_to_text (BSD-3) 래퍼 — Android SpeechRecognizer 스트리밍.
@@ -46,7 +50,20 @@ class SpeechService {
     } catch (_) {
       _available = false;
     }
-    return _available!;
+    final r = _available!;
+    if (!r) _available = null; // 실패는 기억하지 않는다 — 권한을 허용하고 「다시 시도」하면 다시 연다(외부 리뷰 12-13)
+    return r;
+  }
+
+  /// 이 앱의 설정 화면(마이크 권한)을 연다.
+  static Future<void> openSettings() async {
+    try {
+      if (isIOS) {
+        await launchUrl(Uri.parse('app-settings:'));
+      } else if (isAndroid) {
+        await const MethodChannel('talkverse/settings').invokeMethod('openAppSettings');
+      }
+    } catch (_) {}
   }
 
   Future<void> _pickLocale() async {

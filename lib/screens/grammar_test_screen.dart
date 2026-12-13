@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
+import '../widgets/confirm_leave.dart';
 
 import '../core/theme.dart';
 import '../services/ko_reading.dart';
@@ -88,7 +89,7 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ConfirmLeave(active: _i > 0 && _i < _qs.length, child: Scaffold(
       backgroundColor: AppColors.cal,
       appBar: AppBar(
         title: Text(trf('{0} · 테스트', [widget.lesson.title])),
@@ -101,7 +102,7 @@ class _GrammarTestScreenState extends State<GrammarTestScreen> {
           : _i >= _qs.length
               ? _summary()
               : _question(),
-    );
+    ));
   }
 
   Widget _question() {

@@ -26,7 +26,7 @@ class EpisodeLockNotice extends StatelessWidget {
             Text(tr('이 회화는 이용권이 있으면 열려요'),
                 textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.sumi)),
             const SizedBox(height: 6),
-            Text(tr('무료는 왕초보 전부 · L1 절반 · L2~L4 다섯 편씩이에요'),
+            Text(tr('무료는 왕초보 전부 · L1 8편 · L2~L4 다섯 편씩이에요'),
                 textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.4)),
             const SizedBox(height: 18),
             FilledButton.icon(

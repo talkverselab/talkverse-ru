@@ -387,6 +387,7 @@ class _L0CourseScreenState extends State<L0CourseScreen> {
             key: const ValueKey('l0-map'),
             places: places,
             done: {for (final p in places) p.id: at[p.id]!.where((b) => L0Progress.done(b, _seen, _rev)).length},
+            total: {for (final p in places) p.id: at[p.id]!.length},
             onTap: (p) => showModalBottomSheet<void>(
               context: context,
               showDragHandle: true,
@@ -399,7 +400,7 @@ class _L0CourseScreenState extends State<L0CourseScreen> {
                       Text(p.emoji, style: const TextStyle(fontSize: 26)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(trf('{0} · 상황 {1}개', [p.name, at[p.id]!.length]),
+                        child: Text(trf('{0} · 상황 {1}개', [tr(p.name), at[p.id]!.length]),
                             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.sumi)),
                       ),
                     ]),

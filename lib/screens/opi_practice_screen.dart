@@ -141,7 +141,7 @@ class _OpiScreenState extends State<OpiScreen> {
 
   Future<void> _openWords(int i, Map<String, dynamic> t, List<Map<String, dynamic>> words) async {
     if (Entitlement.opiLocked(i)) {
-      await Entitlement.showPaywall(context);
+      await Entitlement.showPaywall(context, examOnly: true);
       if (mounted) setState(() {});
       return;
     }
@@ -151,7 +151,7 @@ class _OpiScreenState extends State<OpiScreen> {
 
   Future<void> _open(int i, Map<String, dynamic> t) async {
     if (Entitlement.opiLocked(i)) {
-      await Entitlement.showPaywall(context);
+      await Entitlement.showPaywall(context, examOnly: true);
       if (mounted) setState(() {});
       return;
     }

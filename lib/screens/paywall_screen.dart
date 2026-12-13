@@ -15,12 +15,15 @@ import 'login_screen.dart';
 /// 스토어 규정: 가격·기간·자동 갱신·해지 방법을 구매 버튼 가까이, 평생은 「서비스 운영 기간 동안」, 구매 복원, 미리 선택된 상품 없음,
 /// 약관·개인정보처리방침 링크. 앱 안에서 사이트 가격을 안내·유도하지 않는다.
 class PaywallScreen extends StatefulWidget {
-  const PaywallScreen({super.key});
+  const PaywallScreen({super.key, this.examOnly = false});
+
+  /// OPI 자물쇠에서 열면 OPI·OPIc 를 여는 상품만 보인다(프로만 사는 실수 방지, 외부 리뷰 12-13).
+  final bool examOnly;
 
   /// 상품 이름(화면 문구) — 평생 이용권은 규격 문구 그대로.
   static String title(Plan p) => _PaywallScreenState.title(p);
 
-  static Future<void> show(BuildContext context) {
+  static Future<void> show(BuildContext context, {bool examOnly = false}) {
     Purchase.status.value = null;
     return showModalBottomSheet(
       context: context,
@@ -28,7 +31,7 @@ class PaywallScreen extends StatefulWidget {
       showDragHandle: true,
       backgroundColor: AppColors.washi,
       constraints: const BoxConstraints(maxWidth: 640),
-      builder: (_) => const PaywallScreen(),
+      builder: (_) => PaywallScreen(examOnly: examOnly),
     );
   }
 
@@ -90,24 +93,33 @@ class _PaywallScreenState extends State<PaywallScreen> {
           builder: (c, _, _) {
             final sel = _sel == null ? null : Purchase.plan(_sel!);
             final selPrice = sel == null ? null : Purchase.price(sel.id);
+            final failed = Purchase.plans.isEmpty || (Purchase.loadTried.value && Purchase.products.value.isEmpty);
             return SafeArea(
               top: false,
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + bottomInset(context)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(tr('Talkverse 이용권'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.beni)),
+                  Row(children: [
+                    Expanded(child: Text(tr('Talkverse 이용권'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.beni))),
+                    // 닫기 단추는 언제나 보이게(스토어 심사, 외부 리뷰 12-13)
+                    IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close, color: AppColors.sumi), onPressed: () => Navigator.maybePop(context)),
+                  ]),
                   Text(tr('이용권 선택'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.sumi)),
                   const SizedBox(height: 10),
                   // 혜택 = PAYWALL_SPEC §2 유료 목록 그대로
                   _row(Icons.check_circle, tr('커리큘럼 2단계부터 · 회화 전체')),
                   _row(Icons.check_circle, tr('문법 3단계부터 · 언어감각 S6 부터')),
-                  if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화')),
+                  if (kCustomScriptLive) _row(Icons.check_circle, tr('맞춤 회화 (로그인 필요)')),
                   _row(Icons.check_circle, tr('OPI·OPIc 실전연습 — 「프로+OPI」·평생·종합 이용권')),
                   _row(Icons.check_circle, isIOS ? tr('로그인하면 아이폰·아이패드 어디서나') : tr('로그인하면 다른 기기에서도')),
-                  Padding(padding: const EdgeInsets.only(left: 28, top: 2), child: Text(tr('무료는 왕초보 전부 · L1 절반 · L2~L4 다섯 편씩이에요'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+                  Padding(padding: const EdgeInsets.only(left: 28, top: 2), child: Text(tr('무료는 왕초보 전부 · L1 8편 · L2~L4 다섯 편씩이에요'), style: const TextStyle(fontSize: 12, color: AppColors.muted))),
                   const SizedBox(height: 10),
-                  Text(tr('러시아어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
-                  const SizedBox(height: 6),
+                  if (widget.examOnly)
+                    Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('OPI·OPIc 를 여는 이용권만 보여요'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.beni))),
+                  if (!failed) ...[
+                    Text(tr('러시아어'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
+                    const SizedBox(height: 6),
+                  ],
                   if (Purchase.plans.isEmpty || (Purchase.loadTried.value && Purchase.products.value.isEmpty)) ...[
                     // 상품을 못 받음(스토어 연결 실패) — 끝없이 돌지 않고 다시 시도·닫기
                     const SizedBox(height: 8),
@@ -120,12 +132,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     ]),
                     const SizedBox(height: 8),
                   ] else
-                    for (final p in Purchase.plans.where((x) => !x.bundle)) _planTile(p, busy),
-                  const SizedBox(height: 8),
-                  Text(tr('종합 패키지 — Talkverse 모든 언어 앱'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
-                  const SizedBox(height: 6),
-                  if (Purchase.plans.isNotEmpty && (Purchase.products.value.isNotEmpty || !Purchase.loadTried.value))
+                    for (final p in Purchase.plans.where((x) => !x.bundle && (!widget.examOnly || x.opensExam))) _planTile(p, busy),
+                  if (!failed) ...[
+                    const SizedBox(height: 8),
+                    Text(tr('종합 패키지 — Talkverse 모든 언어 앱'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.sumiLight)),
+                    const SizedBox(height: 6),
                     for (final p in Purchase.plans.where((x) => x.bundle)) _planTile(p, busy),
+                  ],
                   const SizedBox(height: 10),
                   if (st == 'error') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('결제를 마치지 못했습니다. 다시 시도해 주세요.'), style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700))),
                   if (st == 'nothing') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('복원할 구매가 없습니다.'), style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700))),
@@ -140,6 +153,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         style: const TextStyle(fontSize: 12, color: AppColors.sumi, height: 1.45, fontWeight: FontWeight.w600),
                       ),
                     ),
+                  // 상품을 못 받았으면 구매 단추·해지 안내를 숨긴다(위 「다시 시도」·「닫기」만, 외부 리뷰 12-13)
+                  if (!failed) ...[
                   FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: AppColors.beni, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(54), textStyle: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900), shape: const StadiumBorder()),
                     onPressed: busy || sel == null || selPrice == null ? null : () => Purchase.buy(sel.id),
@@ -154,11 +169,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 8),
                   Text(
                     isIOS
-                        ? tr('구독 해지: 아이폰 설정 → 내 이름(Apple ID) → 구독 → Talkverse → 구독 취소')
-                        : tr('구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → Talkverse → 해지'),
+                        ? tr('구독 해지: 설정 → 내 이름(Apple ID) → 구독 → 러시아어유니버스 → 구독 취소')
+                        : tr('구독 해지: Google Play → 프로필 → 결제 및 정기 결제 → 정기 결제 → 러시아어유니버스 → 해지'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11.5, color: AppColors.sumiLight, height: 1.4),
                   ),
+                  ],
                   const SizedBox(height: 6),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(shape: const StadiumBorder(), side: const BorderSide(color: AppColors.line)),

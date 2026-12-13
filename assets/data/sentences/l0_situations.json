@@ -149,7 +149,7 @@
   {
    "id": "where",
    "title": "어디야? · 여기 있어",
-   "place": "metro",
+   "place": "subway",
    "ids": [
     "s019",
     "s020",
@@ -176,7 +176,7 @@
   {
    "id": "go",
    "title": "가자 · 집에 갈래",
-   "place": "metro",
+   "place": "bus",
    "ids": [
     "s056",
     "s057",
@@ -230,7 +230,7 @@
   {
    "id": "shop",
    "title": "가게에서 · 있어? 없어?",
-   "place": "shop",
+   "place": "store",
    "ids": [
     "s076",
     "s164",
@@ -355,7 +355,7 @@
   {
    "id": "think",
    "title": "내 생각 말하기",
-   "place": "cafe",
+   "place": "restaurant",
    "ids": [
     "s088",
     "s089",
@@ -400,7 +400,7 @@
   {
    "id": "upset",
    "title": "무슨 일이야? · 달래기",
-   "place": "park",
+   "place": "hospital",
    "ids": [
     "s032",
     "s033",
@@ -423,7 +423,7 @@
   {
    "id": "wow",
    "title": "와! · 날짜와 때",
-   "place": "shop",
+   "place": "store",
    "ids": [
     "s122",
     "s124",

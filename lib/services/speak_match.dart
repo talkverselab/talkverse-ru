@@ -21,7 +21,8 @@ class SpeakMatch {
 
   /// 비교용 단어 목록.
   static List<String> words(String s) {
-    var t = s.toLowerCase();
+    // 러시아어: 강세 부호(U+0301)를 지우고 ё 는 е 로(음성 인식·검색어는 보통 부호 없이 온다, 외부 리뷰 12-13)
+    var t = s.toLowerCase().replaceAll('\u0301', '').replaceAll('\u0451', '\u0435');
     final b = StringBuffer();
     for (final ch in t.split('')) {
       b.write(_fold[ch] ?? ch);
