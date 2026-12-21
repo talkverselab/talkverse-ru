@@ -43,9 +43,22 @@ void main() {
     ]);
     expect(tr('역이 어디예요?'), 'สถานีอยู่ที่ไหน');
   });
-  test('22개 언어, 한국어가 처음', () {
-    expect(UiLang.langs.length, 22);
+  test('29개 언어, 한국어가 처음, 가르치는 러시아어는 없음', () {
+    expect(UiLang.langs.length, 29);
     expect(UiLang.langs.first.$1, 'ko');
     expect(UiLang.langs.map((l) => l.$1), contains('vi'));
+    expect(UiLang.langs.map((l) => l.$1), isNot(contains('ru')));
+    // 12-13 추가 7개는 기존 언어 뒤에 이 차례로
+    expect(UiLang.langs.skip(22).map((l) => l.$1).toList(), ['zh-Hans', 'tr', 'pl', 'hu', 'el', 'ar', 'fa']);
+    expect(UiLang.langs.map((l) => l.$1).toSet().length, 29);
+  });
+  test('아랍어·페르시아어만 오른쪽에서 왼쪽', () {
+    expect([for (final l in UiLang.langs) if (UiLang.isRtl(l.$1)) l.$1], ['ar', 'fa']);
+    UiLang.debugUse('ar', const {});
+    expect(UiLang.rtl, isTrue);
+    expect(UiLang.arrowFwd, '←');
+    UiLang.debugUse('zh-Hans', const {});
+    expect(UiLang.rtl, isFalse);
+    expect(UiLang.arrowFwd, '→');
   });
 }

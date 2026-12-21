@@ -18,7 +18,7 @@ I18N = ROOT / 'data/i18n'
 HAN = re.compile('[가-힣]')
 PH = re.compile(r'\{\d+\}')
 CODES = ['en', 'ja', 'zh-Hant', 'th', 'vi', 'id', 'ms', 'fil', 'my', 'km', 'lo', 'hi', 'uz', 'kk', 'mn',
-         'es', 'pt', 'de', 'fr', 'it', 'nl']
+         'es', 'pt', 'de', 'fr', 'it', 'nl', 'zh-Hans', 'tr', 'pl', 'hu', 'el', 'ar', 'fa']  # 12-13 추가 7개(ru = 이 앱이 가르치는 말이라 뺌)
 
 
 def load(p, default):
