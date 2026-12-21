@@ -12,6 +12,8 @@ import 'prefs.dart';
 /// 처음 켤 때 고르고 프로필에서 바꾼다. 원문은 한국어이고, 번역 묶음 `assets/data/i18n/<코드>.json` 이
 /// 「한국어 문장 → 그 언어 문장」 표다. 묶음은 서버 원고(ScriptSync)로도 받아 빌드 없이 고칠 수 있다.
 /// 묶음에 없는 문장은 한국어 그대로 나온다. `tr()`·`trf()`(l10n.dart)와 [Text](tr_text.dart)가 이것을 쓴다.
+/// 사용자 12-13 추가 7개(간체 중국어·튀르키예어·폴란드어·헝가리어·그리스어·아랍어·페르시아어) — 아랍어·페르시아어는 화면 전체를 오른쪽에서 왼쪽으로([rtl]).
+/// 이 앱이 가르치는 러시아어(ru)는 화면 언어 목록에 넣지 않는다(다른 앱들의 8개 추가 가운데 ru 만 뺌).
 class UiLang {
   UiLang._();
 
@@ -39,6 +41,13 @@ class UiLang {
     ('fr', 'Français', '프랑스어'),
     ('it', 'Italiano', '이탈리아어'),
     ('nl', 'Nederlands', '네덜란드어'),
+    ('zh-Hans', '简体中文', '중국어 간체'),
+    ('tr', 'Türkçe', '튀르키예어'),
+    ('pl', 'Polski', '폴란드어'),
+    ('hu', 'Magyar', '헝가리어'),
+    ('el', 'Ελληνικά', '그리스어'),
+    ('ar', 'العربية', '아랍어'),
+    ('fa', 'فارسی', '페르시아어'),
   ];
 
   static String code = 'ko';
@@ -59,20 +68,28 @@ class UiLang {
   static final Map<String, String> _memo = {};
   static final _hangul = RegExp('[가-힣]');
 
+  /// 오른쪽에서 왼쪽으로 쓰는 말(아랍어·페르시아어) — 앱 틀(embed.dart)이 화면 전체를 RTL 로 그린다(12-13).
+  static bool isRtl(String c) => c == 'ar' || c == 'fa';
+  static bool get rtl => isRtl(code);
+
+  /// 「A → B」 화살표 — RTL 화면에서는 차례가 거꾸로 그려지므로 ←(12-13).
+  static String get arrowFwd => rtl ? '←' : '→';
+
   static String nameOf(String c) => langs.firstWhere((l) => l.$1 == c, orElse: () => langs.first).$2;
 
   static Future<void> init() async {
     final p = await Prefs.getInstance();
     var c = p.getString(_key);
     if (c == null) {
-      // 옛 설정을 옮긴다 — 직접 고른 적이 있으면 그 언어로, 다시 묻지 않는다
+      // 옛 설정을 옮긴다 — 직접 고른 적이 있으면 그 언어로, 다시 묻지 않는다(옛 中文 = 간체 사전 → 简体中文, 12-13)
       final old = p.getString(_oldKey);
       if (old != null) {
-        c = old == 'zh' ? 'zh-Hant' : old;
+        c = old == 'zh' ? 'zh-Hans' : old;
         await p.setString(_key, c);
         await p.remove(_oldKey);
       }
     }
+    if (c == 'zh') c = 'zh-Hans'; // 간체 코드 없이 'zh' 로 저장된 값이 있으면 간체로
     chosen = c != null;
     if (c != null && langs.any((l) => l.$1 == c)) {
       code = c;
@@ -84,7 +101,8 @@ class UiLang {
   /// 기기 언어에서 짐작한 첫 제안.
   static String guess() {
     final l = PlatformDispatcher.instance.locale;
-    if (l.languageCode == 'zh') return 'zh-Hant';
+    // 중국어: 간체(글자 표시 Hans, 또는 표시가 없고 본토·싱가포르·말레이시아) / 그 밖은 번체(대만·홍콩·마카오)
+    if (l.languageCode == 'zh') return (l.scriptCode == 'Hans' || (l.scriptCode == null && const {'CN', 'SG', 'MY'}.contains(l.countryCode))) ? 'zh-Hans' : 'zh-Hant';
     if (l.languageCode == 'tl') return 'fil';
     return langs.any((x) => x.$1 == l.languageCode) ? l.languageCode : 'en';
   }

@@ -86,10 +86,12 @@ adb -s R3CY20HDN2K install --user 0 -r <apk>
 - 대상어 문장 칸 이름은 템플릿 그대로 `es` 다. 언어와 무관하게 "대상어"로 읽는다.
 - 화면 코드는 8개 앱 공용 키트(`_update_kit/port6/`)에서 왔다. 고칠 일이 있으면 키트를 고쳐 다시 배포한다.
 
-## 5. 화면 언어 (22개 언어) — 2026-12-03 베트남어앱 방식으로 바꿈
+## 5. 화면 언어 (29개 언어) — 2026-12-03 베트남어앱 방식으로 바꿈
+
+- **12-13 7개 추가(29개)**: 简体中文(zh-Hans)·Türkçe·Polski·Magyar·Ελληνικά·العربية·فارسی — 다른 앱들의 8개 추가 가운데 러시아어(ru)는 이 앱이 가르치는 말이라 뺐다. 아랍어·페르시아어는 `embed.dart` builder 의 `Directionality` 로 화면 전체 RTL(`UiLang.rtl`·`arrowFwd`). 기기 zh: Hans 또는 CN·SG·MY → 간체, 그 밖 번체. 옛 `app_lang` 'zh' → 간체.
 
 - 처음 켤 때 언어를 고르고(`UiLangSelectScreen`, `embed.dart` 의 `_FirstLang`), 프로필 · 설정 → 「화면 언어」에서 바꾼다.
-  값은 `UiLang`(`lib/core/ui_lang.dart`, 설정 키 `ru_ui_lang`). 옛 `app_lang`(ko/en/ja/zh 순환)은 처음 한 번 옮긴다(zh → zh-Hant).
+  값은 `UiLang`(`lib/core/ui_lang.dart`, 설정 키 `ru_ui_lang`). 옛 `app_lang`(ko/en/ja/zh 순환)은 처음 한 번 옮긴다(zh → zh-Hans, 12-13).
   바뀌면 `MaterialApp` key 가 바뀌어 앱 전체가 새로 그려진다.
 - **UI 문구는 그대로 `tr('한국어')` / `trf('{0}개', [n])`**(`lib/core/l10n.dart`, 이제 UiLang 을 부름). 거의 모든 화면이
   `import 'package:flutter/material.dart' hide Text;` + `core/tr_text.dart` 의 `Text` 를 써서 감싸지 않은 한국어 문장도 묶음에 있으면 옮긴다.
