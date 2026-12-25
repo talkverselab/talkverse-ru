@@ -708,7 +708,6 @@
 "꼭 가 볼 곳은 어디인가요?": "Where should you definitely visit?",
 "옛 시내": "old town center",
 "대표 박물관": "main museum",
-"강변 산책로": "riverside promenade",
 "전통 시장": "traditional market",
 "꼭 먹어 볼 음식은 무엇인가요?": "What food should you try?",
 "길거리 음식": "street food",
@@ -917,7 +916,6 @@
 "편하다": "comfortable",
 "저는 이게 편합니다": "This suits me.",
 "영화, 영화관": "movies, cinema",
-"영화관": "cinema",
 "영화관에 갑니다": "I go to the cinema.",
 "장르": "genre",
 "제가 좋아하는 장르": "My favorite genre",
@@ -978,7 +976,7 @@
 "요리사": "cook (chef)",
 "식당": "restaurant",
 "조리법": "recipe",
-"보르시(러시아식 수프)": "borscht (Russian soup)",
+"보르시(비트 수프)": "borscht (beet soup)",
 "펠메니(러시아식 만두)": "pelmeni (Russian dumplings)",
 "블리니(러시아식 팬케이크)": "blini (Russian pancakes)",
 "샤슬리크(꼬치구이)": "shashlik (skewered grilled meat)",
@@ -1212,5 +1210,8 @@
 "확신하는 (남 / 여)": "sure, confident (male/female)",
 "무관심한": "indifferent",
 "누구도 그냥 지나치지 못할 겁니다": "No one will be left indifferent.",
-"어디서나, 곳곳에서": "everywhere, all around"
+"어디서나, 곳곳에서": "everywhere, all around",
+"강변 산책로": "riverside promenade",
+"영화관": "cinema",
+"보르시(러시아식 수프)": "borscht (Russian soup)"
 }

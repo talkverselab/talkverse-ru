@@ -25,7 +25,7 @@ void main() {
   });
 
   test('낱말 목록: 1,706위까지 학습, 그 뒤는 2,500위까지 「학습범위 밖」, 강세 칸', () {
-    expect(words.length, 2500);
+    expect(words.length, 2499); // 2026-12-25 문화 점검: сука 뺌
     for (var i = 0; i < words.length; i++) {
       final w = words[i] as Map<String, dynamic>;
       expect(w['rank'], i + 1);

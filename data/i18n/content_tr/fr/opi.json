@@ -976,7 +976,7 @@
 "요리사": "cuisinier, cuisinière",
 "식당": "restaurant",
 "조리법": "recette",
-"보르시(러시아식 수프)": "bortsch (soupe russe)",
+"보르시(비트 수프)": "bortsch (soupe de betterave)",
 "펠메니(러시아식 만두)": "pelmeni (raviolis russes)",
 "블리니(러시아식 팬케이크)": "blinis (crêpes russes)",
 "샤슬리크(꼬치구이)": "chachlik (brochettes grillées)",
@@ -1210,5 +1210,6 @@
 "확신하는 (남 / 여)": "sûr / sûre, convaincu / convaincue",
 "무관심한": "indifférent",
 "누구도 그냥 지나치지 못할 겁니다": "elle ne laissera personne indifférent",
-"어디서나, 곳곳에서": "partout, à chaque pas"
+"어디서나, 곳곳에서": "partout, à chaque pas",
+"보르시(러시아식 수프)": "bortsch (soupe russe)"
 }
