@@ -23,7 +23,7 @@ VOICED = dict(с='з', к='г', т='д')  # б·д·г·ж·з 앞에서 울린�
 HARD = 'жшц'  # 뒤의 е·и·ё 가 딱딱해지는 자음
 # 철자대로 읽지 않는 낱말 → 소리대로 다시 쓴 철자(강세 포함)
 RESPELL = {
-    'что': 'што', 'чтобы': 'што́бы', 'что-то': 'што́-та', 'что-нибудь': 'што-ни́буть', 'конечно': 'кане́шна', 'скучно': 'ску́шна',
+    'что': 'што', 'чтобы': 'што́бы', 'чтоб': 'што́б', 'ничто': 'ништо́', 'нарочно': 'наро́шна', 'что-то': 'што́-та', 'что-нибудь': 'што-ни́буть', 'конечно': 'кане́шна', 'скучно': 'ску́шна',
     'сегодня': 'сево́дня', 'откуда': 'аку́да', 'сейчас': 'сича́с', 'его': 'иво́', 'ничего': 'ничиво́', 'чего': 'чиво́', 'кого': 'каво́', 'него': 'ниво́', 'сего': 'сиво́',
     'здравствуйте': 'здра́ствуйти', 'здравствуй': 'здра́ствуй', 'пожалуйста': 'пажа́луста', 'солнце': 'со́нцэ',
     'легко': 'лихко́', 'мягко': 'мяхко́', 'лёгкий': 'лёхкий', 'счастье': 'ща́стье', 'счёт': 'щёт',
@@ -101,6 +101,9 @@ def word_rd(word):
         low = re.sub('(о' + ACC + '?)го$', lambda m: m.group(1) + 'во', low) if len(low) > 4 else low
     low = re.sub('(е' + ACC + '?)го$', lambda m: m.group(1) + 'во', low) if len(low) > 4 else low
     low = low.replace('счастлив', 'счаслив').replace('счастли' + ACC, 'счасли' + ACC).replace('сш', 'ш').replace('вств', 'ств').replace('стн', 'сн').replace('здн', 'зн').replace('лнц', 'нц').replace('сч', 'щ').replace('дц', 'ц')
+    low = re.sub('(ску' + ACC + '?)чн', r'\1шн', low)  # ску́чный → ску́шный
+    low = re.sub('(яи' + ACC + '?)чниц', r'\1шниц', low)
+    low = re.sub('(^|-)что(' + ACC + '?)(?=-|$)', r'\1што\2', low)  # ко́е-что · что-что
     # 낱말 끝에서는 유성 자음이 이어져 있어도 모두 무성으로: мозг·по́езд·долг
     m = re.search('[' + ''.join(DEVOICE) + ''.join(VOICELESS) + ']+$', low)
     if m:
@@ -152,6 +155,8 @@ def word_rd(word):
                     out = j; i += 2; prev_vowel = False; continue
             if prev_vowel and c == 'л' and not after:
                 out = (add_jong(out, 'ㄹ') or out) + '리'; i += 2; prev_vowel = False; continue
+            if c == 'л' and after in ('', 'ь') and out and out[-1] != ' ' and add_jong(out, 'ㄹ'):  # рубль·кора́бль → 루블·까라블(끝에 모음을 붙이지 않는다)
+                out = add_jong(out, 'ㄹ'); i += 2; prev_vowel = False; continue
             out += (dict(SOFT_END, з='지', д='지', **({'с': '지'} if after in tuple('бдгжз') else {})) if after else SOFT_END).get(c, ''); i += 2; prev_vowel = False; continue
         if nxt and nxt in VOW:
             v, vs_ = chars[i + 1]
@@ -179,6 +184,8 @@ def word_rd(word):
                 j = add_jong(out, FINAL[c])
                 if j:
                     out = j; i += 1; prev_vowel = False; continue
+            if c == 'л' and out and out[-1] != ' ' and add_jong(out, 'ㄹ'):  # смысл → 스믜슬
+                out = add_jong(out, 'ㄹ'); i += 1; prev_vowel = False; continue
             out += FINAL_SYL.get(d, FINAL_SYL.get(c, CLUSTER[c])); i += 1; prev_vowel = False; continue
         # 자음 앞 자음
         if prev_vowel and c in 'лмн':

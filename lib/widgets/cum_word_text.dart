@@ -43,18 +43,18 @@ class CumWordText extends StatelessWidget {
         valueListenable: CumWordPrefs.show,
         builder: (context, on, _) => !on
             ? Text(text, style: style, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis)
-            : FutureBuilder<CliffWord? Function(String)>(
+            : FutureBuilder<CliffWord? Function(String, [String])>(
                 future: EpisodeWords.lookup(),
                 builder: (context, s) => _rich(context, s.data),
               ),
       );
 
-  Widget _rich(BuildContext context, CliffWord? Function(String)? find) {
+  Widget _rich(BuildContext context, CliffWord? Function(String, [String])? find) {
     if (find == null) return Text(text, style: style, maxLines: maxLines);
     final spans = <InlineSpan>[];
     var at = 0;
     for (final m in _word.allMatches(text)) {
-      final w = find(m.group(0)!);
+      final w = find(m.group(0)!, text);
       if (w == null) continue;
       if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
       spans.add(WidgetSpan(

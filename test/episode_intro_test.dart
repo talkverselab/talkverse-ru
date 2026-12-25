@@ -47,7 +47,7 @@ void main() {
       }
     }
     for (final v in (j['forms'] as Map<String, dynamic>).values) {
-      expect(cliff, contains(v));
+      if (v != '') expect(cliff, contains(v)); // 빈 값 = 칩을 달지 않는 꼴(이름 등)
     }
   });
 
@@ -64,6 +64,12 @@ void main() {
     expect(find('пропада́ла')?.word, 'пропадать');
     expect(find('Приве́т')?.word, 'привет');
     expect(find('Аня'), isNull);
+    // 엉뚱한 낱말에 잇지 않는다(tools/data/chip_fix_ru.json) — 꼴 전체, 그 문장에서만 다른 것, 이름
+    expect(find('стой')?.word, 'стоять');
+    expect(find('Све́та'), isNull);
+    expect(find('стои́т')?.word, 'стоить');
+    expect(find('стои́т', 'А кто э́то там стои́т?')?.word, 'стоять');
+    expect(find('то', 'Наве́рное, кто́-то тебя́ лю́бит.'), isNull);
   });
 
   test('새 단어: 편마다 12개까지(사용자 12-03), 넘치면 드문 낱말을 남김', () async {

@@ -31,12 +31,14 @@ class EpisodeWords {
         } catch (_) {}
         var episodes = <String, List<String>>{};
         var forms = <String, String>{};
+        var lines = <String, Map<String, String>>{};
         try {
           final j = jsonDecode(await ScriptSync.instance.load(asset)) as Map<String, dynamic>;
           episodes = {for (final e in (j['episodes'] as Map<String, dynamic>).entries) e.key: (e.value as List).cast<String>()};
           forms = (j['forms'] as Map<String, dynamic>).cast<String, String>();
+          lines = {for (final e in ((j['lines'] as Map<String, dynamic>?) ?? const {}).entries) e.key: (e.value as Map).cast<String, String>()};
         } catch (_) {}
-        return _Data(cliff, episodes, forms);
+        return _Data(cliff, episodes, forms, lines);
       }();
     }
     return _f!;
@@ -48,15 +50,15 @@ class EpisodeWords {
   static void reset() => _f = null;
 
   /// 낱말 하나(강세 부호가 있어도 됨)의 절벽 낱말. 없으면 null.
-  static CliffWord? _lookup(_Data d, String token) {
+  static CliffWord? _lookup(_Data d, String token, [String line = '']) {
     final t = token.replaceAll('́', '').toLowerCase();
-    return d.cliff[_norm(d.forms[t] ?? t)];
+    return d.cliff[_norm(d.lines[line]?[t] ?? d.forms[t] ?? t)];
   }
 
-  /// 문장 속 낱말꼴 → 절벽 낱말 표(「누적 단어 포함」이 줄을 긋는 데 쓴다).
-  static Future<CliffWord? Function(String token)> lookup() async {
+  /// 문장 속 낱말꼴 → 절벽 낱말 표(「누적 단어 포함」이 줄을 긋는 데 쓴다). 문장을 함께 주면 그 문장에서만 다른 뜻인 꼴을 가린다.
+  static Future<CliffWord? Function(String token, [String line])> lookup() async {
     final d = await _data();
-    return (t) => _lookup(d, t);
+    return (t, [line = '']) => _lookup(d, t, line);
   }
 
   /// 편에 나오는 절벽 낱말 원형(나오는 차례, 겹침 없이).
@@ -77,7 +79,7 @@ class EpisodeWords {
       for (final t in dlg.turns) {
         for (final text in [t.tl, t.tlF ?? '']) {
           for (final m in _tok.allMatches(text.replaceAll('́', ''))) {
-            add(_lookup(d, m.group(0)!));
+            add(_lookup(d, m.group(0)!, text));
           }
         }
       }
@@ -117,5 +119,7 @@ class _Data {
   final Map<String, CliffWord> cliff;
   final Map<String, List<String>> episodes;
   final Map<String, String> forms;
-  const _Data(this.cliff, this.episodes, this.forms);
+  /// 문장 → 그 문장에서만 다르게 잇는 꼴(빈 값 = 낱말 없음).
+  final Map<String, Map<String, String>> lines;
+  const _Data(this.cliff, this.episodes, this.forms, this.lines);
 }
