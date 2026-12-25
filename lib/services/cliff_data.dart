@@ -71,7 +71,8 @@ class CliffData {
   }
 
   /// 12+ 심사 기준으로 화면에서 숨기는 낱말(uk 12-08 공통 판정 10: 취함·클럽·비속어 뜻풀이) — 순위는 그대로 두고 목록에서만 뺀다.
-  static const hidden = {'пьяный', 'клуб', 'сука'};
+  /// 'ана' 는 낱말이 아니라 사람 이름이라 뺀다(12-26).
+  static const hidden = {'пьяный', 'клуб', 'сука', 'ана'};
 
   static Future<List<CliffWord>> words() async {
     final j = jsonDecode(await ScriptSync.instance.load('cliff/words_ru.json')) as Map<String, dynamic>;

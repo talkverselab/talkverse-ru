@@ -139,7 +139,7 @@ class L0Data {
       if (cw == null || cw.ko.isEmpty || cw.x != null) continue;
       String? url;
       try {
-        url = await ArtService.instance.urlFor(cw.word, rank: cw.rank);
+        url = await ArtService.instance.urlFor(cw.word);
       } catch (_) {}
       out.add(WordArt(cw.word, cw.stressed.isNotEmpty ? cw.stressed : cw.word, cw.reading, UiLang.trWord(cw.ko), url));
     }

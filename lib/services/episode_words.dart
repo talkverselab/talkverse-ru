@@ -107,7 +107,7 @@ class EpisodeWords {
   static Future<WordArt> art(CliffWord w) async {
     String? url;
     try {
-      url = await ArtService.instance.urlFor(w.word, rank: w.rank);
+      url = await ArtService.instance.urlFor(w.word);
     } catch (_) {}
     return WordArt(w.word, w.stressed.isNotEmpty ? w.stressed : w.word, w.reading, w.ko, url);
   }
