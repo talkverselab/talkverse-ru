@@ -36,39 +36,23 @@ bool _inited = false;
 /// 「다른 언어 배우기」 — 통합 앱이 넘긴 콜백(없으면 메뉴를 안 보인다).
 VoidCallback? switchLanguage;
 
-/// 초기화 전부(화면 방향·runApp 제외). 여러 번 불러도 한 번만 한다.
-bool _syncFirst = false;
+/// 시작 일(낱말 넣기·서버 원고·그림 목록)의 결과 — null 이면 아직 하는 중(시작 화면), 끝나면 내려받기 화면을 띄울지.
+final ValueNotifier<bool?> _startup = ValueNotifier(null);
 
+/// 초기화(화면 방향·runApp 제외). 여러 번 불러도 한 번만 한다.
+/// 기기 안 설정만 읽고 바로 돌아온다 — 시간이 걸리는 일은 [startupWork] 가 시작 화면 뒤에서 한다(전 언어 공통, uk 12-25).
 Future<void> embedInit({bool standalone = false}) async {
   if (_inited) return;
   _inited = true;
   embedded = !standalone;
   WidgetsFlutterBinding.ensureInitialized();
   appDb = AppDatabase();
-  try {
-    await SeedLoader(appDb).seedIfNeeded();
-  } catch (e) {
-    debugPrint('seed failed $e'); // 기본 자료 넣기 실패로 첫 화면에서 멈추지 않게(외부 리뷰 12-13) — 다음 실행 때 다시 넣는다
-  }
   WidgetsBinding.instance.addObserver(_PauseMedia()); // 앱이 뒤로 가면 소리·마이크 멈춤(외부 리뷰 12-13)
   await KoReadingPrefs.load();
   await LearnerPrefs.load();
   await CumWordPrefs.load(); // 회화 「누적 단어 포함」(VI_STANDARD 2-6)
   await AchievementService.instance.load();
-  // 회화 원고 서버 판 — 켤 때마다 무조건 확인(일본어앱 빌드 114). 4초 넘으면 앱을 열고 뒤에서 마저 받는다(외부 리뷰 12-13: 첫 화면을 오래 막지 않음).
-  try {
-    await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
-  } catch (_) {}
-  await UiLang.init(); // 화면 언어(설명 언어) — 번역 묶음은 서버 원고로도 받는다(2026-12-03)
-  // 그림(장면 컷·단어 그림)·회화 음성 기기 내려받기 — 버전이 다르면 첫 화면에서 받고 시작(공통 순서: 내려받기 → 화면 언어 → 홈, 스페인어앱에서 옮김 12-25).
-  // 목록 확인은 6초까지만 — 넘으면 묻지 않고 앱을 연다(다음 실행에 다시 확인).
-  try {
-    final v = WidgetsBinding.instance.platformDispatcher.views.first;
-    final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
-    _syncFirst = await ContentSync.instance.init(large: wide, female: LearnerPrefs.isFemale).timeout(const Duration(seconds: 6), onTimeout: () => false);
-  } catch (_) {
-    _syncFirst = false;
-  }
+  await UiLang.init(); // 화면 언어(설명 언어) — 기기에 있는 묶음만 읽는다. 서버 판은 startupWork 에서
   // Talkverse ID 로그인(선택) + 스토어 결제 — 통합 앱이면 결제 스트림은 공용 결제가 넘겨준다(Purchase.ownStream)
   Account.load();
   await Entitlement.load();
@@ -87,6 +71,42 @@ Future<void> embedInit({bool standalone = false}) async {
     Plan('all_1y', 12, 79000, listKrw: 112900, bundle: true),
     Plan('all_life', 0, 329000, listKrw: 469000, bundle: true),
   ]);
+  startupWork().then((v) => _startup.value = v); // 기다리지 않는다
+}
+
+/// 시간이 걸리는 시작 일 셋을 함께 한다. 하나가 실패하거나 늦어도 앱은 열린다. 돌려주는 값 = 내려받기 화면을 띄울지.
+Future<bool> startupWork() async {
+  Future<void> seed() async {
+    try {
+      await SeedLoader(appDb).seedIfNeeded();
+    } catch (e) {
+      debugPrint('seed failed $e'); // 기본 자료 넣기 실패로 첫 화면에서 멈추지 않게(외부 리뷰 12-13) — 다음 실행 때 다시 넣는다
+    }
+  }
+
+  // 회화 원고 서버 판 — 켤 때마다 무조건 확인(일본어앱 빌드 114). startupWait 를 넘으면 앱을 열고 뒤에서 마저 받는다.
+  Future<void> script() async {
+    try {
+      await ScriptSync.instance.refresh().then((changed) async {
+        if (changed) await UiLang.reload(); // 새 화면 문구도 이번 실행부터
+      }).timeout(ScriptSync.startupWait);
+    } catch (_) {}
+  }
+
+  // 그림(장면 컷·단어 그림)·회화 음성 기기 내려받기 — 버전이 다르면 첫 화면에서 받고 시작(공통 순서: 내려받기 → 화면 언어 → 홈, 스페인어앱에서 옮김 12-25).
+  // 목록 확인은 6초까지만 — 넘으면 묻지 않고 앱을 연다(다음 실행에 다시 확인).
+  Future<bool> art() async {
+    try {
+      final v = WidgetsBinding.instance.platformDispatcher.views.first;
+      final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
+      return await ContentSync.instance.init(large: wide, female: LearnerPrefs.isFemale).timeout(const Duration(seconds: 6), onTimeout: () => false);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  final (_, _, syncFirst) = await (seed(), script(), art()).wait;
+  return syncFirst;
 }
 
 /// runApp 에 넘기는 위젯. [onSwitchLanguage] 가 있으면 설정 맨 위에 「다른 언어 배우기」.
@@ -99,9 +119,10 @@ class RussianUniverseApp extends StatelessWidget {
   const RussianUniverseApp({super.key});
 
   /// 첫 실행 순서(공통, 12-08 사용자 확정): 내려받기 → 화면 언어 고르기 → 홈. 내려받기 화면은 한 실행에 한 번만.
-  static Widget _home() {
-    final next = UiLang.chosen ? const MainScreen() : const _FirstLang();
-    return _syncFirst && !SyncScreen.passed ? SyncScreen(next: next) : next;
+  static Widget _home(bool? syncFirst) {
+    if (syncFirst == null) return const StartingView();
+    final next = UiLang.chosen ? const _Home() : const _FirstLang();
+    return syncFirst && !SyncScreen.passed ? SyncScreen(next: next) : next;
   }
 
   @override
@@ -124,13 +145,42 @@ class RussianUniverseApp extends StatelessWidget {
           return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: DisplayFeatureInset(child: child ?? const SizedBox.shrink()));
         },
         // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
-        home: ValueListenableBuilder<int>(
-          valueListenable: UiLang.contentRev,
-          builder: (_, rev, _) => KeyedSubtree(key: ValueKey('home-$rev'), child: _home()),
-        ),
+        // 시작 일이 끝날 때까지는 시작 화면
+        home: ValueListenableBuilder<bool?>(valueListenable: _startup, builder: (_, syncFirst, _) => _home(syncFirst)),
       ),
     );
   }
+}
+
+/// 준비하는 동안 바로 보이는 시작 화면. 화면 언어를 아직 모를 수 있어 글자는 언어 이름(러시아어)만.
+class StartingView extends StatelessWidget {
+  const StartingView({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Directionality(
+        textDirection: TextDirection.ltr,
+        child: ColoredBox(
+          color: AppColors.washi,
+          child: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('Русский', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800, color: AppColors.sumi, decoration: TextDecoration.none)),
+              SizedBox(height: 24),
+              SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.muted)),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// 홈 — 뜻풀이 묶음을 새로 받으면 다시 그린다. 내려받기·언어 고르기 화면은 다시 그리지 않는다(받는 중에 처음으로 돌아가지 않게).
+class _Home extends StatelessWidget {
+  const _Home();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: UiLang.contentRev,
+        builder: (_, rev, _) => MainScreen(key: ValueKey('home-$rev')),
+      );
 }
 
 /// 첫 실행 — 화면 언어를 고르면 홈으로. 한국어가 아닌 말을 고르면 앱 전체가 새 key 로 다시 그려져 바로 홈이 된다.
@@ -146,7 +196,7 @@ class _FirstLangState extends State<_FirstLang> {
 
   @override
   Widget build(BuildContext context) =>
-      _done ? const MainScreen() : UiLangSelectScreen(onDone: () => setState(() => _done = true));
+      _done ? const _Home() : UiLangSelectScreen(onDone: () => setState(() => _done = true));
 }
 
 /// 앱이 뒤로 갈 때(전화·홈 단추) 재생 중인 소리와 듣고 있는 마이크를 멈춘다(외부 리뷰 12-13).

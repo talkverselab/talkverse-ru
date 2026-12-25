@@ -94,8 +94,9 @@ class ContentSync {
 
   Future<bool> _fetchManifests(Prefs prefs) async {
     try {
-      final w = await _get(wordsManifestUrl);
-      final s = await _get(sceneManifestUrl);
+      // 셋을 함께 받는다(차례로 받으면 그만큼 시작이 늦다)
+      final audio = _get(audioManifestUrl).then<String?>((v) => v, onError: (Object _) => null);
+      final [w, s] = await Future.wait([_get(wordsManifestUrl), _get(sceneManifestUrl)]);
       if (w == null || s == null) return false;
       _wanted.clear();
       final wj = json.decode(w) as Map<String, dynamic>;
@@ -107,7 +108,7 @@ class ContentSync {
       _applyScene(s);
       await prefs.setString(_prefScene, s);
       // 음성 목록은 없어도 그림은 받는다(없으면 저장본으로)
-      final a = await _get(audioManifestUrl);
+      final a = await audio;
       if (a != null && a != _audioBody) {
         _audioBody = a;
         try {
@@ -121,6 +122,8 @@ class ContentSync {
     } catch (e) {
       debugPrint('ContentSync: 매니페스트 실패 $e');
       return false;
+    } finally {
+      _closeClient();
     }
   }
 
@@ -171,7 +174,18 @@ class ContentSync {
 
   /// 모자란 파일을 내려받는다(여러 번 불러도 한 번만 돈다). 끝나면 버전을 저장.
   Future<void>? _running;
-  Future<void> download() => _running ??= _download().whenComplete(() => _running = null);
+  Future<void> download() => _running ??= _download().whenComplete(() {
+        _running = null;
+        _closeClient();
+      });
+
+  /// 한 번 받는 동안 같은 연결을 이어 쓴다(파일마다 새로 연결하지 않음).
+  HttpClient? _client;
+  HttpClient get _http => _client ??= HttpClient()..connectionTimeout = const Duration(seconds: 10);
+  void _closeClient() {
+    _client?.close(force: true);
+    _client = null;
+  }
 
   Future<void> _download() async {
     _cancel = false;
@@ -213,27 +227,25 @@ class ContentSync {
     try {
       final f = File('${_dir!.path}/$key');
       await f.parent.create(recursive: true);
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
-      try {
-        final req = await client.getUrl(Uri.parse('$_base/$key${v == '0' ? '' : '?v=$v'}'));
-        req.headers.set(HttpHeaders.userAgentHeader, 'talkverse-ru/0.1');
-        final res = await req.close().timeout(const Duration(seconds: 40));
-        if (res.statusCode != 200) return false;
-        final tmp = File('${f.path}.part');
-        final sink = tmp.openWrite();
-        // 본문 받기에도 시간 제한 — 한 파일이 멈춰 진행 막대가 서지 않게(외부 리뷰 12-13)
-        try {
-          await res.pipe(sink).timeout(const Duration(seconds: 90));
-        } catch (_) {
-          await sink.close().catchError((_) {});
-          if (await tmp.exists()) await tmp.delete();
-          return false;
-        }
-        await tmp.rename(f.path);
-        return true;
-      } finally {
-        client.close(force: true);
+      final req = await _http.getUrl(Uri.parse('$_base/$key${v == '0' ? '' : '?v=$v'}'));
+      req.headers.set(HttpHeaders.userAgentHeader, 'talkverse-ru/0.1');
+      final res = await req.close().timeout(const Duration(seconds: 40));
+      if (res.statusCode != 200) {
+        await res.drain<void>().timeout(const Duration(seconds: 20));
+        return false;
       }
+      final tmp = File('${f.path}.part');
+      final sink = tmp.openWrite();
+      // 본문 받기에도 시간 제한 — 한 파일이 멈춰 진행 막대가 서지 않게(외부 리뷰 12-13)
+      try {
+        await res.pipe(sink).timeout(const Duration(seconds: 90));
+      } catch (_) {
+        await sink.close().catchError((_) {});
+        if (await tmp.exists()) await tmp.delete();
+        return false;
+      }
+      await tmp.rename(f.path);
+      return true;
     } catch (e) {
       debugPrint('ContentSync: 받기 실패 $key $e');
       return false;
@@ -266,16 +278,14 @@ class ContentSync {
   }
 
   Future<String?> _get(String url) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final req = await client.getUrl(Uri.parse(url));
-      req.headers.set(HttpHeaders.userAgentHeader, 'talkverse-ru/0.1');
-      final res = await req.close().timeout(const Duration(seconds: 12));
-      if (res.statusCode != 200) return null;
-      return await res.transform(utf8.decoder).join();
-    } finally {
-      client.close(force: true);
+    final req = await _http.getUrl(Uri.parse(url));
+    req.headers.set(HttpHeaders.userAgentHeader, 'talkverse-ru/0.1');
+    final res = await req.close().timeout(const Duration(seconds: 12));
+    if (res.statusCode != 200) {
+      await res.drain<void>();
+      return null;
     }
+    return await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 20));
   }
 
   /// 이번 버전 그림 수·대략 크기(MB) — 로딩 화면 안내용.

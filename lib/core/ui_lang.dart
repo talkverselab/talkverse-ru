@@ -109,13 +109,15 @@ class UiLang {
     _apply([json.encode(bundle)]);
   }
 
+  /// 서버 원고를 새로 받은 뒤 화면 문구 묶음을 다시 읽는다.
+  static Future<void> reload() => _load(fetch: false);
+
+  static int _seq = 0, _applied = 0;
+
   static Future<void> _load({bool fetch = true}) async {
-    _memo.clear();
-    _s = const {};
-    _f = const {};
-    _c = const {};
-    _t = const [];
-    if (code == 'ko') return;
+    final want = code, seq = ++_seq;
+    if (code == 'ko') return _apply(const []);
+    // 다 읽을 때까지 지금 묶음을 그대로 둔다 — 미리 비우면 떠 있는 화면이 잠깐 한국어로 보인다(12-25).
     // 화면 문구 묶음(앱 안 + 서버 원고) → 학습 자료 뜻풀이 묶음(기기에 받아 둔 것, 고른 언어 것만)
     final texts = <String>[];
     try {
@@ -128,6 +130,9 @@ class UiLang {
         if (f.existsSync()) texts.add(await f.readAsString());
       } catch (_) {}
     }
+    // 읽는 사이에 언어를 바꿨거나 더 나중에 읽은 것이 이미 들어갔으면 버린다
+    if (code != want || seq < _applied) return;
+    _applied = seq;
     _apply(texts);
     if (fetch) {
       for (final c in contentOrder(code)) {

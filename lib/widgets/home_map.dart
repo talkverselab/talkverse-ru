@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
+import '../core/embed_env.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
 import '../services/script_sync.dart';
@@ -102,7 +103,7 @@ class PlaceMap extends StatelessWidget {
             return Stack(clipBehavior: Clip.none, children: [
               // 그림 지도(서버의 러시아 동네 그림, L0_MAP_GUIDE 12-13). 못 읽으면 코드로 그린 동네.
               Positioned.fill(
-                child: Image.asset('assets/images/map/l0_town.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => const CustomPaint(painter: _TownPainter())),
+                child: Image.asset(assetPath('assets/images/map/l0_town.jpg'), fit: BoxFit.cover, errorBuilder: (_, _, _) => const CustomPaint(painter: _TownPainter())),
               ),
               for (final p in places)
                 Positioned(
