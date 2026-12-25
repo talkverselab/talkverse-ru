@@ -3,7 +3,7 @@
 "cliff/curve_ru.json": "4c698e10bd0a",
 "cliff/episode_words_ru.json": "5718cb331f9c",
 "cliff/levels_ru.json": "4d98d93c566d",
-"cliff/words_ru.json": "044a981f494f",
+"cliff/words_ru.json": "5e71e49b614a",
 "dialogue_topics.json": "6e83eec69c87",
 "dialogues/R0/culture/r0_culture_a1.json": "1a7e71b6395b",
 "dialogues/R0/culture/r0_culture_a2.json": "af9b7aa23df7",
@@ -223,5 +223,5 @@
 "vocab/travel_words.json": "98c2856f2fd5",
 "wordsets/picture_ru.json": "2b93ecb05b91"
 },
-"rev": 36
+"rev": 37
 }
