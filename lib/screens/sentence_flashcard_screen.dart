@@ -13,6 +13,20 @@ import 'episode_screen.dart';
 import '../core/platform.dart';
 import '../core/l10n.dart';
 
+/// 원고 차례 — 편은 처음 넣은 차례, 편 안에서는 턴 번호. 자료를 다시 넣어도 옛 턴은 id 를 지키므로(SeedLoader.replaceTurns)
+/// 나중에 끼운 턴은 id 가 크다 — id 만으로 늘어놓으면 맨 뒤로 간다.
+List<TurnRow> inScriptOrder(List<TurnRow> ts) {
+  final first = <String, int>{};
+  String ep(TurnRow t) => '${t.level}/${t.episodeId}';
+  for (final t in ts) {
+    if (t.id < (first[ep(t)] ?? t.id + 1)) first[ep(t)] = t.id;
+  }
+  return [...ts]..sort((a, b) {
+      final c = first[ep(a)]!.compareTo(first[ep(b)]!);
+      return c != 0 ? c : a.num.compareTo(b.num);
+    });
+}
+
 enum _CardState { unknown, studying, known }
 
 /// 문장 플래시카드 — 기본은 한국어 앞면 → 뒤집으면 대상어.
@@ -66,7 +80,7 @@ class _SentenceFlashcardScreenState extends State<SentenceFlashcardScreen> {
       q.where((t) => t.episodeId.equals(widget.episodeId!));
     }
     q.orderBy([(t) => OrderingTerm(expression: t.id)]);
-    final turns = await q.get();
+    final turns = inScriptOrder(await q.get());
 
     final progress = await appDb.select(appDb.userProgress).get();
     final byId = {for (final p in progress) p.turnId: p};

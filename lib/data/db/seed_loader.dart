@@ -85,7 +85,7 @@ class SeedLoader {
 
   /// L1~L3 전체 턴 시딩. 'episodes' 또는 'dialogues' 키 사용.
   Future<void> _seedTurns() async {
-    final batch = <Insertable<TurnRow>>[];
+    final batch = <TurnsCompanion>[];
     for (final level in ['L1', 'L2', 'L3']) {
       final Map<String, dynamic> data;
       try {
@@ -117,13 +117,34 @@ class SeedLoader {
         }
       }
     }
-    if (batch.isNotEmpty) {
-      // 재시딩: 이전 버전 턴·진행 기록 제거 후 삽입 (turnId 재발급)
-      await db.delete(db.userProgress).go();
-      await db.delete(db.turns).go();
-      await db.batch((b) => b.insertAll(db.turns, batch));
-    }
+    if (batch.isNotEmpty) await replaceTurns(batch);
   }
+
+  /// 턴을 새 자료로 바꾼다. 같은 (단계·편·턴 번호)의 턴은 **옛 id 를 그대로** 물려받는다 —
+  /// 학습 기록이 턴 id 에 묶여 있어서다(`user_progress` 와, Prefs 의 `speak_best_<턴 id>` 문장 말하기 기록).
+  /// 없어진 턴의 기록만 버린다. 한 트랜잭션이라 중간에 앱이 꺼지면 옛 턴과 기록이 그대로 남는다(사용자 2026-12-26).
+  Future<void> replaceTurns(List<TurnsCompanion> fresh) => db.transaction(() async {
+        final old = {for (final t in await db.select(db.turns).get()) _turnKey(t.level, t.episodeId, t.num): t.id};
+        final rows = [
+          for (final t in fresh)
+            switch (old.remove(_turnKey(t.level.value, t.episodeId.value, t.num.value))) {
+              final int id => t.copyWith(id: Value(id)),
+              null => t,
+            },
+        ];
+        final gone = old.values.toSet();
+        final lost = [for (final p in await db.select(db.userProgress).get()) if (gone.contains(p.turnId)) p.turnId];
+        await db.batch((b) {
+          for (final id in lost) {
+            b.deleteWhere(db.userProgress, (p) => p.turnId.equals(id));
+          }
+          b.deleteAll(db.turns);
+          // 옛 id 를 가진 줄을 먼저 — 새 줄의 id 는 그 뒤 번호로 매겨진다(없어진 턴의 id 를 다시 쓰지 않는다: autoIncrement).
+          b.insertAll(db.turns, [...rows.where((t) => t.id.present), ...rows.where((t) => !t.id.present)]);
+        });
+      });
+
+  static String _turnKey(String level, String? ep, int num) => '$level/$ep/$num';
 
   Future<int> turnCount() => db.turns.count().getSingle();
   Future<int> verbCount() => db.verbs.count().getSingle();
