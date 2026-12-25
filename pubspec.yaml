@@ -49,7 +49,6 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.14.1
 
   # Drift codegen
   drift_dev: ^2.33.0
@@ -100,12 +99,3 @@ flutter:
     - assets/data/wordsets/
     - assets/images/sagittal/
     - assets/images/map/
-
-flutter_launcher_icons:
-  android: true
-  ios: true
-  remove_alpha_ios: true
-  image_path: "assets/icon/icon_full.png"
-  adaptive_icon_background: "#FCFCF8"
-  adaptive_icon_foreground: "assets/icon/icon_fg.png"
-  min_sdk_android: 21
