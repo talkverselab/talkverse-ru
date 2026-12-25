@@ -157,14 +157,18 @@ class UiLang {
     final s = <String, String>{};
     final f = <String, String>{};
     final c = <String, String>{};
-    final t = <(RegExp, String)>[];
+    final groups = <List<(RegExp, String)>>[];
     for (final text in texts) {
+      final t = <(RegExp, String)>[];
+      groups.add(t);
       try {
         final j = json.decode(text) as Map<String, dynamic>;
         (j['s'] as Map<String, dynamic>? ?? const {}).forEach((k, v) {
           if (v is String && v.isNotEmpty) s[k] = v;
         });
-        (j['c'] as Map<String, dynamic>? ?? const {}).forEach((k, v) {
+        final jc = j['c'] as Map<String, dynamic>? ?? const {};
+        if (jc.isNotEmpty) c.clear(); // 낱말 전용 뜻은 마지막 묶음(고른 언어) 것만 — 영어가 섞이지 않게
+        jc.forEach((k, v) {
           if (v is String && v.isNotEmpty) c[k] = v;
         });
         for (final e in (j['t'] as List? ?? const [])) {
@@ -186,7 +190,8 @@ class UiLang {
     _s = s;
     _f = f;
     _c = c;
-    _t = t;
+    // 틀은 먼저 맞는 것을 쓴다 — 화면 문구, 고른 언어 뜻풀이, 영어 뜻풀이(대신 쓰는 것) 차례
+    _t = [if (groups.isNotEmpty) ...groups.first, for (final g in groups.skip(1).toList().reversed) ...g];
   }
 
   /// 학습 자료 뜻풀이 묶음 — 언어마다 크므로 고른 언어 것만, 서버 자리

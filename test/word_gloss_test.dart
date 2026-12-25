@@ -13,4 +13,14 @@ void main() {
     expect(UiLang.trWord('고양이'), 'cat');
     expect(UiLang.trWord('다음'), 'Next');
   });
+  test('영어를 먼저 깔아도 고른 언어의 이름 틀·낱말 뜻이 이긴다', () {
+    UiLang.debugUseLayers('de', [
+      {'s': {'몸': 'Körper'}},
+      {'t': [['{0}의 방', "{0}'s room"], ['{0}만', 'only {0}']], 'c': {'몸': 'body'}},
+      {'t': [['{0}의 방', '{0}s Zimmer']], 'c': {'끝': 'Ende'}},
+    ]);
+    expect(UiLang.tr('Mina의 방'), 'Minas Zimmer');
+    expect(UiLang.tr('Mina만'), 'only Mina'); // 고른 언어에 없으면 영어
+    expect(UiLang.trWord('몸'), 'Körper');
+  });
 }

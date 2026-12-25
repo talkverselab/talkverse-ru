@@ -47,18 +47,27 @@ def main():
     out_dir = ROOT / 'build/i18n_content'
     out_dir.mkdir(parents=True, exist_ok=True)
     src = ROOT / 'data/i18n/content_tr'
+    packs = {}
     for d in sorted(src.iterdir()) if src.exists() else []:
         if not d.is_dir(): continue
-        b, empty, bad = pack(d, ui)
+        b, empty, bad = packs[d.name] = pack(d, ui)
         w = ROOT / f'data/i18n/content_word/{d.name}.json'
         if w.exists(): b['c'].update({k: v for k, v in json.loads(w.read_text(encoding='utf-8')).items() if v and not problems(k, v)})
-        f = out_dir / f'{d.name}.json'
+    # 앱은 영어 묶음을 먼저 깔고 고른 언어를 얹는다 — 어느 한 언어의 c 에 있는 열쇠는 모든 언어 c 에 있어야 영어가 새지 않는다(12-26)
+    keys = set().union(*(b['c'] for b, _, _ in packs.values()))
+    for code, (b, empty, bad) in packs.items():
+        ui_tr = json.loads((ROOT / f'assets/data/i18n/{code}.json').read_text(encoding='utf-8'))['s']
+        for k in sorted(keys - set(b['c'])):
+            v = ui_tr.get(k) or b['s'].get(k)
+            if v: b['c'][k] = v
+            else: print(f'  {code}: 낱말 칸 「{k}」 번역 없음')
+        f = out_dir / f'{code}.json'
         f.write_text(json.dumps(b, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-        print(f'{d.name}: 문장 {len(b["s"])} · 이름 틀 {len(b["t"])} · 빈 값 {empty} · 검사에 걸려 뺌 {bad} · {f.stat().st_size // 1024}KB')
+        print(f'{code}: 문장 {len(b["s"])} · 이름 틀 {len(b["t"])} · 빈 값 {empty} · 검사에 걸려 뺌 {bad} · {f.stat().st_size // 1024}KB')
         if '--upload' in sys.argv:
-            r = subprocess.run(['npx', '-y', 'wrangler@4', 'r2', 'object', 'put', f'{PREFIX}/{d.name}.json', '--file', str(f),
+            r = subprocess.run(['npx', '-y', 'wrangler@4', 'r2', 'object', 'put', f'{PREFIX}/{code}.json', '--file', str(f),
                                 '--content-type', 'application/json; charset=utf-8', '--remote'], cwd=ROOT, capture_output=True, text=True)
-            if r.returncode != 0: sys.exit(f'올리기 실패 {d.name}\n{r.stdout[-300:]}{r.stderr[-300:]}')
+            if r.returncode != 0: sys.exit(f'올리기 실패 {code}\n{r.stdout[-300:]}{r.stderr[-300:]}')
             print('  올림')
 
 

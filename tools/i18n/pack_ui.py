@@ -11,7 +11,11 @@ tools/i18n/todo_ui.py --merge <코드> → 이 도구 → tools/script_publish.p
 import glob
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pack_content import pack  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 HAN = re.compile('[가-힣]')
@@ -38,9 +42,16 @@ def main():
                 bad += 1; continue
             t.append([k, v])
         t.sort(key=lambda x: -len(PH.sub('', x[0])))
+        # 이름이 든 문장 틀(뜻풀이)도 뒤에 싣는다 — 깔린 앱(빌드 38 까지)은 틀을 화면 문구 → 영어 뜻풀이 → 고른 언어 뜻풀이 차례로 맞춰
+        # 영어가 이긴다(12-26). 화면 문구 묶음에 있으면 영어보다 먼저 맞는다. 뜻풀이 번역이 바뀌면 이 도구도 다시 돌릴 것.
+        cd = ROOT / 'data/i18n/content_tr' / code
+        n_ui = len(t)
+        if code != 'en' and cd.is_dir():
+            have = {k for k, _ in t}
+            t += [e for e in pack(cd, set(src['s']))[0]['t'] if e[0] not in have]
         han = sum(1 for k, v in d.get('s', {}).items() if k in S and v and HAN.search(v))
         (out_dir / f'{code}.json').write_text(json.dumps({'s': s, 't': t}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-        print(f'{code}: 문장 {len(s)}/{len(S)} · 틀 {len(t)}/{len(T)} · 뺀 틀 {bad} · 한글 남아 뺀 문장 {han}')
+        print(f'{code}: 문장 {len(s)}/{len(S)} · 틀 {n_ui}/{len(T)} + 이름 틀 {len(t) - n_ui} · 뺀 틀 {bad} · 한글 남아 뺀 문장 {han}')
 
 
 if __name__ == '__main__':
