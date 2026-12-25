@@ -61,11 +61,16 @@
 "dialogues/R1/life/r1_life_a2.json": "16181d1dbd5a",
 "dialogues/R1/life/r1_life_a3.json": "54a8639a2179",
 "dialogues/R1/life/r1_life_a4.json": "da7ab80ccc45",
-"dialogues/R1/life/tv_01.json": "54fa2dd8d423",
-"dialogues/R1/life/tv_02.json": "6c659d84a79c",
-"dialogues/R1/life/tv_03.json": "9661756f1bcd",
-"dialogues/R1/life/tv_04.json": "397b32a25194",
-"dialogues/R1/life/tv_05.json": "e3078b3b8376",
+"dialogues/R1/life/tv_01.json": "d448b7ab7817",
+"dialogues/R1/life/tv_02.json": "41b0211b6492",
+"dialogues/R1/life/tv_03.json": "0e35ceabb5bd",
+"dialogues/R1/life/tv_04.json": "5be0101d452e",
+"dialogues/R1/life/tv_05.json": "a9583064f89d",
+"dialogues/R1/life/tv_06.json": "6b248f4ea66b",
+"dialogues/R1/life/tv_07.json": "63e952b7a76a",
+"dialogues/R1/life/tv_08.json": "5a2d9eec1e0b",
+"dialogues/R1/life/tv_09.json": "7c065815eeb7",
+"dialogues/R1/life/tv_10.json": "dde3ac3e71da",
 "dialogues/R1/love/n1_02.json": "98ca5962328d",
 "dialogues/R1/love/n1_08.json": "1f1a033184e0",
 "dialogues/R1/love/n1_14.json": "fd7ce20525c1",
@@ -218,5 +223,5 @@
 "vocab/travel_words.json": "98c2856f2fd5",
 "wordsets/picture_ru.json": "2b93ecb05b91"
 },
-"rev": 30
+"rev": 31
 }

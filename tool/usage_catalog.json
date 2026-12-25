@@ -884,22 +884,47 @@
   {
    "page": "tv_02",
    "tier": "free",
-   "title": "시간 읽기 · 지금 몇 시야?"
+   "title": "시각 말하기 · 5분이면 돼"
   },
   {
    "page": "tv_03",
    "tier": "free",
-   "title": "요일 · 언제 시간 돼?"
+   "title": "요일 · 월요일에 볼까?"
   },
   {
    "page": "tv_04",
    "tier": "free",
-   "title": "돈 · 얼마예요?"
+   "title": "돈 · 1코페이카의 힘"
   },
   {
    "page": "tv_05",
    "tier": "free",
-   "title": "큰 숫자 · 집세가 얼마예요?"
+   "title": "큰 숫자 · 십오… 뭐라고요?"
+  },
+  {
+   "page": "tv_06",
+   "tier": "free",
+   "title": "이름과 부칭 · 사샤가 누구야?"
+  },
+  {
+   "page": "tv_07",
+   "tier": "free",
+   "title": "ты와 вы · 말 놓을까?"
+  },
+  {
+   "page": "tv_08",
+   "tier": "free",
+   "title": "나이 말하기 · 할머니는 스무 살"
+  },
+  {
+   "page": "tv_09",
+   "tier": "free",
+   "title": "과거형과 성 · 케이크가 있었는데"
+  },
+  {
+   "page": "tv_10",
+   "tier": "free",
+   "title": "완료와 불완료 · 읽긴 읽었어"
   },
   {
    "page": "grammar/lesson1",
