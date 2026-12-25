@@ -1,4 +1,5 @@
 import 'cum_word_text.dart';
+import '../services/content_sync.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
@@ -478,7 +479,7 @@ class SceneCut extends StatelessWidget {
               if (p == null)
                 _SceneCard(dialogue: dialogue, turn: turn)
               else
-                Image.network(p.url, fit: BoxFit.contain, errorBuilder: (_, _, _) => _SceneCard(dialogue: dialogue, turn: turn)),
+                Image(image: artProvider(p.url), fit: BoxFit.contain, errorBuilder: (_, _, _) => _SceneCard(dialogue: dialogue, turn: turn)),
               if (p?.word != null)
                 Positioned(
                   left: 10,

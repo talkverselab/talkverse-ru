@@ -14,6 +14,8 @@ import 'core/theme.dart';
 import 'data/db/app_database.dart';
 import 'data/db/seed_loader.dart';
 import 'screens/main_screen.dart';
+import 'screens/sync_screen.dart';
+import 'services/content_sync.dart';
 import 'services/script_sync.dart';
 import 'services/account.dart';
 import 'services/achievement_service.dart';
@@ -35,6 +37,8 @@ bool _inited = false;
 VoidCallback? switchLanguage;
 
 /// 초기화 전부(화면 방향·runApp 제외). 여러 번 불러도 한 번만 한다.
+bool _syncFirst = false;
+
 Future<void> embedInit({bool standalone = false}) async {
   if (_inited) return;
   _inited = true;
@@ -56,6 +60,15 @@ Future<void> embedInit({bool standalone = false}) async {
     await ScriptSync.instance.refresh().timeout(ScriptSync.startupWait);
   } catch (_) {}
   await UiLang.init(); // 화면 언어(설명 언어) — 번역 묶음은 서버 원고로도 받는다(2026-12-03)
+  // 그림(장면 컷·단어 그림)·회화 음성 기기 내려받기 — 버전이 다르면 첫 화면에서 받고 시작(공통 순서: 내려받기 → 화면 언어 → 홈, 스페인어앱에서 옮김 12-25).
+  // 목록 확인은 6초까지만 — 넘으면 묻지 않고 앱을 연다(다음 실행에 다시 확인).
+  try {
+    final v = WidgetsBinding.instance.platformDispatcher.views.first;
+    final wide = v.physicalSize.shortestSide / v.devicePixelRatio >= 600;
+    _syncFirst = await ContentSync.instance.init(large: wide, female: LearnerPrefs.isFemale).timeout(const Duration(seconds: 6), onTimeout: () => false);
+  } catch (_) {
+    _syncFirst = false;
+  }
   // Talkverse ID 로그인(선택) + 스토어 결제 — 통합 앱이면 결제 스트림은 공용 결제가 넘겨준다(Purchase.ownStream)
   Account.load();
   await Entitlement.load();
@@ -85,6 +98,12 @@ Widget embedApp({VoidCallback? onSwitchLanguage}) {
 class RussianUniverseApp extends StatelessWidget {
   const RussianUniverseApp({super.key});
 
+  /// 첫 실행 순서(공통, 12-08 사용자 확정): 내려받기 → 화면 언어 고르기 → 홈. 내려받기 화면은 한 실행에 한 번만.
+  static Widget _home() {
+    final next = UiLang.chosen ? const MainScreen() : const _FirstLang();
+    return _syncFirst && !SyncScreen.passed ? SyncScreen(next: next) : next;
+  }
+
   @override
   Widget build(BuildContext context) {
     // 화면 언어가 바뀌면 key 가 바뀌어 앱 전체가 새로 그려진다 (홈으로 돌아감) — const 화면까지 새 언어로 나오게.
@@ -107,7 +126,7 @@ class RussianUniverseApp extends StatelessWidget {
         // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
         home: ValueListenableBuilder<int>(
           valueListenable: UiLang.contentRev,
-          builder: (_, rev, _) => KeyedSubtree(key: ValueKey('home-$rev'), child: UiLang.chosen ? const MainScreen() : const _FirstLang()),
+          builder: (_, rev, _) => KeyedSubtree(key: ValueKey('home-$rev'), child: _home()),
         ),
       ),
     );

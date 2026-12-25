@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import '../services/content_sync.dart';
 import '../core/tr_text.dart';
 
 import '../core/l10n.dart';
@@ -172,7 +173,7 @@ class _WordCard extends StatelessWidget {
                 if (w.url != null) ...[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(w.url!, height: 180, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                    child: Image(image: artProvider(w.url!), height: 180, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                   ),
                   const SizedBox(height: 16),
                 ],

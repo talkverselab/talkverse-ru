@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../services/content_sync.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
@@ -274,7 +275,7 @@ class _PicTile extends StatelessWidget {
                 )
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Expanded(
-                    child: Image.network(url!, fit: BoxFit.cover,
+                    child: Image(image: artProvider(url!), fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(color: AppColors.washiDeep, alignment: Alignment.center, child: word(30))),
                   ),
                   Padding(

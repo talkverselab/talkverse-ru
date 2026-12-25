@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'dialogue_service.dart';
+import 'content_sync.dart';
 import 'learner_prefs.dart';
 import 'tts_service.dart';
 
@@ -97,7 +98,8 @@ class DialogueAudio {
       });
       try {
         await p.setPlaybackRate(rate);
-        await p.play(UrlSource('$_base/${l.key}')).timeout(const Duration(seconds: 12));
+        final f = ContentSync.instance.localFile('$_base/${l.key}'); // 첫 실행에 받아 둔 파일이 있으면 파일로
+        await p.play(f != null ? DeviceFileSource(f.path) : UrlSource('$_base/${l.key}')).timeout(const Duration(seconds: 12));
         if (my != _gen) return true;
         await p.setPlaybackRate(rate);
         await done.future.timeout(Duration(milliseconds: (l.ms / rate).round() + 6000), onTimeout: () {});

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../services/content_sync.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
 
@@ -245,7 +246,7 @@ class _Picture extends StatelessWidget {
             child: Center(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(url, height: 150, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                child: Image(image: artProvider(url), height: 150, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),
               ),
             ),
           );

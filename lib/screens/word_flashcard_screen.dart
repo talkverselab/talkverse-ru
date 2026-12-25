@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../services/content_sync.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart' hide Text;
@@ -198,7 +199,7 @@ class _WordFlashcardScreenState extends State<WordFlashcardScreen> {
                       builder: (context, snap) => snap.data != null
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: Image.network(snap.data!, height: 150, fit: BoxFit.contain,
+                              child: Image(image: artProvider(snap.data!), height: 150, fit: BoxFit.contain,
                                   errorBuilder: (_, _, _) => w.ic.isNotEmpty ? Text(w.ic, style: const TextStyle(fontSize: 64)) : const SizedBox.shrink()),
                             )
                           : (w.ic.isNotEmpty ? Text(w.ic, style: const TextStyle(fontSize: 64)) : const SizedBox.shrink()),

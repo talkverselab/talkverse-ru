@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import '../services/content_sync.dart';
 import '../core/tr_text.dart';
 
 import '../core/l10n.dart';
@@ -136,7 +137,7 @@ class _CardArt extends StatelessWidget {
           decoration: BoxDecoration(color: AppColors.washiDeep, border: Border.all(color: AppColors.line), borderRadius: BorderRadius.circular(18), boxShadow: kCardShadow),
           child: snap.data == null
               ? Center(child: Text(d.emoji, style: const TextStyle(fontSize: 72)))
-              : Image.network(snap.data!, fit: BoxFit.contain, errorBuilder: (_, _, _) => Center(child: Text(d.emoji, style: const TextStyle(fontSize: 72)))),
+              : Image(image: artProvider(snap.data!), fit: BoxFit.contain, errorBuilder: (_, _, _) => Center(child: Text(d.emoji, style: const TextStyle(fontSize: 72)))),
         ),
       );
 }
