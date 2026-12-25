@@ -5,6 +5,7 @@ import 'speak_match.dart';
 import 'dialogue_service.dart';
 import 'learner_prefs.dart';
 import '../core/l10n.dart';
+import '../core/ui_lang.dart';
 
 /// 검색 대상 문장 — 회화 턴 + 문법 예문.
 class IndexedSentence {
@@ -111,6 +112,27 @@ class ChunkIndexService {
     return [for (final e in singles.take(n)) _display(e.key)];
   }
 
+  (String, int, int)? _meaningKey;
+  List<String> _meanings = const [];
+
+  /// 화면 언어로 옮긴 뜻에 [q] 가 든 문장(한국어 화면에서는 없음 — 한글 찾기가 맡는다).
+  List<ChunkHit> _byMeaning(String q) {
+    if (UiLang.code == 'ko') return const [];
+    final key = (UiLang.code, UiLang.contentRev.value, _all.length);
+    if (_meaningKey != key) {
+      _meaningKey = key;
+      _meanings = [for (final s in _all) UiLang.tr(s.ko).toLowerCase()];
+    }
+    final low = q.toLowerCase();
+    // 라틴·키릴 글자 하나로는 거의 모든 문장이 걸린다
+    if (low.length < 2 && RegExp(r'[\p{Script=Latin}\p{Script=Cyrillic}]', unicode: true).hasMatch(low)) return const [];
+    final hits = [
+      for (var i = 0; i < _all.length; i++)
+        if (_meanings[i].contains(low)) _all[i],
+    ];
+    return hits.isEmpty ? const [] : [ChunkHit(q, hits)];
+  }
+
   List<ChunkHit> search(String query) {
     final q = query.trim();
     if (q.isEmpty) return const [];
@@ -122,8 +144,10 @@ class ChunkIndexService {
       ];
       return hits.isEmpty ? const [] : [ChunkHit(q, hits)];
     }
+    // 다른 화면 언어 — 화면에 보이는 뜻(옮긴 글)에서도 찾는다. 대상어로 찾은 것이 먼저.
+    final byMeaning = _byMeaning(q);
     final nq = _norm(q);
-    if (nq.isEmpty) return const [];
+    if (nq.isEmpty) return byMeaning;
     final keys = _index.keys.where((k) => k.contains(nq)).toList()
       ..sort((a, b) {
         final ea = a == nq ? 0 : (a.startsWith(nq) ? 1 : 2);
@@ -135,6 +159,7 @@ class ChunkIndexService {
     return [
       for (final k in keys.take(40))
         ChunkHit(_display(k), [for (final i in _index[k]!) _all[i]]),
+      ...byMeaning,
     ];
   }
 }

@@ -185,7 +185,7 @@
 "dialogues/R4/love/r4_love_b2.json": "172a3b8ab01f",
 "dialogues/R5/life/r5_life_b1.json": "fd1d379357d9",
 "dialogues/R5/life/r5_life_b2.json": "aec8ee9999c3",
-"dialogues/R5/life/r5_life_b3.json": "743c68a6d48c",
+"dialogues/R5/life/r5_life_b3.json": "3ab03c973ae6",
 "dialogues/R5/love/r5_love_b2.json": "bc2c94817521",
 "dialogues/R5/travel/r5_travel_b1.json": "db3e87390ca1",
 "dialogues/R5/travel/r5_travel_b2.json": "0ee02100fdd8",
@@ -223,5 +223,5 @@
 "vocab/travel_words.json": "98c2856f2fd5",
 "wordsets/picture_ru.json": "2b93ecb05b91"
 },
-"rev": 40
+"rev": 41
 }
