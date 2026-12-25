@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:russian_universe/core/ui_lang.dart';
 import 'package:russian_universe/screens/l0_course_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -52,5 +53,13 @@ void main() {
     expect(find.byKey(const ValueKey('l0-review-box')), findsOneWidget);
     expect(find.text('Да.'), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('묶음 제목: 외국어 화면에서 이어 붙인 제목에 한국어가 섞이지 않음', (t) async {
+    UiLang.debugUse('en', {'s': {'짧은 대답': 'Short answers', '새 단어': 'New words'}});
+    addTearDown(() => UiLang.debugUse('ko', const {}));
+    await t.pumpWidget(const MaterialApp(home: L0BundleScreen(n: 2)));
+    await settle(t, find.byKey(const ValueKey('word-intro-skip')));
+    expect(find.text('Short answers · New words'), findsOneWidget);
   });
 }

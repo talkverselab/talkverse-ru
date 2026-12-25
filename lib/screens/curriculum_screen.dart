@@ -345,7 +345,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
             final nx = _svc.nextLevel(lv)!;
             if (await Entitlement.unlock(context, Entitlement.levelFree(nx))) _setLevel(nx);
           },
-          child: Text(trf('{0} 편을 모두 통과했어요 → {1} 로', [_svc.levelLabel(lv), _svc.levelLabel(_svc.nextLevel(lv)!)]), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.matcha)),
+          child: Text(trf('{0} 편을 모두 통과했어요 → {1} 로', [tr(_svc.levelLabel(lv)), tr(_svc.levelLabel(_svc.nextLevel(lv)!))]), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.matcha)),
         ),
       ],
     ];
@@ -367,7 +367,7 @@ class _CurriculumScreenState extends State<CurriculumScreen> {
           onTap: () async {
             if (await Entitlement.unlock(context, Entitlement.levelFree(next))) _setLevel(next);
           },
-          child: Text(trf('{0} 편을 모두 통과했어요 → {1} 로', [_svc.levelLabel(lv), _svc.levelLabel(next)]), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.matcha)),
+          child: Text(trf('{0} 편을 모두 통과했어요 → {1} 로', [tr(_svc.levelLabel(lv)), tr(_svc.levelLabel(next))]), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.matcha)),
         ),
       ],
       const SizedBox(height: 10),

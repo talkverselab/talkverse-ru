@@ -515,7 +515,7 @@ class _L0BundleScreenState extends State<L0BundleScreen> {
     if (_stage < 2) {
       return Scaffold(
         backgroundColor: AppColors.cal,
-        appBar: AppBar(title: Text('${b.title} · ${tr(_stage == 0 ? '새 단어' : '문법')}'), actions: const [KoReadingToggleAction()]),
+        appBar: AppBar(title: Text('${tr(b.title)} · ${tr(_stage == 0 ? '새 단어' : '문법')}'), actions: const [KoReadingToggleAction()]),
         body: _stage == 0
             ? EpisodeWordIntro(
                 key: const ValueKey('l0-words'),
@@ -548,7 +548,7 @@ class _L0BundleScreenState extends State<L0BundleScreen> {
           icon: const Icon(Icons.style_rounded, size: 18),
           label: Text(tr('플래시카드로 확인 → 문장 말하기')),
           onPressed: () async {
-            await openFull(context, (_) => L0ReviewScreen(title: b.title, items: b.items, speakKey: 'l0_${b.sit.id}'));
+            await openFull(context, (_) => L0ReviewScreen(title: tr(b.title), items: b.items, speakKey: 'l0_${b.sit.id}'));
             _load();
           },
         ),

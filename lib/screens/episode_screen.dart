@@ -277,7 +277,7 @@ class _EpisodeBubble extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${turn.num}. ${speaker.name}',
+                          '${turn.num}. ${tr(speaker.name)}',
                           style: TextStyle(
                             fontSize: 10,
                             color: color,

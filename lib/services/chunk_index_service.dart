@@ -47,7 +47,7 @@ class ChunkIndexService {
         t.es,
         t.rd ?? '',
         t.ko ?? '',
-        trf('회화 · {0}', [titles['${t.level}/${t.episodeId}'] ?? t.level]),
+        trf('회화 · {0}', [tr(titles['${t.level}/${t.episodeId}'] ?? t.level)]),
         EpisodeCatalog.instance.speaker(t.level, t.speaker).gender,
       ));
     }
@@ -59,7 +59,7 @@ class ChunkIndexService {
         for (final t in d.turns) {
           final tl = LearnerPrefs.fill(t.tl);
           if (tl.isEmpty || !seen.add(_norm(tl))) continue;
-          _add(IndexedSentence(tl, LearnerPrefs.fill(t.rd, ko: true), LearnerPrefs.fill(t.ko, ko: true), trf('회화 · {0}', [d.title]), d.voiceGender(t.speaker)));
+          _add(IndexedSentence(tl, LearnerPrefs.fill(t.rd, ko: true), LearnerPrefs.fill(t.ko, ko: true), trf('회화 · {0}', [tr(d.title)]), d.voiceGender(t.speaker)));
         }
       }
     } catch (_) {}
@@ -69,7 +69,7 @@ class ChunkIndexService {
           final tl = '${ex['tl'] ?? ''}';
           if (tl.isEmpty) continue;
           _add(IndexedSentence(tl, '${ex['rd'] ?? ''}', '${ex['ko'] ?? ''}',
-              trf('문법 · {0}', [l.title]), 'female'));
+              trf('문법 · {0}', [tr(l.title)]), 'female'));
         }
       }
     }
