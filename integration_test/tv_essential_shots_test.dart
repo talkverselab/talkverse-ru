@@ -34,7 +34,7 @@ void main() {
     final ctx = t.element(find.byType(MainScreen, skipOffstage: false).first);
     Navigator.of(ctx).push(MaterialPageRoute(builder: (_) => const DialogueHomeScreen()));
     await wait(t, 5000);
-    expect(DialogueService.instance.essentials.map((d) => d.id), ['tv_01', 'tv_02', 'tv_03', 'tv_04', 'tv_05']);
+    expect(DialogueService.instance.essentials.map((d) => d.id), List.generate(10, (i) => 'tv_${(i + 1).toString().padLeft(2, '0')}'));
     expect(find.byKey(const ValueKey('essential-header')), findsOneWidget);
     await shot(t, 'tv_list_ko');
     await UiLang.set('en');
