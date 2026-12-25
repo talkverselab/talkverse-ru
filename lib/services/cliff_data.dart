@@ -72,7 +72,11 @@ class CliffData {
 
   /// 12+ 심사 기준으로 화면에서 숨기는 낱말(uk 12-08 공통 판정 10: 취함·클럽·비속어 뜻풀이) — 순위는 그대로 두고 목록에서만 뺀다.
   /// 'ана' 는 낱말이 아니라 사람 이름이라 뺀다(12-26).
-  static const hidden = {'пьяный', 'клуб', 'сука', 'ана'};
+  /// 거친 말·글자 토막은 낱말 자료(words_ru.json)에서 이미 뺐다(tools/data/word_fix_ru.json, 사용자 12-26) — 여기 적은 것은 빈도표(csv)로 세는 낱말 수에서도 빼려는 것.
+  static const hidden = {
+    'пьяный', 'клуб', 'ана', //
+    'сука', 'дурак', 'дура', 'сволочь', 'гад', 'чёртовый', 'подлец', 'мерзавец', 'негодяй', 'идиот', 'болван', 'девка', 'башка', 'побрать',
+  };
 
   static Future<List<CliffWord>> words() async {
     final j = jsonDecode(await ScriptSync.instance.load('cliff/words_ru.json')) as Map<String, dynamic>;

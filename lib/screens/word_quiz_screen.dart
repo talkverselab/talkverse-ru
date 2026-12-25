@@ -7,6 +7,7 @@ import '../core/tr_text.dart';
 import '../core/l10n.dart';
 import '../core/platform.dart';
 import '../core/prefs.dart';
+import '../services/memorized_store.dart';
 import '../core/theme.dart';
 import '../services/art_service.dart';
 import '../services/cliff_data.dart';
@@ -92,7 +93,7 @@ class _WordQuizScreenState extends State<WordQuizScreen> {
 
   Future<void> _build() async {
     final p = await Prefs.getInstance();
-    final wrong = (p.getStringList(_kWrong) ?? const []).toSet();
+    final wrong = MemorizedStore.carry(p.getStringList(_kWrong));
     final usable = widget.words.where((w) => w.ko.isNotEmpty && w.ru.length >= 2).toList();
     final uniq = <String, WQWord>{for (final w in usable) w.ru: w}.values.toList()..shuffle(_rnd);
     uniq.sort((a, b) => (wrong.contains(b.ru) ? 1 : 0) - (wrong.contains(a.ru) ? 1 : 0));
@@ -114,7 +115,7 @@ class _WordQuizScreenState extends State<WordQuizScreen> {
 
   Future<void> _record(String ru, bool ok) async {
     final p = await Prefs.getInstance();
-    final s = (p.getStringList(_kWrong) ?? const []).toSet();
+    final s = MemorizedStore.carry(p.getStringList(_kWrong));
     ok ? s.remove(ru) : s.add(ru);
     await p.setStringList(_kWrong, s.toList());
   }

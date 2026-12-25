@@ -1,7 +1,7 @@
 {"id": "n1_38", "region": "R1", "island": "friends", "kind": "short", "title": "바로 등 뒤에", "emoji": "🗺️", "register": "ty", "where": "동네 길", "scene": "{name}이 길에서 또래 페챠에게 우체국 가는 길을 묻는다.", "purpose": [], "domain": ["friends"], "speakers": {"A": "{name}", "B": "Пе́тя"}, "twist": 0, "twist_type": "", "expressions": ["Извини́, ты не зна́ешь...?", "Да вон же!", "Ни ра́зу", "Всегда́ пожа́луйста!"], "flags": [], "written_by": "c", "turns": [
  {"num": 1, "speaker": "A", "es": "Извини́, ты не зна́ешь, где по́чта?", "ko": "저기, 우체국 어딘지 알아?", "note": "Извини́, ты не зна́ешь...? = 저기, 혹시 ~ 알아? (길 물을 때)", "tags": [], "emotion": "polite", "new": [], "rd": "이즈비니 띄 니 즈나예시 그제 뽀치따"},
  {"num": 2, "speaker": "B", "es": "По́чта? Тебе́ в ту сто́рону, пря́мо по доро́ге.", "ko": "우체국? 저쪽으로 길 따라 쭉 가.", "note": "", "tags": [], "emotion": "neutral", "new": [], "rd": "뽀치따 찌볘 브 뚜 스또라누 쁘랴마 빠 다로기"},
- {"num": 3, "speaker": "A", "es": "А до́лго идти́?", "ko": "오래 걸려?", "note": "", "tags": [], "emotion": "neutral", "new": [], "rd": "아 돌가 이뜨찌"},
+ {"num": 3, "speaker": "A", "es": "А до́лго идти́?", "ko": "오래 걸려?", "note": "", "tags": [], "emotion": "neutral", "new": [], "rd": "아 돌가 이찌"},
  {"num": 4, "speaker": "B", "es": "Нет, мину́т пять.", "ko": "아니, 한 오 분.", "note": "", "tags": [], "emotion": "neutral", "new": [], "rd": "녵 미눝 뺘찌"},
  {"num": 5, "speaker": "A", "es": "А как её найти́?", "ko": "어떻게 찾아?", "note": "", "tags": [], "emotion": "worried", "new": [], "rd": "아 깍 이요 나이찌"},
  {"num": 6, "speaker": "B", "es": "Там большо́й кра́сный дом.", "ko": "거기 커다란 빨간 건물이 있어.", "note": "", "tags": [], "emotion": "neutral", "new": [], "rd": "땀 발쇼이 끄라스늬 돔"},

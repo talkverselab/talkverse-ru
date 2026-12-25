@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:russian_universe/core/level_label.dart';
 import 'package:russian_universe/services/cliff_data.dart';
+import 'package:russian_universe/services/memorized_store.dart';
 
 void main() {
   final levels = jsonDecode(File('assets/data/cliff/levels_ru.json').readAsStringSync()) as Map<String, dynamic>;
@@ -25,14 +26,34 @@ void main() {
   });
 
   test('낱말 목록: 1,706위까지 학습, 그 뒤는 2,500위까지 「학습범위 밖」, 강세 칸', () {
-    expect(words.length, 2499); // 2026-12-25 문화 점검: сука 뺌
-    for (var i = 0; i < words.length; i++) {
-      final w = words[i] as Map<String, dynamic>;
-      expect(w['rank'], i + 1);
-      expect(w['x'], i < 1706 ? isNull : '학습범위 밖');
+    // 뺀 낱말(12-26 tools/data/word_fix_ru.json: 거친 말·글자 토막·잘못 되돌린 꼴)은 줄만 없고, 남은 낱말의 순위는 그대로다.
+    expect(words.length, 2465);
+    var prev = 0;
+    for (final w in words.cast<Map<String, dynamic>>()) {
+      expect(w['rank'], greaterThan(prev));
+      prev = w['rank'] as int;
+      expect(w['x'], prev <= 1706 ? isNull : '학습범위 밖');
+      expect(w['ko'], isNotEmpty, reason: '${w['word']}');
       expect(w['stressed'], isA<String>());
       final st = w['stressed'] as String;
       if (st.isNotEmpty) expect(st.replaceAll('\u0301', ''), w['word']);
     }
+  });
+
+  test('단어표 바로잡기(12-26): 거친 말·토막은 없고, 고친 철자로 옛 외운 표시가 이어진다', () {
+    final fix = jsonDecode(File('tools/data/word_fix_ru.json').readAsStringSync()) as Map<String, dynamic>;
+    final has = {for (final w in words) w['word'] as String};
+    final drop = {for (final l in (fix['drop'] as Map).values) ...(l as List).cast<String>()};
+    expect(has.map((w) => w.replaceAll('ё', 'е')).toSet().intersection(drop), isEmpty);
+    expect(has.length, words.length, reason: '같은 낱말이 두 번 나오지 않는다');
+    for (final e in (fix['rename'] as Map).entries) {
+      final to = (e.value as List).first;
+      expect(MemorizedStore.renamed[e.key], to);
+      expect(has, contains(to));
+      expect(has, isNot(contains(e.key)));
+    }
+    expect(MemorizedStore.carry(['деньга', 'мама']), {'деньги', 'мама'});
+    String rd(String w) => words.firstWhere((x) => x['word'] == w)['reading'] as String;
+    expect([for (final w in ['но', 'много', 'вещь', 'майор', 'сделать', 'долг']) rd(w)], ['노', '므노가', '볘시', '마요르', '즈젤라찌', '돌끄']);
   });
 }

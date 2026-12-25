@@ -74,11 +74,36 @@ def reading(lemma, stressed, spell):
     vowels = sum(c in rd_ru.VOW for c in lemma)
     s = stressed.get(lemma)
     word = spell.get(lemma) or (s.replace(rd_ru.ACC, '') if s and vowels > 1 else lemma)
-    if s and s.replace(rd_ru.ACC, '') == word:
+    if s and s.replace(rd_ru.ACC, '') == word and word not in rd_ru.CLITIC:   # не́ 처럼 강세가 옮겨 붙은 꼴이 아니라 낱말 그대로
         return word, rd_ru.word_rd(s)
     if word in rd_ru.RESPELL or word in rd_ru.CLITIC or vowels == 1 or 'ё' in word:
         return word, rd_ru.word_rd(word)
     return word, ''
+
+
+def fixed(words):
+    """tools/data/word_fix_ru.json 을 덮어쓴다 — 철자·뜻·강세를 고치고, 뺄 낱말은 줄만 지운다(순위 번호는 그대로)."""
+    fx = json.load(open(ROOT / 'tools/data/word_fix_ru.json', encoding='utf-8'))
+    drop = {k for ks in fx['drop'].values() for k in ks}
+    known = {norm(w['word']) for w in words}
+    miss = [k for k in [*fx['rename'], *drop, *fx['ko'], *fx['stress']] if k not in known]
+    if miss:
+        sys.exit(f'word_fix_ru.json 의 원형이 표에 없습니다: {miss}')
+    new = {norm(v[0]) for v in fx['rename'].values()}
+    out = []
+    for w in words:
+        k = norm(w['word'])
+        if k in fx['rename']:
+            word, s, ko = fx['rename'][k]
+            w.update(word=word, stressed=s, ko=ko, reading=rd_ru.word_rd(s or word))
+        elif k in drop or k in new:   # new — 바로잡은 낱말이 뒤 순위에 또 있으면 하나만 둔다
+            continue
+        if k in fx['ko']:
+            w['ko'] = fx['ko'][k]
+        if k in fx['stress']:
+            w['stressed'] = fx['stress'][k]; w['reading'] = rd_ru.word_rd(w['stressed'])
+        out.append(w)
+    return out
 
 
 LEVELS = [   # 뜻·형식 = 사용자 확정 문구(베트남어·진행률 페이지와 같음), 특징·보기 = 러시아어 구간 낱말
@@ -121,12 +146,13 @@ def main(merged=str(REFS / 'merged.json')):
     for i, k in enumerate(full[:POP]):   # 12-03 사용자: 학습범위 밖은 2,500위까지만
         word, rd = reading(k, st, spell)
         s = st.get(k) or ''
-        if sum(c in rd_ru.VOW for c in s.lower()) < 2:   # 한 음절 낱말은 강세 부호를 달지 않는다
+        if sum(c in rd_ru.VOW for c in s.lower()) < 2 or 'ё' in s:   # 한 음절·ё 낱말은 강세 부호를 달지 않는다
             s = ''
         w = {'rank': i + 1, 'word': word, 'stressed': s if s.replace(rd_ru.ACC, '') == word else '', 'reading': rd, 'ko': ko.get(k, '')}
         if i + 1 > l4:
             w['x'] = OUT_OF_RANGE
         words.append(w)
+    words = fixed(words)
     OUT.mkdir(parents=True, exist_ok=True)
     json.dump({'words': words}, open(OUT / 'words_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
@@ -170,8 +196,8 @@ def main(merged=str(REFS / 'merged.json')):
             pts.append([i, round(s / tot * 100, 1)])
     json.dump({'_meta': f'절벽 곡선: [순위, 누적 비율 %] — 자주 쓰는 낱말 {n0(POP)}개를 100%로(앱 소개 그래프)', 'points': pts},
               open(OUT / 'curve_ru.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    inr = words[:l4]
-    print(len(words), '낱말 · 학습범위 밖', len(words) - l4, '· 범위 안 뜻', sum(bool(w['ko']) for w in inr), '독음', sum(bool(w['reading']) for w in inr),
+    inr = [w for w in words if not w.get('x')]
+    print(len(words), '낱말 · 학습범위 밖', len(words) - len(inr), '· 범위 안', len(inr), '· 뜻', sum(bool(w['ko']) for w in inr), '독음', sum(bool(w['reading']) for w in inr),
           [(l['key'], l['from'], l['to'], l['cum']) for l in levels])
 
 

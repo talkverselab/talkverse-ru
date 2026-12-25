@@ -30,6 +30,12 @@ def main():
     norm = lambda w: w.replace('ё', 'е')
     lemma = {norm(w['word']): w['word'] for w in cliff if not w.get('x') and w.get('ko')}
 
+    # 철자를 바로잡은 낱말(деньга → деньги …)은 원형 분석이 옛 원형을 내놓으므로 새 낱말로 잇는다
+    fix = json.load(open(ROOT / 'tools/data/word_fix_ru.json', encoding='utf-8'))['rename']
+    for k, v in fix.items():
+        if norm(v[0]) in lemma:
+            lemma.setdefault(k, v[0])
+
     forms = {}
 
     def lemma_of(t):
