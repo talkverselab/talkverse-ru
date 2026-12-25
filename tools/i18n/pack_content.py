@@ -6,7 +6,8 @@
 
 원고 = data/i18n/content_tr/<코드>/*.json {한국어: 번역}. 앱(lib/core/ui_lang.dart)은 고른 언어의 묶음만
 `https://auth.talkverse.uk/art/script/ru/i18n_content/<코드>.json` 에서 받아(ETag) 화면 문구 묶음 뒤에 얹는다 — 빌드·script_publish 없이 반영.
-화면 문구와 같은 키는 뺀다(화면 문구가 이긴다). 검사(tools/i18n/content_check.py)에 걸린 줄은 빼고 센다(앱에서는 한국어로 나온다).
+화면 문구와 같은 키는 뺀다(화면 문구가 이긴다). 낱말 카드에서만 다르게 옮길 뜻(답안 문장 속에서는 「헬스장에서」처럼 꼴이 바뀌는 것)은 data/i18n/content_word/<코드>.json 에 적으면 낱말 전용 칸(c)으로 나간다.
+검사(tools/i18n/content_check.py)에 걸린 줄은 빼고 센다(앱에서는 한국어로 나온다).
 `{name}` 이 든 문장은 앱이 이름을 넣은 뒤에 그리므로 틀(t, `{0}`)로 보낸다. 틀은 고정 글자가 긴 것부터(먼저 맞는 것을 쓴다).
 """
 import json
@@ -49,6 +50,8 @@ def main():
     for d in sorted(src.iterdir()) if src.exists() else []:
         if not d.is_dir(): continue
         b, empty, bad = pack(d, ui)
+        w = ROOT / f'data/i18n/content_word/{d.name}.json'
+        if w.exists(): b['c'].update({k: v for k, v in json.loads(w.read_text(encoding='utf-8')).items() if v and not problems(k, v)})
         f = out_dir / f'{d.name}.json'
         f.write_text(json.dumps(b, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         print(f'{d.name}: 문장 {len(b["s"])} · 이름 틀 {len(b["t"])} · 빈 값 {empty} · 검사에 걸려 뺌 {bad} · {f.stat().st_size // 1024}KB')

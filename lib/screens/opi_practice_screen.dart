@@ -558,7 +558,7 @@ class _OpiMemorizeScreenState extends State<OpiMemorizeScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(color: AppColors.cal, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.line)),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(ko, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.sumiLight, fontSize: 16, height: 1.5)),
+                  Text(widget.words ? UiLang.trWord(ko) : ko, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.sumiLight, fontSize: 16, height: 1.5)),
                   const SizedBox(height: 18),
                   _shown
                       ? Text(ru, key: const ValueKey('opi-card-ru'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.sumi, fontSize: 20, fontWeight: FontWeight.w800, height: 1.45))
@@ -637,7 +637,7 @@ class OpiWordsScreen extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(w['ru'] as String, style: const TextStyle(color: AppColors.sumi, fontSize: 17, fontWeight: FontWeight.w800, height: 1.35)),
                   const SizedBox(height: 2),
-                  Text(w['ko'] as String, style: const TextStyle(color: AppColors.sumiLight, fontSize: 13.5, height: 1.4)),
+                  Text(UiLang.trWord(w['ko'] as String), style: const TextStyle(color: AppColors.sumiLight, fontSize: 13.5, height: 1.4)),
                   if (ex != null) ...[
                     const SizedBox(height: 6),
                     Text(ex['ru'] as String, style: const TextStyle(color: AppColors.sumi, fontSize: 13.5, fontStyle: FontStyle.italic, height: 1.4)),
