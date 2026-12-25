@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import '../core/speaker_names.dart';
 import '../core/ui_lang.dart';
 import '../core/embed_env.dart';
 import '../core/prefs.dart';
@@ -118,7 +119,7 @@ class Dialogue {
       emoji: j['emoji'] as String? ?? '💬',
       scene: j['scene'] as String? ?? '',
       speakers: sp,
-      genders: const {},
+      genders: ((j['genders'] as Map?) ?? const {}).map((k, v) => MapEntry(k.toString(), v.toString())),
       expressions: (j['expressions'] as List?)?.cast<String>() ?? const [],
       turns: ((j['turns'] as List?) ?? const []).map((t) => DialogueTurn.fromL1(t as Map<String, dynamic>)).toList(),
       art: j['art'] as String?,
@@ -152,11 +153,13 @@ class Dialogue {
   String speakerName(String sp) {
     final raw = speakers[sp] ?? sp;
     if (raw.contains('{name}')) return LearnerPrefs.name.value.isNotEmpty ? LearnerPrefs.name.value : '나';
-    return raw.replaceAll(RegExp(r'[{}]'), '');
+    return SpeakerNames.label(raw.replaceAll(RegExp(r'[{}]'), ''));
   }
 
   /// 목소리 성별 — 지금 회화는 화자 성별이 데이터에 정해져 있다(A Daniel 남 · B 현지인 여).
-  String voiceGender(String sp) => genders[sp] ?? LearnerPrefs.voiceGender(sp);
+  /// 편 파일 `genders` → 이름으로 아는 성별(엄마·할머니 같은 여성 C 화자가 남자 목소리로 나오지 않게, uk 12-25) → 기본값.
+  String voiceGender(String sp) =>
+      genders[sp] ?? (sp == 'A' ? null : SpeakerNames.gender(speakers[sp] ?? '')) ?? LearnerPrefs.voiceGender(sp);
 }
 
 class DialogueService {
