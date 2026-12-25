@@ -121,7 +121,7 @@ class RussianUniverseApp extends StatelessWidget {
   /// 첫 실행 순서(공통, 12-08 사용자 확정): 내려받기 → 화면 언어 고르기 → 홈. 내려받기 화면은 한 실행에 한 번만.
   static Widget _home(bool? syncFirst) {
     if (syncFirst == null) return const StartingView();
-    final next = UiLang.chosen ? const _Home() : const _FirstLang();
+    final next = UiLang.chosen ? const MainScreen() : const _FirstLang();
     return syncFirst && !SyncScreen.passed ? SyncScreen(next: next) : next;
   }
 
@@ -130,23 +130,26 @@ class RussianUniverseApp extends StatelessWidget {
     // 화면 언어가 바뀌면 key 가 바뀌어 앱 전체가 새로 그려진다 (홈으로 돌아감) — const 화면까지 새 언어로 나오게.
     return ValueListenableBuilder<String>(
       valueListenable: UiLang.notifier,
-      builder: (context, lang, _) => MaterialApp(
-        key: ValueKey('app-$lang'),
-        title: tr('러시아어유니버스'),
-        debugShowCheckedModeBanner: false,
-        scaffoldMessengerKey: TtsService.messenger,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.light,
-        // 아이폰 Dynamic Type·갤럭시 글자 크기 설정이 커도 타일이 깨지지 않게 1.2배까지만
-        builder: (context, child) {
-          final mq = MediaQuery.of(context);
-          // 두 화면 기기(듀오)·좌우 시스템 여백 — 모든 화면 공통(외부 리뷰 12-13, vi 판)
-          return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: DisplayFeatureInset(child: child ?? const SizedBox.shrink()));
-        },
-        // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
-        // 시작 일이 끝날 때까지는 시작 화면
-        home: ValueListenableBuilder<bool?>(valueListenable: _startup, builder: (_, syncFirst, _) => _home(syncFirst)),
+      builder: (context, lang, _) => RedrawOn(
+        signal: UiLang.contentRev, // 뜻풀이가 늦게 와도 보던 화면은 그대로 두고 글자만
+        child: MaterialApp(
+          key: ValueKey('app-$lang'),
+          title: tr('러시아어유니버스'),
+          debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: TtsService.messenger,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.light,
+          // 아이폰 Dynamic Type·갤럭시 글자 크기 설정이 커도 타일이 깨지지 않게 1.2배까지만
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            // 두 화면 기기(듀오)·좌우 시스템 여백 — 모든 화면 공통(외부 리뷰 12-13, vi 판)
+            return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.2)), child: DisplayFeatureInset(child: child ?? const SizedBox.shrink()));
+          },
+          // 처음 켤 때(화면 언어를 고른 적이 없으면) 언어부터 고른다(2026-12-03, 베트남어앱 방식)
+          // 시작 일이 끝날 때까지는 시작 화면
+          home: ValueListenableBuilder<bool?>(valueListenable: _startup, builder: (_, syncFirst, _) => _home(syncFirst)),
+        ),
       ),
     );
   }
@@ -172,15 +175,42 @@ class StartingView extends StatelessWidget {
       );
 }
 
-/// 홈 — 뜻풀이 묶음을 새로 받으면 다시 그린다. 내려받기·언어 고르기 화면은 다시 그리지 않는다(받는 중에 처음으로 돌아가지 않게).
-class _Home extends StatelessWidget {
-  const _Home();
+/// [signal] 이 오르면 떠 있는 화면을 모두 다시 그린다. 상태·열린 화면은 그대로 둔다(일본어앱과 같은 구조, 12-25).
+/// 홈의 key 를 바꾸면 태블릿 오른쪽 칸에 연 화면이 닫히고, 내려받기 화면은 처음으로 돌아간다.
+class RedrawOn extends StatefulWidget {
+  final Listenable signal;
+  final Widget child;
+  const RedrawOn({super.key, required this.signal, required this.child});
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int>(
-        valueListenable: UiLang.contentRev,
-        builder: (_, rev, _) => MainScreen(key: ValueKey('home-$rev')),
-      );
+  State<RedrawOn> createState() => _RedrawOnState();
+}
+
+class _RedrawOnState extends State<RedrawOn> {
+  @override
+  void initState() {
+    super.initState();
+    widget.signal.addListener(_redraw);
+  }
+
+  @override
+  void dispose() {
+    widget.signal.removeListener(_redraw);
+    super.dispose();
+  }
+
+  void _redraw() {
+    if (!mounted) return;
+    void mark(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(mark);
+    }
+
+    (context as Element).visitChildren(mark);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// 첫 실행 — 화면 언어를 고르면 홈으로. 한국어가 아닌 말을 고르면 앱 전체가 새 key 로 다시 그려져 바로 홈이 된다.
@@ -196,7 +226,7 @@ class _FirstLangState extends State<_FirstLang> {
 
   @override
   Widget build(BuildContext context) =>
-      _done ? const _Home() : UiLangSelectScreen(onDone: () => setState(() => _done = true));
+      _done ? const MainScreen() : UiLangSelectScreen(onDone: () => setState(() => _done = true));
 }
 
 /// 앱이 뒤로 갈 때(전화·홈 단추) 재생 중인 소리와 듣고 있는 마이크를 멈춘다(외부 리뷰 12-13).

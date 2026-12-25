@@ -9,6 +9,14 @@ import 'package:russian_universe/embed.dart';
 import 'package:russian_universe/screens/ui_lang_select_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+String _word = '뜻';
+
+class _Word extends StatelessWidget {
+  const _Word();
+  @override
+  Widget build(BuildContext context) => Text(_word);
+}
+
 /// 답이 오지 않는 인터넷.
 class _Dead extends HttpOverrides {
   @override
@@ -51,6 +59,32 @@ void main() {
     expect(UiLang.tr('지금 받기'), 'OLD');
     await f;
     expect(UiLang.tr('지금 받기'), isNot(anyOf('OLD', '지금 받기')));
+  });
+
+  testWidgets('뜻풀이가 늦게 와도 태블릿 오른쪽 칸에 연 화면·쓰던 글은 그대로, 글자만 바뀐다', (t) async {
+    final rev = ValueNotifier(0);
+    final pane = GlobalKey<NavigatorState>();
+    await t.pumpWidget(RedrawOn(
+      signal: rev,
+      child: MaterialApp(
+        home: Scaffold(
+          body: Row(children: [
+            const Expanded(child: _Word()),
+            Expanded(child: Navigator(key: pane, onGenerateInitialRoutes: (_, _) => [MaterialPageRoute<void>(builder: (_) => const Text('빈 칸'))])),
+          ]),
+        ),
+      ),
+    ));
+    pane.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Column(children: [_Word(), TextField()]))));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'abc');
+    _word = 'meaning';
+    rev.value++;
+    await t.pump();
+    expect(find.text('meaning'), findsNWidgets(2)); // const 위젯도 다시 그려진다
+    expect(find.text('abc'), findsOneWidget);
+    expect(pane.currentState!.canPop(), isTrue);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('통합 앱: 서버가 답하지 않아도 embedInit 은 바로 끝나고 시작 화면 → 언어 고르기', (t) async {
