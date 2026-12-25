@@ -16,11 +16,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HAN = re.compile('[가-힣]')
 PH = re.compile(r'\{\d+\}')
+# 코드에서는 없어졌지만 이미 깔린 앱(빌드 38·TestFlight 2612251744 까지)이 쓰는 문구 — 서버 묶음을 함께 쓰므로 빼지 않는다
+KEEP_S = {'그림 준비 중', '처음 한 번만 그림을 내려받습니다. 다음부터는 바로 열립니다.',
+          '모바일 데이터를 쓰고 있다면 와이파이에서 받는 것이 좋아요.', '나중에 — 그림 없이 먼저 열기'}
+KEEP_T = {'그림 {0}장 · 약 {1}MB', '그림 {0}장을 받지 못했어요. 인터넷 연결을 확인해 주세요.'}
 
 
 def main():
     src = json.loads((ROOT / 'data/i18n/ui_src.json').read_text(encoding='utf-8'))
-    S, T = set(src['s']), set(src['t'])
+    S, T = set(src['s']) | KEEP_S, set(src['t']) | KEEP_T
     out_dir = ROOT / 'assets/data/i18n'
     out_dir.mkdir(parents=True, exist_ok=True)
     for p in sorted(glob.glob(str(ROOT / 'data/i18n/tr/*.json'))):

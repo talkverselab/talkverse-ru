@@ -5,6 +5,7 @@ import '../services/purchase.dart';
 import '../widgets/legal_links.dart';
 import 'login_screen.dart';
 import 'paywall_screen.dart';
+import 'sync_screen.dart';
 import 'ui_lang_select_screen.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../core/tr_text.dart';
@@ -12,6 +13,7 @@ import '../core/tr_text.dart';
 import 'about_screen.dart';
 
 import '../core/theme.dart';
+import '../services/content_sync.dart';
 import '../services/learner_prefs.dart';
 import '../widgets/spanish_decor.dart';
 import '../core/l10n.dart';
@@ -123,7 +125,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _SectionTitle(tr('설정')),
           const SizedBox(height: 8),
-          ValueListenableBuilder<bool>(valueListenable: KoReadingPrefs.show, builder: (context, _, _) => _SettingsGroup(items: [
+          ListenableBuilder(listenable: Listenable.merge([KoReadingPrefs.show, ContentSync.instance.progress]), builder: (context, _) => _SettingsGroup(items: [
             _SettingItem(
                 icon: Icons.language,
                 title: tr('화면 언어'),
@@ -136,6 +138,14 @@ class ProfileScreen extends StatelessWidget {
                 title: tr('한글 독음'),
                 subtitle: KoReadingPrefs.show.value ? tr('표시 — 탭하면 숨김') : tr('숨김 — 탭하면 표시'),
                 onTap: () => KoReadingPrefs.toggle(context)),
+            // 첫 화면에서 「나중에」를 골랐거나 받다 멈춘 그림·소리를 이어 받는 곳(사용자 12-25)
+            _SettingItem(
+                icon: Icons.download_outlined,
+                title: tr('그림과 소리 내려받기'),
+                subtitle: syncSummary(),
+                onTap: () => Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
+                    )),
           ])),
           const SizedBox(height: 16),
           _SectionTitle(tr('정보')),

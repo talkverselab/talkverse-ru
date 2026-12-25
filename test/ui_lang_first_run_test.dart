@@ -19,7 +19,7 @@ void main() {
     await UiLang.init();
     expect(UiLang.code, 'en'); // 시험 기기 = en_US
     expect(UiLang.chosen, isFalse);
-    for (final s in ['러시아어유니버스', '그림 준비 중', '처음 한 번만 그림을 내려받습니다. 다음부터는 바로 열립니다.', '지금 받기', '나중에 — 그림 없이 먼저 열기']) {
+    for (final s in ['러시아어유니버스', '그림과 소리 내려받기', '미리 받아 두면 그림과 소리가 기다림 없이 바로 나와요.', '지금 받기', '나중에']) {
       expect(UiLang.tr(s), isNot(matches(RegExp('[가-힣]'))), reason: s);
     }
   });

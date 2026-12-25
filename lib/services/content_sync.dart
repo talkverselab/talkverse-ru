@@ -13,8 +13,9 @@ import '../core/prefs.dart';
 ///
 /// - 시작 때 매니페스트 둘(단어 그림 `/art/ru/manifest`, 장면 컷 `/art/ru/scene/manifest`)을 받아
 ///   기기에 맞는 크기(폰 584·512, 태블릿 1168·512)의 파일 목록을 만들고, 그 목록의 `?v=` 해시로 **그림 버전**을 계산한다.
-/// - 저장된 버전과 다르면(처음 설치 포함) 로딩 화면(`SyncScreen`)에서 바뀐 파일만 내려받는다(같은 `?v=` 는 건너뜀).
-///   「나중에」를 누르면 앱을 먼저 열고 뒤에서 계속 받는다 — 아직 없는 그림은 네트워크로 바로 보인다.
+/// - 저장된 버전과 다르면(처음 설치 포함) 묻는 화면(`SyncScreen`)을 띄우고, 「지금 받기」를 누른 뒤에만 바뀐 파일을 내려받는다(같은 `?v=` 는 건너뜀).
+///   「나중에」 = 받지 않는다(받던 중이면 멈춘다). 같은 버전은 켤 때 다시 묻지 않고 프로필 → 설정에서 이어 받는다(사용자 12-25).
+///   아직 없는 그림·소리는 볼 때 네트워크로 나온다.
 /// - 파일은 앱 지원 폴더 `ru/art/<키>` 에 두고, 색인 `ru/art/index.json`(키 → v) 으로 관리한다(2026-11-09 통합 앱 대비 언어 폴더).
 /// - 그림을 그리는 쪽은 `artProvider(url)` 로 — 기기에 있으면 파일, 없으면 네트워크.
 /// - 회화·단어 DB 버전은 번들 `assets/data/version.json` 의 `db` 번호(SeedLoader 가 비교).
@@ -43,6 +44,7 @@ class ContentSync {
   /// 회화 음성(2026-11-23): items[{episode,turn,voice(m·f = 학습자 성별판),key,ms,text}], 파일 = base+key(mp4). 재생은 `DialogueAudio`.
   static const audioManifestUrl = 'https://auth.talkverse.uk/art/ru/audio/manifest';
   static const _prefVersion = 'art_version_v1';
+  static const _prefLater = 'art_later_v1'; // 「나중에」를 고른 버전 — 같은 버전이면 켤 때 다시 묻지 않는다
   static const _prefScene = 'art_scene_manifest_v1';
   static const _concurrency = 6;
 
@@ -84,15 +86,41 @@ class ContentSync {
       progress.value = const SyncProgress('offline', 0, 0, false);
       return false;
     }
-    final missing = _wanted.entries.where((e) => _index[e.key] != e.value).length;
-    final stored = prefs.getString(_prefVersion);
-    final need = missing > 0 && stored != _wantedVersion;
-    progress.value = SyncProgress(need ? 'download' : 'done', _wanted.length - missing, _wanted.length, false);
-    if (!need && stored != _wantedVersion) await prefs.setString(_prefVersion, _wantedVersion!);
-    return need;
+    final left = missing;
+    if (left == 0) await prefs.setString(_prefVersion, _wantedVersion!);
+    _showCount();
+    return left > 0 && prefs.getString(_prefVersion) != _wantedVersion && prefs.getString(_prefLater) != _wantedVersion;
   }
 
-  Future<bool> _fetchManifests(Prefs prefs) async {
+  void _showCount() {
+    final left = missing;
+    progress.value = SyncProgress(left > 0 ? 'download' : 'done', _wanted.length - left, _wanted.length, false);
+  }
+
+  /// 목록을 받아 두었는가(없으면 몇 개 남았는지 모른다).
+  bool get listed => _wantedVersion != null;
+
+  /// 설정에서 열 때 — 목록을 새로 받아 남은 것을 센다(파일은 받지 않는다). 목록을 못 받으면 false.
+  Future<bool> check({required bool female}) async {
+    if (_running != null) return true;
+    _female = female;
+    final ok = _dir != null && await _fetchManifests(await Prefs.getInstance());
+    if (ok) _showCount();
+    return ok;
+  }
+
+  /// 「나중에」 — 받던 것을 바로 멈추고, 이 버전은 켤 때 다시 묻지 않는다.
+  Future<void> later() async {
+    cancel();
+    final v = _wantedVersion;
+    if (v != null) await (await Prefs.getInstance()).setString(_prefLater, v);
+  }
+
+  /// 목록 받기 — 이미 받는 중이면 그것을 함께 기다린다(켤 때 받던 것이 늦어지는 사이 설정에서 열어도 서로 연결을 끊지 않게).
+  Future<bool>? _listing;
+  Future<bool> _fetchManifests(Prefs prefs) => _listing ??= _fetchManifests0(prefs).whenComplete(() => _listing = null);
+
+  Future<bool> _fetchManifests0(Prefs prefs) async {
     try {
       // 셋을 함께 받는다(차례로 받으면 그만큼 시작이 늦다)
       final audio = _get(audioManifestUrl).then<String?>((v) => v, onError: (Object _) => null);
@@ -174,10 +202,19 @@ class ContentSync {
 
   /// 모자란 파일을 내려받는다(여러 번 불러도 한 번만 돈다). 끝나면 버전을 저장.
   Future<void>? _running;
-  Future<void> download() => _running ??= _download().whenComplete(() {
-        _running = null;
-        _closeClient();
-      });
+  bool _again = false; // 멈추는 중에 다시 「받기」를 눌렀다
+  Future<void> download() {
+    final r = _running;
+    if (r != null && _cancel) {
+      _again = true;
+      return r.then((_) => _again ? download() : null); // 다 멈춘 다음 새로 시작(그사이 또 멈추면 시작하지 않는다)
+    }
+    _again = false;
+    return _running ??= _download().whenComplete(() {
+      _running = null;
+      _closeClient();
+    });
+  }
 
   /// 한 번 받는 동안 같은 연결을 이어 쓴다(파일마다 새로 연결하지 않음).
   HttpClient? _client;
@@ -200,8 +237,8 @@ class ContentSync {
         if (await _fetchFile(e.key, e.value)) {
           _index[e.key] = e.value;
           since++;
+          done++;
         }
-        done++;
         progress.value = SyncProgress('download', done, _wanted.length, true);
         if (since >= 20) {
           since = 0;
@@ -211,22 +248,30 @@ class ContentSync {
     }
     await Future.wait([for (var i = 0; i < _concurrency; i++) worker()]);
     await _saveIndex();
-    final left = _wanted.entries.where((e) => _index[e.key] != e.value).length;
-    if (left == 0 && _wantedVersion != null) {
-      (await Prefs.getInstance()).setString(_prefVersion, _wantedVersion!);
+    if (missing == 0 && _wantedVersion != null) {
+      await (await Prefs.getInstance()).setString(_prefVersion, _wantedVersion!);
     }
-    progress.value = SyncProgress(left == 0 ? 'done' : 'download', _wanted.length - left, _wanted.length, false);
+    _showCount();
   }
 
-  void cancel() => _cancel = true;
+  /// 받기를 멈춘다 — 받던 연결도 바로 끊는다.
+  void cancel() {
+    _again = false;
+    if (_running == null) return;
+    _cancel = true;
+    _closeClient();
+  }
 
-  /// 받아야 하는데 아직 못 받은 파일 수(받기가 끝난 뒤 실패 개수 안내용).
-  int get missing => _wanted.entries.where((e) => _index[e.key] != e.value).length;
+  Iterable<String> get _missing => _wanted.entries.where((e) => _index[e.key] != e.value).map((e) => e.key);
+
+  /// 받아야 하는데 아직 못 받은 파일 수.
+  int get missing => _missing.length;
 
   Future<bool> _fetchFile(String key, String v) async {
     try {
       final f = File('${_dir!.path}/$key');
       await f.parent.create(recursive: true);
+      if (_cancel) return false; // 멈춘 뒤에 새 연결을 열지 않는다
       final req = await _http.getUrl(Uri.parse('$_base/$key${v == '0' ? '' : '?v=$v'}'));
       req.headers.set(HttpHeaders.userAgentHeader, 'talkverse-ru/0.1');
       final res = await req.close().timeout(const Duration(seconds: 40));
@@ -288,12 +333,34 @@ class ContentSync {
     return await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 20));
   }
 
-  /// 이번 버전 그림 수·대략 크기(MB) — 로딩 화면 안내용.
-  (int, int) get estimate {
-    final n = _wanted.length;
-    final cuts = _wanted.keys.where((k) => k.startsWith('scene/')).length;
-    final mb = (cuts * (_large ? 120 : 44) + (n - cuts) * 27) ~/ 1024;
-    return (n, mb);
+  /// 아직 받지 않은 그림 수·소리 수·대략 크기(MB). 한 개 평균은 2026-12-25 서버 파일을 재서 정했다
+  /// (장면 컷 42·태블릿 118KB, 낱말 그림 18KB, 소리 27KB → 폰 전체 약 87MB).
+  ({int pics, int sounds, int mb}) get remaining {
+    var cuts = 0, words = 0, sounds = 0;
+    for (final k in _missing) {
+      if (k.startsWith('scene/')) {
+        cuts++;
+      } else if (k.startsWith('audio/')) {
+        sounds++;
+      } else {
+        words++;
+      }
+    }
+    final kb = cuts * (_large ? 118 : 42) + words * 18 + sounds * 27;
+    return (pics: cuts + words, sounds: sounds, mb: (kb / 1024).ceil());
+  }
+
+  /// 시험용 — 목록·폴더·서버 주소를 바로 넣는다.
+  @visibleForTesting
+  void setForTest({required Directory dir, required String base, required Map<String, String> wanted, String version = 'test'}) {
+    _dir = dir;
+    _base = base;
+    _index.clear();
+    _wanted
+      ..clear()
+      ..addAll(wanted);
+    _wantedVersion = version;
+    _showCount();
   }
 }
 
