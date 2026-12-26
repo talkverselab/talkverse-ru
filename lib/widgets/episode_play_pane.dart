@@ -447,8 +447,8 @@ class SceneCut extends StatelessWidget {
   const SceneCut({super.key, required this.dialogue, required this.turn, this.bubble = false});
 
   Future<_ArtPick?> _pick() async {
-    // 1) 장면 컷(A·B 한 쌍당 1장) → 2) 턴 art → 3) 단어 그림
-    final scene = await ArtService.instance.sceneCut(dialogue.id, turn.num, large: true);
+    // 1) 장면 컷(대사 줄 수를 컷 수로 고르게 나눔) → 2) 턴 art → 3) 단어 그림
+    final scene = await ArtService.instance.sceneCut(dialogue.id, turn.num, total: dialogue.turns.length, large: true);
     if (scene != null) return _ArtPick(scene, null);
     if (turn.art != null) return _ArtPick(turn.art!, null);
     for (final w in turn.pictureWords) {
